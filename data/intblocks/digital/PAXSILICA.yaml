@@ -8,9 +8,9 @@ blocktype:
 - artificial_intelligence
 status: formal
 scope_category: policy_forum
-founded: '2025-12-11'
+founded: '2025-12-12'
 active_period:
-  start: '2025-12'
+  start: '2025-12-12'
 geographic_scope: global
 regions:
 - worldwide
@@ -26,7 +26,7 @@ links:
 legal_status: partnership
 recognition_status: US-led non-binding economic-security initiative coordinated by the
   U.S. Department of State; partners join by signing the Pax Silica Declaration.
-membership_count: 24
+membership_count: 26
 founding_members:
 - AU
 - IL
@@ -71,16 +71,11 @@ includes:
   type: country
   status: founding_member
   joined: '2025-12-12'
-- id: NL
-  name: Netherlands
-  type: country
-  status: member
-  joined: '2025-12-17'
 - id: QA
   name: Qatar
   type: country
   status: member
-  joined: '2026-01-13'
+  joined: '2026-01-12'
 - id: AE
   name: United Arab Emirates
   type: country
@@ -126,6 +121,11 @@ includes:
   type: country
   status: member
   joined: '2026-06-23'
+- id: NL
+  name: Netherlands
+  type: country
+  status: member
+  joined: '2026-06-23'
 - id: AR
   name: Argentina
   type: country
@@ -156,19 +156,31 @@ includes:
   type: country
   status: member
   joined: '2026-06-26'
+- id: IT
+  name: Italy
+  type: country
+  status: member
+  joined: '2026-07-31'
+- id: PY
+  name: Paraguay
+  type: country
+  status: member
+  joined: '2026-10-23'
 - id: CA
   name: Canada
   type: country
   status: observer
+  joined: '2025-12-12'
 - id: EE
   name: Estonia
   type: country
   status: observer
-  joined: '2026-06-26'
+  joined: '2026-06-25'
 - id: TW
   name: Taiwan
   type: country
-  status: observer
+  status: participant
+  joined: '2026-01-27'
 wikidata_id: Q138005939
 description: United States-led international initiative to secure supply chains for
   advanced technologies including semiconductors, artificial intelligence, and critical
@@ -204,29 +216,57 @@ other_names:
 notes: Motto "Securing the Silicon Supply Chain". The inaugural Pax Silica Summit
   was held in Washington, D.C. on 12 December 2025, with seven founding declaration
   signatories (Australia, Israel, Japan, South Korea, Singapore, United Kingdom, United
-  States). Later signatories joined through mid-2026, including the European Union.
-  Canada, Estonia, and Taiwan participate as observers; Estonia signed the declaration
-  while retaining observer status. The Netherlands joined on 17 December 2025 and has
-  been described in some reporting as a non-signing partner at accession. Not a treaty
-  organization or permanent secretariat; coordination sits with the U.S. Department
-  of State.
+  States); the Netherlands and the United Arab Emirates attended the summit, and Canada,
+  the European Union, Taiwan, and the OECD made guest contributions. Qatar (12 January
+  2026) was the eighth signatory; ten partners signed around the second summit (Washington,
+  23-26 June 2026), among them the Netherlands, which had attended since the first summit,
+  bringing the total to 24; Italy (31 July 2026) was the 25th and Paraguay (23 October
+  2026) the 26th. The State Department lists Taiwan as its only non-signatory
+  participant, through the 27 January 2026 AIT-TECRO Joint Statement endorsing the
+  declaration principles. Estonia calls itself an observer state since 25 June 2026, when
+  it signed the Joint Statement on AI Opportunity Partnership, not the Pax Silica
+  Declaration; Canada attended only the first summit as a guest. The Joint Statement on
+  AI Opportunity Partnership (AIOPPORTUNITY) is a separate instrument adopted at the second
+  summit, with 56 endorsing countries as of November 2026, many of them not Pax Silica
+  signatories.
+  On 15 November 2026 the United States and nine signatories (Australia, India, Israel,
+  Japan, South Korea, Qatar, Singapore, United Arab Emirates, United Kingdom) adopted the
+  San Francisco Declaration at the Pax Silica Founders Retreat, which proposes five
+  working groups. Not a treaty organization or permanent secretariat; coordination sits
+  with the U.S. Department of State.
 official_documents:
 - url: https://www.state.gov/pax-silica
   type: declaration
-last_verified: '2026-07-20'
+- url: https://www.state.gov/releases/under-secretary-for-economic-affairs/2026/01/joint-statement-on-the-pax-silica-declaration-and-u-s-taiwan-economic-security-cooperation/
+  type: joint_statement
+- url: https://www.state.gov/releases/office-of-the-spokesman/2026/11/the-san-francisco-declaration-on-the-secure-foundations-of-enduring-prosperity/
+  type: declaration
+last_verified: '2026-11-28'
 provenance:
 - field: description
   source: Wikipedia
   retrieved_at: '2026-07-20'
   url: https://en.wikipedia.org/wiki/Pax_Silica
 - field: includes
-  source: Wikipedia
-  retrieved_at: '2026-07-20'
-  url: https://en.wikipedia.org/wiki/Pax_Silica
+  source: U.S. Department of State, Pax Silica signatories and non-signatory participants
+  retrieved_at: '2026-11-28'
+  url: https://www.state.gov/pax-silica
+- field: includes
+  source: U.S. Department of State, Pax Silica remarks and releases (accession dates)
+  retrieved_at: '2026-11-28'
+  url: https://www.state.gov/remarks-and-releases-pax-silica-2/
+- field: includes
+  source: Estonian Ministry of Foreign Affairs (Estonia observer status, 25 June 2026)
+  retrieved_at: '2026-11-28'
+  url: https://vm.ee/en/news/foreign-minister-tsahkna-pax-silica-agreement-opportunity-advance-technology-innovation-and
+- field: membership_count
+  source: U.S. Department of State, Paraguay named 26th signatory (23 October 2026)
+  retrieved_at: '2026-11-28'
+  url: https://www.state.gov/releases/office-of-the-spokesman/2026/10/united-states-welcomes-paraguay-as-newest-pax-silica-signatory/
 - field: founded
-  source: Wikipedia
-  retrieved_at: '2026-07-20'
-  url: https://en.wikipedia.org/wiki/Pax_Silica
+  source: U.S. Department of State, Pax Silica Summit fact sheet
+  retrieved_at: '2026-11-28'
+  url: https://www.state.gov/releases/office-of-the-spokesman/2025/12/pax-silica-initiative/
 - field: wikidata_id
   source: Wikidata
   retrieved_at: '2026-07-20'
@@ -244,9 +284,9 @@ provenance:
   retrieved_at: '2026-07-20'
   url: https://en.wikipedia.org/wiki/Pax_Silica
 - field: notes
-  source: Wikipedia
-  retrieved_at: '2026-07-20'
-  url: https://en.wikipedia.org/wiki/Pax_Silica
+  source: U.S. Department of State, Pax Silica releases and AI Opportunity Statement page
+  retrieved_at: '2026-11-28'
+  url: https://www.state.gov/ai-opportunity-statement/
 - field: regions
   source: Label Global normalized to worldwide, the label other global records use
   retrieved_at: '2026-11-21'
