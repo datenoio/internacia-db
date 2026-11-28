@@ -870,16 +870,18 @@ def check_intblock_membership_consistency(
         member_class = sum(
             1 for inc in includes if str(inc.get("status", "")) in MEMBER_CLASS_STATUSES
         )
-        # membership_count may legitimately count either all participants or
-        # only member-class entries; flag only when it matches neither.
-        if all(abs(mc - candidate) > tolerance for candidate in (total, member_class)):
+        current = sum(1 for inc in includes if not inc.get("left"))
+        # membership_count may legitimately count all participants, only member-class
+        # entries, or only current participants (a preference scheme that lists former
+        # recipients with a left date); flag only when it matches none of them.
+        if all(abs(mc - candidate) > tolerance for candidate in (total, member_class, current)):
             issues.append({
                 "issue_type": "MEMBERSHIP_COUNT_MISMATCH",
                 "field": "membership_count",
                 "current_value": str(mc),
                 "suggested_action": (
-                    f"membership_count {mc} matches neither total includes ({total}) "
-                    f"nor member-class includes ({member_class})"
+                    f"membership_count {mc} matches neither total includes ({total}), "
+                    f"member-class includes ({member_class}) nor current includes ({current})"
                 ),
             })
     if non_country_count:
