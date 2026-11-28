@@ -851,7 +851,7 @@
           }
         }
       ],
-      "schema_hash": "6e453046670cbe18c6ae67750aff5d9d20c16943cb563854baba6a72a549b825",
+      "schema_hash": "474a7cfc2acae806c9ca43c5caa379be3bdef771414069a90dc45c0fed93ff8a",
       "columns": [
         {
           "name": "id",
@@ -946,6 +946,16 @@
         {
           "name": "dta_id",
           "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "desta_id",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "edit_uuid",
+          "type": "string",
           "nullable": true
         },
         {

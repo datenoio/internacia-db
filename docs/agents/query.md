@@ -32,7 +32,7 @@ Works with Cursor, Claude Code, Copilot, Codex, and any agent with file or API a
 | Membership | `includes[].id` → country `code` | **Not** `includes[].name` |
 | Blocktype taxonomy | `blocktypes.id` | matches values in `intblocks.blocktype` list |
 | Borders | alpha-3 in `borders` | join on neighbor `iso3code` |
-| Trade agreement | `trade_agreements.id` | `intblock_id` (roster of a 3+ party agreement), `wto_rta_id`, `dta_id` |
+| Trade agreement | `trade_agreements.id` | `intblock_id` (roster of a 3+ party agreement), `wto_rta_id`, `dta_id`, `desta_id`, `edit_uuid` |
 | Agreement party | `trade_agreement_parties.party_id` | country `code` or intblock `id`, by `party_type` |
 
 ## Scope (in / out)

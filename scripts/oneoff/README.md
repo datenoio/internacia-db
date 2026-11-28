@@ -17,6 +17,8 @@ running one.
 | `import_wto_rtais.py` | Walk the WTO RTA-IS XLSX export into `data/trade_agreements/` | 5.0.0 |
 | `fetch_gptad.py`, `import_gptad.py` | Save the World Bank GPTAD library and agreement pages; write `gptad_id` and `treaty_text` links to mapped `data/trade_agreements/` records | 5.1.0 |
 | `import_dta.py` | Map World Bank Deep Trade Agreements ids (`WB ID`) to `data/trade_agreements/` records as `dta_id` | 5.1.0 |
+| `apply_desta_ids.py` | Write `desta_id` to `data/trade_agreements/` from the DESTA match CSV, the reviewed ambiguous rows and the DESTA walk's provenance entries | 5.x |
+| `apply_edit_uuids.py` | Write `edit_uuid` to `data/trade_agreements/` from the EDIT match CSV, the deferred CIS/EAEU and AfCFTA records and later walks' EDIT links | 5.x |
 | `import_mofcom_fta.py` | Add China FTA Network (MOFCOM) agreements, upgrade protocols, early harvest arrangements and links to `data/trade_agreements/` | 5.x |
 | `apply_efta_ftn.py` | Apply the EFTA free trade network review (statuses, per-state entry-into-force dates, EFTA provenance) to `data/trade_agreements/` | 5.x |
 | `apply_uae_cepa.py` | Apply the UAE CEPA programme walk (UAE Ministry of Foreign Trade, WAM and partner governments) to `data/trade_agreements/`: new CEPAs, statuses, dates and official provenance | 5.x |

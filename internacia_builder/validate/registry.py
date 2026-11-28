@@ -474,6 +474,11 @@ INTBLOCK_RULES: tuple[Rule, ...] = (
            lambda ctx: trade_agreement_rules.check_party_dates(ctx.trade_agreements.records, ctx.trade_agreements.paths),
            message=lambda i: f"{i['file_path']}: {i['field']}: {i['suggested_action']}",
            enabled=lambda ctx: ctx.trade_agreements is not None),
+    _cross("trade agreement EDIT uuids", INTBLOCKS, W,
+           lambda ctx: trade_agreement_rules.check_edit_uuids(
+               ctx.trade_agreements.records, ctx.trade_agreements.paths, ctx.intblocks.records),
+           message=lambda i: f"{i['file_path']}: {i['field']}: {i['suggested_action']}",
+           enabled=lambda ctx: ctx.trade_agreements is not None),
     _cross("trade agreement intblock candidates", INTBLOCKS, REPORT,
            lambda ctx: trade_agreement_rules.check_intblock_candidates(
                ctx.trade_agreements.records, ctx.trade_agreements.paths),

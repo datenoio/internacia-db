@@ -269,6 +269,52 @@ def test_dta_id_is_a_catalogue_identifier():
     assert _types([_record(dta_id=0)]) == ["SCHEMA_ERROR"]
 
 
+def test_desta_id_is_exported():
+    record = _record(desta_id=37)
+    assert _types([record]) == []
+    agreements, _ = build_trade_agreement_rows([record], INTBLOCKS)
+    assert agreements[0]["desta_id"] == 37
+    assert build_trade_agreement_rows([_record()], INTBLOCKS)[0][0]["desta_id"] is None
+
+
+def test_desta_id_is_a_catalogue_identifier():
+    first = _record(desta_id=37)
+    second = _record(id="AMJP", name="Armenia-Japan", desta_id=37)
+    second["parties"] = [{"id": "AM", "type": "country"}, {"id": "JP", "type": "country"}]
+    assert _types([first, second]) == ["DUPLICATE_IDENTIFIER"]
+    assert _types([_record(desta_id=0)]) == ["SCHEMA_ERROR"]
+
+
+EDIT_UUID = "fb0f5613-9129-452c-960e-0eea7fa95df0"
+
+
+def _edit_issues(records):
+    paths = [f"data/trade_agreements/{r.get('id')}.yaml" for r in records]
+    return [i["issue_type"] for i in trade_agreement_rules.check_edit_uuids(records, paths, INTBLOCKS)]
+
+
+def test_edit_uuid_is_exported():
+    record = _record(edit_uuid=EDIT_UUID)
+    assert _types([record]) == []
+    agreements, _ = build_trade_agreement_rows([record], INTBLOCKS)
+    assert agreements[0]["edit_uuid"] == EDIT_UUID
+    assert build_trade_agreement_rows([_record()], INTBLOCKS)[0][0]["edit_uuid"] is None
+    assert _types([_record(edit_uuid=EDIT_UUID.upper())]) == ["SCHEMA_ERROR"]
+
+
+def test_edit_uuid_shared_by_successor_state_records():
+    first = _record(id="CZDE-BIT", agreement_type="investment", signed="1990-10-02", edit_uuid=EDIT_UUID)
+    second = _record(id="DESK-BIT", agreement_type="investment", signed="1990-10-02", edit_uuid=EDIT_UUID)
+    assert _edit_issues([first, second]) == []
+    assert "DUPLICATE_IDENTIFIER" not in _types([first, second])
+
+
+def test_edit_uuid_on_records_signed_on_other_dates():
+    first = _record(edit_uuid=EDIT_UUID)
+    second = _record(id="AMJP", name="Armenia-Japan", signed="2018-02-16", edit_uuid=EDIT_UUID)
+    assert _edit_issues([first, second]) == ["SHARED_EDIT_UUID"]
+
+
 def test_linked_record_links_follow_the_intblock():
     intblocks = [dict(INTBLOCKS[1], links=[{"url": "https://rcepsec.org/", "type": "website"}])]
     text = {"url": "https://rcepsec.org/legal-text/", "type": "treaty_text"}

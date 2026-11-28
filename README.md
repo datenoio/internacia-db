@@ -415,7 +415,7 @@ trade relations agreement, bilateral ones included), `trade_agreement_parties` a
 only in the registry: they left `intblocks` in 5.0.0, and `intblocks_aliases` lists them
 with `reason = moved`. Agreements with three or more parties that are signed or in force
 are also intblocks, linked by `trade_agreements.intblock_id`. The registry records parties,
-status, dates, catalogue ids (`wto_rta_id`, `dta_id`, `unctad_iia_id`, …) and provenance;
+status, dates, catalogue ids (`wto_rta_id`, `dta_id`, `desta_id`, `edit_uuid`, …) and provenance;
 it has no trade values, tariff lines or depth scores. Columns:
 [data contract](docs/data-contract.md#canonical-views-and-reference-tables); semantics and
 recipes: [AI consumer guide](docs/ai-consumers.md#trade-agreements-registry); editing:

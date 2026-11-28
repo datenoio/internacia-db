@@ -238,6 +238,8 @@ def build_trade_agreement_rows(
                 "wto_pta_ids": [i for i in (_int(v) for v in record.get("wto_pta_ids") or []) if i is not None],
                 "gptad_id": _int(record.get("gptad_id")),
                 "dta_id": _int(record.get("dta_id")),
+                "desta_id": _int(record.get("desta_id")),
+                "edit_uuid": record.get("edit_uuid"),
                 "wikidata_id": pick("wikidata_id"),
                 "acronyms": [
                     {"lang": a.get("lang"), "value": a.get("value")}

@@ -88,8 +88,11 @@ registry (there is no separate validator).
 - `verification: official` means parties and dates were checked against the treaty text, a
   depositary or a party government; `catalogue` means they come from a catalogue only (WTO
   RTA-IS, WTO PTA Database, ADB ARIC, UNCTAD IIA Navigator, EDIT, UN Treaty Series).
-- Catalogue ids (`wto_rta_id`, `aric_id`, `gptad_id`, `dta_id`, `unctad_iia_id`,
-  `unts_registration`): one catalogue entry maps to one record (`DUPLICATE_IDENTIFIER`). Before
+- Catalogue ids (`wto_rta_id`, `aric_id`, `gptad_id`, `dta_id`, `desta_id`, `unctad_iia_id`,
+  `unts_registration`): one catalogue entry maps to one record (`DUPLICATE_IDENTIFIER`).
+  `edit_uuid` is the exception: the successor-state or bilateral records of one EDIT treaty
+  share it, and the validator warns when records with different dates of signature do
+  (`SHARED_EDIT_UUID`). Before
   adding a record, search both `data/trade_agreements/` and `data/intblocks/` for the name and
   the catalogue id.
 - `instruments` lists protocols and other instruments that amend or add to the agreement (`id`,

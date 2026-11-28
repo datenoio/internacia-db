@@ -361,9 +361,13 @@ Every free trade agreement, customs union, partial-scope or preferential agreeme
 non-reciprocal preference scheme has a row in `trade_agreements`, bilateral ones included
 (OpenSpec change `add-trade-agreements-registry`). The registry is reference data: parties,
 `status`, `signed` / `in_force` / `ended` dates, `wto_rta_id`, `aric_id`, `gptad_id`, `dta_id`,
-links to the agreement text (`links[].type = 'treaty_text'`) and provenance. It ships no trade
-values, tariff lines, preference margins, depth scores or rankings. To study the content of an
-agreement, join the World Bank Deep Trade Agreements files on `dta_id` (their `WB ID` column).
+`desta_id`, `edit_uuid`, links to the agreement text (`links[].type = 'treaty_text'`) and
+provenance. It ships no trade values, tariff lines, preference margins, depth scores or
+rankings. To study the content of an agreement, join the World Bank Deep Trade Agreements files
+on `dta_id` (their `WB ID` column) or the DESTA files on `desta_id` (their `number` column).
+`edit_uuid` is the EDIT investment treaty document; one uuid can sit on several records signed
+on the same day, when EDIT lists once a treaty that the registry records per successor state
+(Czechoslovakia, the USSR, Yugoslavia) or per bilateral pair.
 
 - **Two-party agreements** (`USKR`, `CETA`, `EUJP`, `CHAFTA` and the ADB ARIC bilaterals) are
   only in the registry. In 5.0.0 the 34 two-party FTA intblocks left `intblocks` and
