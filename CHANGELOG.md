@@ -7,6 +7,95 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-11-28
+
+### Added
+
+- `trade_agreements.desta_id`: the number of the agreement's base treaty in the DESTA (Design
+  of Trade Agreements) list of treaties, the key of the DESTA files. Set on 709 records by
+  `scripts/oneoff/apply_desta_ids.py` from the 2026-11-23 match (`high` and `medium` rows, 18
+  of the 90 ambiguous rows after review on 2026-11-28) and from the `desta_id` provenance entries
+  of the records the DESTA walk added, which the field replaces. The 1992 ASEAN FTA maps to
+  `AFTA-CEPT` and ATIGA to `AFTA`. Accessions, withdrawals, protocols, consolidated versions and
+  negotiations map to no record (OpenSpec change `add-desta-catalogue-links`).
+- `trade_agreements.edit_uuid`: the uuid of the agreement's EDIT (Electronic Database of
+  Investment Treaties) document. Set on 3,902 records by `scripts/oneoff/apply_edit_uuids.py`
+  from the 2026-11-23 match (the 10 low-confidence rows checked by hand), the EDIT `treaty_text`
+  links that later walks added, and `AfCFTA`, `CISFTASERVICES`, `EAEU` and `EAEUVN`, which also
+  get their EDIT `treaty_text` link (OpenSpec change `add-edit-catalogue-links`). 48 records
+  share 18 uuids, all with the same date of signature: the successor-state records of one
+  treaty of Czechoslovakia, the USSR, Yugoslavia or Serbia and Montenegro, and the bilateral
+  records of the Chile - Central America and Mexico - Northern Triangle FTAs.
+- `AIOPPORTUNITY` (Joint Statement on AI Opportunity Partnership), a `policy_forum`/`digital`
+  record for the statement adopted at the second Pax Silica Summit on 25 June 2026, with the
+  56 signatories the U.S. Department of State lists as of November 2026: 35 founding
+  signatories, 19 from the UN General Assembly High-Level Week of September 2026, Bulgaria
+  (October 2026) and Cambodia (16 November 2026). No Wikidata item
+  (`wikidata_exclusions.yaml`). Checked on 2026-11-28.
+
+### Changed
+
+- `AGOA` lists the 11 countries whose designation as a beneficiary sub-Saharan African country
+  was terminated from 2015 to 2024 (Burkina Faso, Burundi, Cameroon, the Central African
+  Republic, Ethiopia, Guinea, Mali, Niger, Seychelles, South Sudan and Uganda) as recipients with
+  a `left` date, the date each termination took effect. Seven current recipients that were
+  designated again (the Democratic Republic of the Congo, Gabon, The Gambia, Guinea-Bissau,
+  Madagascar, Mauritania and Eswatini) get a `joined` date. All dates come from the presidential
+  proclamations in the Federal Register, checked on 2026-11-28, and each entry's `note` names
+  them. The trade agreements registry exports the 11 as `former_party` beneficiaries.
+- `GSPPLUS` covers GSP+ under Regulation (EU) No 978/2012 since 1 January 2014. It lists the nine
+  countries removed from its Annex III (Armenia, Costa Rica, Ecuador, El Salvador, Georgia,
+  Guatemala, Panama, Paraguay and Peru) as recipients with a `left` date, and every recipient
+  gets the date it entered Annex III. All dates come from the Commission delegated regulations
+  on EUR-Lex. El Salvador, Guatemala and Panama held GSP+ from 28 February 2014 to 1 January 2016,
+  which the WTO PTA Database does not show.
+- `membership_count` may also count only the current entries of `includes`, those with no
+  `left` date, so a preference scheme that lists former recipients keeps its count of current
+  beneficiaries (`MEMBERSHIP_COUNT_MISMATCH`).
+- The validator reports a `desta_id` set on two records as `DUPLICATE_IDENTIFIER`, and warns
+  when one `edit_uuid` is on records with different dates of signature (`SHARED_EDIT_UUID`).
+
+### Fixed
+
+- Documentation: the Python SDK status now describes `internacia` 0.5.0 on PyPI, which reads
+  data contracts 3.x and 4.x and refuses a 5.x database unless `check_contract=False`; the
+  snippets that open a downloaded `internacia.duckdb` pass that flag.
+- Documentation: README, the architecture page, getting started, the agent query guide,
+  `llms.txt` and the LLM scenarios (new scenario 29) cover the trade agreements registry, and
+  CONTRIBUTING has editing rules for `data/trade_agreements/` and
+  `data/borders/border_status.yaml`.
+- Documentation: the R cookbook runs again (`tidyr::unnest` instead of
+  `unnest_longer() |> hoist()`, no `list_contains`, aliases filtered on `reason`), and stale
+  expected counts in the DuckDB, R, Observable and Chinese cookbooks match the current data.
+- Documentation: contributor instructions that failed validation are corrected (`year` is
+  omitted, not `null`; topic keys come from `data/schemas/topics.yaml`; an empty `includes`
+  needs `membership_applicability: not_applicable`), and the release and Hugging Face guides
+  describe the release train, the `CITATION.cff` check and the MAJOR release path.
+- Documentation: the discovery checklists say which rejected agreements belong in the trade
+  agreements registry, the AI consumer guide lists every dataset and says which ones `_meta`
+  covers, the `last_verified` SLA names the 6-month tier-1 window, a new blocktype and the
+  changelog fragment rule read the same in every guide, the website guide describes the
+  Pages workflow, and the worked example copies `SCHELDTCOM` instead of `AUKUS`.
+- `PAXSILICA` roster checked against the U.S. Department of State Pax Silica page and
+  releases on 2026-11-28: Italy (31 July 2026) and Paraguay (23 October 2026, the 26th
+  signatory) added, `membership_count` 26. The Netherlands joined on 23 June 2026, not
+  17 December 2025 (it attended the first summit without signing), Qatar on 12 January
+  2026, and `founded` is the 12 December 2025 signing. Taiwan is a `participant` from the
+  27 January 2026 AIT-TECRO joint statement, the State Department's only listed
+  non-signatory participant. The notes say that Estonia's observer status rests on the
+  Joint Statement on AI Opportunity Partnership, not the Pax Silica Declaration, and add
+  the 15 November 2026 San Francisco Declaration.
+
+### Data changes since the previous release
+
+- Countries: 256 → 256 records
+- Intblocks: 1774 → 1775 records; added `AIOPPORTUNITY`; 3 changed
+- Blocktypes: 83 → 83 records
+- Trade agreements: 5309 → 5309 records; 4303 changed
+- Membership edges: 74159 → 74237; 78 added, 0 removed, 20 changed
+- Schema (minor): column trade_agreements.desta_id added
+- Schema (minor): column trade_agreements.edit_uuid added
+
 ## [5.2.0] - 2026-11-24
 
 ### Added
