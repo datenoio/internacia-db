@@ -128,6 +128,7 @@ ISSUE_PRIORITY_MAP = {
         "VETO_HOLDERS_UNDER_CONSENSUS",
         "STALE_BORDER_STATUS",
         "STALE_TRADE_AGREEMENT",
+        "SHARED_EDIT_UUID",
     ],
     "LOW": [
         "WHITESPACE_IN_CATEGORICAL_FIELD",
@@ -174,6 +175,7 @@ RULE_DESCRIPTIONS = {
     "TRADE_AGREEMENT_PARENT": "A trade agreement's parent does not resolve to a preference scheme, forms a cycle, or has different grantors or fewer beneficiaries.",
     "DUPLICATE_WTO_PTA_ID": "Two trade agreements share a WTO PTA Database id.",
     "TRADE_AGREEMENT_PARTY_DATE": "A trade agreement party joins before the agreement is in force, leaves after it ended, or leaves before it joined.",
+    "SHARED_EDIT_UUID": "Two trade agreements with different dates of signature share an EDIT document uuid.",
     "STALE_TRADE_AGREEMENT": "A trade agreement's last_verified date is older than the configured freshness threshold.",
     "TRADE_AGREEMENT_INTBLOCK_CANDIDATE": "A signed or in-force trade agreement (not a preference scheme) lists three or more parties but has no intblock.",
     "DUPLICATE_TRADE_AGREEMENT_INSTRUMENT": "A trade agreement lists two instruments with the same id.",

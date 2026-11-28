@@ -112,6 +112,8 @@
     },
     "gptad_id": {"description": "World Bank Global Preferential Trade Agreements Database (GPTAD) agreement id (dispIDS in the GPTAD search).", "type": "integer", "minimum": 1},
     "dta_id": {"description": "World Bank Deep Trade Agreements (DTA) database agreement id (WB ID, the WBID column of the DTA content files).", "type": "integer", "minimum": 1},
+    "desta_id": {"description": "DESTA (Design of Trade Agreements) list of treaties number of the agreement's base treaty (the number column). Accessions, withdrawals, protocols, consolidated versions and negotiations map to no record.", "type": "integer", "minimum": 1},
+    "edit_uuid": {"description": "EDIT (Electronic Database of Investment Treaties) document uuid (edit.wti.org/document/show/<uuid>). Several records may share one only when they have the same date of signature: a treaty of a former federation recorded once per successor state, or a plurilateral treaty recorded per bilateral pair.", "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
     "wikidata_id": {"type": "string", "pattern": "^Q[1-9][0-9]*$"},
     "links": {
       "type": "array",

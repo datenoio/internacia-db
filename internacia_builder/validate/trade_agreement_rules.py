@@ -30,7 +30,7 @@ NEEDS_IN_FORCE = frozenset({"in_force", "terminated", "superseded"})
 NEEDS_ENDED = frozenset({"terminated", "superseded"})
 CANDIDATE_STATUSES = frozenset({"signed", "in_force"})
 # Catalogue identifiers: each value names one instrument, so it appears on one record.
-CATALOGUE_IDS = ("wto_rta_id", "aric_id", "gptad_id", "dta_id", "unctad_iia_id", "unts_registration")
+CATALOGUE_IDS = ("wto_rta_id", "aric_id", "gptad_id", "dta_id", "desta_id", "unctad_iia_id", "unts_registration")
 # The same date rules for the items of a record's ``instruments`` list.
 INSTRUMENT_NEEDS_SIGNED = frozenset({"signed"})
 INSTRUMENT_NEEDS_IN_FORCE = frozenset({"in_force", "terminated"})
@@ -498,6 +498,40 @@ def check_party_dates(records: list[dict[str, Any]], paths: list[str]) -> list[I
                     "TRADE_AGREEMENT_PARTY_DATE", path, rid, f"{field}.left", left,
                     f"Party {party.get('id')} left on {left}, not after it joined ({joined})",
                 ))
+    return issues
+
+
+def check_edit_uuids(
+    records: list[dict[str, Any]], paths: list[str], intblocks: list[dict[str, Any]]
+) -> list[Issue]:
+    """One ``edit_uuid`` on several records only when they share a date of signature.
+
+    EDIT lists a treaty of Czechoslovakia, the USSR or Yugoslavia once, and the registry has
+    one record per successor state (or one per bilateral pair of a plurilateral treaty), so
+    those records share the uuid and the date. A record's date is the one it exports (its
+    own, else its linked intblock's).
+    """
+    intblocks_by_id = {str(r.get("id")): r for r in intblocks if r.get("id")}
+    first: dict[str, tuple[str, Any]] = {}
+    issues: list[Issue] = []
+    for record, path in zip(records, paths, strict=True):
+        uuid = record.get("edit_uuid")
+        if not uuid:
+            continue
+        rid = str(record.get("id") or "")
+        linked = record.get("intblock")
+        signed = _dates(record, intblocks_by_id.get(str(linked)) if linked else None)["signed"]
+        if uuid not in first:
+            first[uuid] = (rid, signed)
+            continue
+        other, other_signed = first[uuid]
+        if str(signed or "") != str(other_signed or ""):
+            issues.append(_issue(
+                "SHARED_EDIT_UUID", path, rid, "edit_uuid", uuid,
+                f"edit_uuid {uuid} is also set on {other}, signed {other_signed or 'on no recorded date'}, "
+                f"and this record is signed {signed or 'on no recorded date'}; "
+                "only records with the same date of signature share an EDIT document",
+            ))
     return issues
 
 

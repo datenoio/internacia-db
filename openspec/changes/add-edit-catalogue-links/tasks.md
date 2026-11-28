@@ -1,6 +1,6 @@
 ## 0. Approval gate
 
-- [ ] 0.1 Maintainer approves the `edit_uuid` field (section 2 onwards); the walk in section 1 adds no field
+- [x] 0.1 Maintainer approves the `edit_uuid` field (section 2 onwards; 2026-11-28); the walk in section 1 adds no field
 
 ## 1. EDIT walk (done before approval)
 
@@ -15,17 +15,17 @@
 
 ## 2. Schema, validation and build (after approval)
 
-- [ ] 2.1 Add `edit_uuid` (string, uuid pattern) to `data/schemas/trade_agreements.schema.json`
-- [ ] 2.2 Validator: warn when one `edit_uuid` is on two records with different dates of signature
-- [ ] 2.3 Export `edit_uuid` as a nullable string column of `trade_agreements`; list it in `contract.json`
-- [ ] 2.4 Tests for the column and the validator rule
+- [x] 2.1 Add `edit_uuid` (string, uuid pattern) to `data/schemas/trade_agreements.schema.json`
+- [x] 2.2 Validator: warn when one `edit_uuid` is on two records with different dates of signature
+- [x] 2.3 Export `edit_uuid` as a nullable string column of `trade_agreements`; list it in `contract.json`
+- [x] 2.4 Tests for the column and the validator rule
 
 ## 3. Identifiers (after approval)
 
-- [ ] 3.1 Set `edit_uuid` from `docs/history/edit-match-2026-11-23.csv` in one pass (`high` and `medium` rows; review the 10 `low` ones)
-- [ ] 3.2 Add the links and uuids of the records left to the CIS/EAEU and AfCFTA walks (`AfCFTA`, `CISFTASERVICES`, `EAEU`, `EAEUVN`) once those walks merge
+- [x] 3.1 Set `edit_uuid` from `docs/history/edit-match-2026-11-23.csv` in one pass (`high` and `medium` rows; review the 10 `low` ones)
+- [x] 3.2 Add the links and uuids of the records left to the CIS/EAEU and AfCFTA walks (`AfCFTA`, `CISFTASERVICES`, `EAEU`, `EAEUVN`) once those walks merge
 
 ## 4. Documentation and verification
 
-- [ ] 4.1 Document `edit_uuid` in `docs/data-contract.md`, `docs/ai-consumers.md`, `llms.txt` and the regenerated shims
-- [ ] 4.2 Rebuild with the pinned requirements; run the validators, `ruff`, `pytest tests/` and the snapshot, artifact, doc-count and link checks
+- [x] 4.1 Document `edit_uuid` in `docs/data-contract.md`, `docs/ai-consumers.md`, `llms.txt` and the regenerated shims
+- [x] 4.2 Rebuild with the pinned requirements; run the validators, `ruff`, `pytest tests/` and the snapshot, artifact, doc-count and link checks

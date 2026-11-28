@@ -33,7 +33,7 @@ English: [../query.md](../query.md)
 | 成员 | `includes[].id` → 国家 `code` | **不要用** `includes[].name` |
 | Blocktype 分类 | `blocktypes.id` | 对应 `intblocks.blocktype` 列表中的值 |
 | 边界 | `borders` 中的 alpha-3 | 与邻国 `iso3code` 关联 |
-| 贸易协定 | `trade_agreements.id` | `intblock_id`（3 方及以上协定的成员名录）、`wto_rta_id`、`dta_id` |
+| 贸易协定 | `trade_agreements.id` | `intblock_id`（3 方及以上协定的成员名录）、`wto_rta_id`、`dta_id`、`desta_id`、`edit_uuid` |
 | 协定缔约方 | `trade_agreement_parties.party_id` | 按 `party_type` 对应国家 `code` 或 intblock `id` |
 
 ## 范围
