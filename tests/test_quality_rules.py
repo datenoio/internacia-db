@@ -495,6 +495,16 @@ def test_membership_count_matching_member_class_passes():
     assert intblock_rules.check_intblock_membership_consistency(record) == []
 
 
+def test_membership_count_matching_current_includes_passes():
+    former = dict(_inc("BI", status="recipient"), left="2016-01-01")
+    record = {
+        "id": "X",
+        "membership_count": 2,
+        "includes": [_inc("US", status="contributor"), _inc("KE", status="recipient"), former],
+    }
+    assert intblock_rules.check_intblock_membership_consistency(record) == []
+
+
 def test_membership_count_tolerance_from_config():
     record = {"id": "X", "membership_count": 4, "includes": [_inc("FR"), _inc("DE"), _inc("IT")]}
     config = {"includes": {"membership_count": {"tolerance": 1}}}

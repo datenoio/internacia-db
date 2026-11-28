@@ -29,38 +29,113 @@ includes:
   type: organization
   status: contributor
   joined: '2014-01-01'
+- id: AM
+  name: Armenia
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2022-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2022 by Delegated Regulation 2021/114, which also removed it from the GSP, the World Bank having classified it as upper-middle income for three consecutive years.
 - id: BO
   name: Bolivia
   type: country
   status: recipient
+  joined: '2014-01-01'
+- id: CR
+  name: Costa Rica
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2016-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2016 by Delegated Regulation 1015/2014, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 October 2013.
 - id: CV
   name: Cabo Verde
   type: country
   status: recipient
+  joined: '2014-01-01'
+- id: EC
+  name: Ecuador
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2015-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2015 by Delegated Regulation 1015/2014, as it ceased to be a GSP beneficiary on that date under Delegated Regulation 1421/2013.
+- id: GE
+  name: Georgia
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2017-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2017 by Delegated Regulation 2015/1979, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 September 2014.
+- id: GT
+  name: Guatemala
+  type: country
+  status: recipient
+  joined: '2014-02-28'
+  left: '2016-01-01'
+  note: Added to Annex III by Delegated Regulation 182/2014, in force 28 February 2014; removed from 1 January 2016 by Delegated Regulation 1015/2014, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 December 2013.
 - id: KG
   name: Kyrgyz Republic
   type: country
   status: recipient
+  joined: '2016-01-27'
+  note: Added to Annex III by Delegated Regulation 2016/79, in force 27 January 2016.
 - id: LK
   name: Sri Lanka
   type: country
   status: recipient
+  joined: '2017-05-19'
+  note: Added to Annex III by Delegated Regulation 2017/836, in force 19 May 2017.
 - id: MN
   name: Mongolia
   type: country
   status: recipient
+  joined: '2014-01-01'
+- id: PA
+  name: Panama
+  type: country
+  status: recipient
+  joined: '2014-02-28'
+  left: '2016-01-01'
+  note: Added to Annex III by Delegated Regulation 182/2014, in force 28 February 2014; removed from 1 January 2016 by Delegated Regulation 1015/2014, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 August 2013.
+- id: PE
+  name: Peru
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2016-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2016 by Delegated Regulation 1015/2014, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 March 2013.
 - id: PH
   name: Philippines
   type: country
   status: recipient
+  joined: '2014-12-25'
+  note: Added to Annex III by Delegated Regulation 1386/2014, in force 25 December 2014.
 - id: PK
   name: Pakistan
   type: country
   status: recipient
+  joined: '2014-01-01'
+- id: PY
+  name: Paraguay
+  type: country
+  status: recipient
+  joined: '2014-01-01'
+  left: '2019-01-01'
+  note: In Annex III from 1 January 2014 (Delegated Regulation 1/2014); removed from 1 January 2019 by Delegated Regulation 2018/148, which also removed it from the GSP, the World Bank having classified it as upper-middle income for three consecutive years.
+- id: SV
+  name: El Salvador
+  type: country
+  status: recipient
+  joined: '2014-02-28'
+  left: '2016-01-01'
+  note: Added to Annex III by Delegated Regulation 182/2014, in force 28 February 2014; removed from 1 January 2016 by Delegated Regulation 1015/2014, which also removed it from the GSP, as its preferential trade arrangement with the EU applied from 1 October 2013.
 - id: UZ
   name: Uzbekistan
   type: country
   status: recipient
+  joined: '2021-04-10'
+  note: Added to Annex III by Delegated Regulation 2021/576, in force 10 April 2021.
 membership_count: 9
 description: Special incentive arrangement of the EU Generalised Scheme of Preferences granting duty-free access on GSP product lines to vulnerable developing countries that ratify and implement a set of international conventions on human rights, labour, the environment, and good governance. Distinct from standard EU GSP and from Everything But Arms (EBA), whose beneficiaries are the UN least-developed countries (`LDC`). Eight countries currently receive GSP+ (Bolivia, Cabo Verde, Kyrgyzstan, Mongolia, Pakistan, the Philippines, Sri Lanka, and Uzbekistan). Current beneficiaries must reapply under the 2027 GSP regulation during a transition period through 31 December 2028.
 tags:
@@ -92,12 +167,56 @@ other_names:
   name: régimen especial de estímulo del desarrollo sostenible y la gobernanza
 notes: >-
   WTO lists GSP+ as a sub-scheme of EU GSP rather than a separate PTA; Internacia
-  keeps a dedicated record because the eight-country beneficiary roster is a named
-  join target that `GSP` (grantors only) and `LDC` cannot represent. Everything But
-  Arms is not duplicated; join LDCs via `LDC`. The EU is the preference grantor
-  (organization include); EU member states are not listed as parties.
-last_verified: '2026-09-09'
+  keeps a dedicated record because the beneficiary roster is a named join target that
+  `GSP` (grantors only) and `LDC` cannot represent. The roster covers GSP+ under
+  Regulation (EU) No 978/2012, from 1 January 2014: the eight current beneficiaries, and
+  nine countries removed from its Annex III, listed as recipients with a `left` date, the
+  date the Commission delegated regulation removed them. `joined` is the date each country
+  entered Annex III. Beneficiaries under the earlier GSP regulations (from 2005) are not
+  listed. Everything But Arms is not duplicated; join LDCs via `LDC`. The EU is the
+  preference grantor (organization include); EU member states are not listed as parties.
+last_verified: '2026-11-28'
 provenance:
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) No 1/2014 (Annex III to Regulation (EU) No 978/2012, from 1 January 2014)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0001
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) No 182/2014 (El Salvador, Guatemala and Panama added, in force 28 February 2014)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0182
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) No 1015/2014 (Ecuador removed from 1 January 2015; Costa Rica, El Salvador, Guatemala, Panama and Peru from 1 January 2016)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R1015
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) No 1386/2014 (Philippines added, in force 25 December 2014)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R1386
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2015/1979 (Georgia removed from 1 January 2017)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015R1979
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2016/79 (Kyrgyz Republic added, in force 27 January 2016)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0079
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2017/836 (Sri Lanka added, in force 19 May 2017)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017R0836
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2018/148 (Paraguay removed from 1 January 2019)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018R0148
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2021/114 (Armenia removed from 1 January 2022)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0114
+  retrieved_at: '2026-11-28'
+- field: includes
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2021/576 (Uzbekistan added, in force 10 April 2021)
+  url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0576
+  retrieved_at: '2026-11-28'
 - field: includes
   source: European Commission
   retrieved_at: '2026-09-09'

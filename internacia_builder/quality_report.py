@@ -223,7 +223,7 @@ RULE_DESCRIPTIONS = {
     "DEPRECATED_BLOCKTYPE_RATCHET": "Records carrying a deprecated blocktype differ from its reviewed baseline.",
     "CHRONOLOGY_ERROR": "founded/dissolved dates are unparseable, out of order, or in the future.",
     "DUPLICATE_INCLUDE_ENTRY": "The same country id appears more than once in an intblock's includes list.",
-    "MEMBERSHIP_COUNT_MISMATCH": "membership_count matches neither the total nor the member-class includes count.",
+    "MEMBERSHIP_COUNT_MISMATCH": "membership_count matches neither the total, the member-class nor the current (no left date) includes count.",
     "CONTRADICTORY_APPLICABILITY": "membership_applicability is not_applicable but the includes list is populated.",
     "INVALID_INDICATOR_VALUE": "Population, area, or Gini value is outside the plausible range, or the year is in the future.",
     "INCONSISTENT_ENTITY_FLAGS": "un_member/independent flags contradict the record's entity_type.",
