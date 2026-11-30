@@ -33,10 +33,11 @@ from internacia_builder.validate import (
     completeness,
     country_rules,
     cross_rules,
+    file_rules,
     intblock_rules,
     trade_agreement_rules,
 )
-from internacia_builder.yaml_io import safe_load
+from internacia_builder.yaml_io import DuplicateKey, load_with_duplicate_keys, safe_load
 
 Issue = dict[str, Any]
 
@@ -98,6 +99,8 @@ class Dataset:
     records: list[dict[str, Any]] = field(default_factory=list)
     paths: list[str] = field(default_factory=list)
     errors: list[tuple[str, str]] = field(default_factory=list)
+    # Repeated mapping keys, by file: YAML keeps only the last value of each.
+    duplicate_keys: list[tuple[str, DuplicateKey]] = field(default_factory=list)
     file_count: int = 0
 
     @classmethod
@@ -109,10 +112,12 @@ class Dataset:
             dataset.file_count += 1
             rel = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
             try:
-                record = load_yaml(path)
+                with path.open(encoding="utf-8") as f:
+                    record, duplicates = load_with_duplicate_keys(f)
             except yaml.YAMLError as exc:
                 dataset.errors.append((rel, f"YAML parse error: {exc}"))
                 continue
+            dataset.duplicate_keys.extend((rel, dup) for dup in duplicates)
             if not isinstance(record, dict):
                 dataset.errors.append((rel, "expected a mapping at the document root"))
                 continue
@@ -317,7 +322,14 @@ def _cross(name, dataset, severity, check, **kwargs) -> Rule:
 
 E, W, REPORT = "error", "warning", None
 
+def _duplicate_key_message(issue: Issue) -> str:
+    return f"{issue['file_path']}: {issue['suggested_action']}"
+
+
 COUNTRY_RULES: tuple[Rule, ...] = (
+    _cross("duplicate YAML keys", COUNTRIES, E,
+           lambda ctx: file_rules.check_duplicate_keys(ctx.countries.duplicate_keys),
+           message=_duplicate_key_message),
     _record("schema", COUNTRIES, E, lambda ctx, r, p: country_rules.check_country_schema(r, ctx.country_schema),
             message=_schema_message),
     _record("borders", COUNTRIES, E, lambda ctx, r, p: country_rules.check_country_borders(r)),
@@ -390,6 +402,11 @@ COUNTRY_RULES: tuple[Rule, ...] = (
 )
 
 INTBLOCK_RULES: tuple[Rule, ...] = (
+    # Trade agreement files are validated with the intblocks.
+    _cross("duplicate YAML keys", INTBLOCKS, E,
+           lambda ctx: file_rules.check_duplicate_keys(
+               ctx.intblocks.duplicate_keys + (ctx.trade_agreements.duplicate_keys if ctx.trade_agreements else [])),
+           message=_duplicate_key_message),
     _record("schema", INTBLOCKS, E, lambda ctx, r, p: intblock_rules.check_intblock_schema(r, ctx.intblock_schema),
             message=_schema_message),
     _cross("duplicate ids", INTBLOCKS, E,

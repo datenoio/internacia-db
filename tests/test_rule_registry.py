@@ -117,3 +117,31 @@ def test_parse_errors_are_reported_once(tmp_path):
     assert [rel for rel, _ in ctx.countries.errors] == ["data/countries/XX.yaml", "data/countries/YY.yaml"]
     assert "YAML parse error" in ctx.countries.errors[0][1]
     assert ctx.countries.errors[1][1] == "expected a mapping at the document root"
+
+
+def test_duplicate_yaml_keys_fail_the_validators(tmp_path):
+    root = _project(tmp_path)
+    fr = root / "data/countries/FR.yaml"
+    fr.write_text(fr.read_text(encoding="utf-8") + "tld: .fr\n", encoding="utf-8")
+    eu = next(root.glob("data/intblocks/*/EU.yaml"))
+    eu.write_text(eu.read_text(encoding="utf-8") + "links:\n- url: https://example.org/\n  type: website\n",
+                  encoding="utf-8")
+    ta = root / "data/trade_agreements"
+    ta.mkdir(parents=True)
+    (ta / "AMGE.yaml").write_text(
+        "id: AMGE\nname: Armenia-Georgia\nlinks:\n- url: https://a.example/\n  type: website\n"
+        "provenance:\n- field: name\n  source: Treaty\n  source: Treaty text\n  retrieved_at: '2026-11-23'\n"
+        "links:\n- url: https://b.example/\n  type: treaty_text\n",
+        encoding="utf-8",
+    )
+    ctx = registry.load_context(root)
+    errors, _, _ = registry.validator_messages(registry.COUNTRIES, ctx)
+    tld = [e for e in errors if e.startswith("data/countries/FR.yaml: key 'tld'")]
+    assert len(tld) == 1 and "keeps only the last value" in tld[0]
+    errors, _, _ = registry.validator_messages(registry.INTBLOCKS, ctx)
+    assert any(e.startswith(f"{eu.relative_to(root)}: key 'links'") for e in errors)
+    amge = [e for e in errors if e.startswith("data/trade_agreements/AMGE.yaml: key")]
+    assert sorted(e.split("'")[1] for e in amge) == ["links", "source"]
+    assert "key 'links' appears at lines 3 and 11" in " ".join(amge)
+    # The record still loads (with the last value), so the other rules keep running on it.
+    assert ctx.trade_agreements.records[0]["links"] == [{"url": "https://b.example/", "type": "treaty_text"}]

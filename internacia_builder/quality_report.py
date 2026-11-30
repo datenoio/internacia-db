@@ -23,6 +23,7 @@ from typing import Any
 ISSUE_PRIORITY_MAP = {
     "CRITICAL": [
         "SCHEMA_ERROR",
+        "DUPLICATE_YAML_KEY",
         "DUPLICATE_IDENTIFIER",
         "DUPLICATE_INTBLOCK_ID",
     ],
@@ -186,6 +187,7 @@ RULE_DESCRIPTIONS = {
     "NATIVE_NAME_LANGUAGE": "A native_names key is not one of the country's own languages.",
     "UNRESOLVED_HISTORICAL_INCLUDE": "Historical membership identifier is absent from both countries and the explicit historical registry.",
     "SCHEMA_ERROR": "YAML source does not validate against its JSON Schema definition.",
+    "DUPLICATE_YAML_KEY": "A YAML source file repeats a mapping key; YAML keeps only the last value, so the earlier one is lost (a git merge can produce this without a conflict).",
     "DUPLICATE_IDENTIFIER": "Multiple countries share the same code, ISO3 code, or numeric code.",
     "DUPLICATE_INTBLOCK_ID": "Multiple intblocks share the same ID.",
     "INVALID_BORDER_REFERENCE": "Country borders list references a non-existent or invalid alpha-3 code.",
