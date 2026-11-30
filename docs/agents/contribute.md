@@ -54,6 +54,7 @@ Works with Cursor, Claude Code, Copilot, Codex, and any coding agent in this rep
 - Lineage: when `predecessor`/`successor` resolves to a record whose inverse field is empty, add the back-reference; a record listed in a parent's `suborganizations` must declare that parent in `partof`
 - Shared English acronyms across same-blocktype records flag `DUPLICATE_ACRONYM`; real-world collisions go in `references.acronym_duplicate_allowlist`
 - Quote YAML boolean lookalikes: `'NO'` (Norway), `'no'` (Norwegian)
+- A key may appear once per mapping: YAML keeps only the last value, so a repeated key (often two `links:` blocks after a `git merge` that reported no conflict) fails validation as `DUPLICATE_YAML_KEY`; merge the two blocks into one
 - New blocktype: add to `data/blocktypes/blocktypes.yaml` first, with a `description`; a blocktype names a domain, never an entity form
 - Do not use the deprecated `intorg` blocktype; set `scope_category` for entity form (see [intblock-inclusion-policy.md](../intblock-inclusion-policy.md#blocktype-semantics))
 - Do not use the deprecated composite blocktypes `eccurr` and `cuscurr`; list `economic` or `customs` with `currency` instead. A currency union gets its own `currency/` record

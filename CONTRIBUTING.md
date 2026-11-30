@@ -172,7 +172,7 @@ committed (`dataquality/` is ignored by git). Use the CI artifact or a fresh loc
 
 Rule implementations live in a single shared layer
 (`internacia_builder/validate/country_rules.py`, `intblock_rules.py`,
-`cross_rules.py`) used by both the CLI validators and `analyze-quality`, so a
+`cross_rules.py`, `file_rules.py`) used by both the CLI validators and `analyze-quality`, so a
 rule behaves identically in CI gates and in `dataquality/` reports. IMPORTANT-tier
 referential-integrity rules (unresolved borders, org references, headquarters
 countries, duplicate `wikidata_id`) fail CI; legitimate exceptions are declared in
