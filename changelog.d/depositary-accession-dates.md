@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 3,841 roster entries, read on 2026-12-10:
+- `joined` dates on 4,693 roster entries, read on 2026-12-10:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -23,7 +23,15 @@
     force of the 1899 and 1907 Conventions; `UNESCO`, `WMO`, `IRENA`, `ITSO` and `IOM`: the entry
     into force for the state; all from the party tables of the Treaty Database of the
     Netherlands. A few members those tables lack or date from an earlier membership stay
-    without a date.
+    without a date;
+  - `WCO`: the date of membership from the WCO's list of Members; `HCCN`: the date the
+    membership took effect, from the HCCH status table of the Statute;
+  - `IOPCFUNDS` and `EUTELSAT`: the entry into force for the state; `BERNECONVENTION`, `OPENSKY`
+    and `IWC`: the deposit of the instrument; all from the Treaty Database of the Netherlands
+    (Montenegro on `EUTELSAT` has no row there and stays without a date);
+  - `ATS`, `PELINDABA`, `SEABEDTREATY` and `OPANAL` (the Treaty of Tlatelolco): the earliest deposit
+    of an instrument of ratification, accession or succession, from the UNODA Treaties Database
+    (the Sahrawi Republic on `PELINDABA` is not listed there and stays without a date).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -31,8 +39,14 @@
 - Roster entries from the Treaty Database of the Netherlands: Guinea-Bissau on `CITES`
   (accession 1990), Somalia on `PCA` (2026), Madagascar and the Syrian Arab Republic on `IRENA`
   (2026). Argentina's withdrawal from IRENA, in effect on 31 December 2026, is noted on its entry.
+- Roster entries: the Solomon Islands on `IOPCFUNDS` (1992 Fund Convention in force on 27 November
+  2026), Türkiye on `IWC` (adherence of 30 December 2025), Indonesia and Qatar on `HCCN` (members
+  since 11 August and 17 September 2026).
 
 ### Fixed
 
+- `IWC`: Canada's and Japan's withdrawals took effect on 30 June 1982 and 30 June 2019, not on
+  1982-07-23 and on the date of Japan's notification (2018-12-26). `OPENSKY`: the United States and
+  the Russian Federation have `left` dates (2020-11-22 and 2021-12-18).
 - `UN`: Thailand's admission date is 1946-12-15, the date of General Assembly resolution 101 (I)
   given on the UN Member States page and in the UN Library list, not 1946-12-16.

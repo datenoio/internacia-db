@@ -8,6 +8,11 @@
   date is the deposit of the instrument of ratification, acceptance, approval, accession, formal
   confirmation or succession. The reviewed values are in `data/schemas/includes_joined_untc.yaml`
   (written by `scripts/oneoff/apply_untc_status_dates.py`).
+- `joined` dates on 372 more entries from the same source: `TPNW`, `COMMONFUND` (including its eight
+  regional organization members), `ITTO`, `OIS`, `IGC` and `IOOC`. For the commodity agreements that
+  can be applied provisionally (`ITTO`, `OIS`, `IGC`, `IOOC`), the date is the earlier of the
+  notification of provisional application and the definitive instrument. Senegal on `IGC` has no
+  row in the table and stays without a date.
 - Parties that the status tables list and the records lacked: 22 on `BBNJ` (new ratifications in
   2026), 7 on `CBD`, 5 on `PARISAGREEMENT`, 4 on `KYOTOPROTOCOL`, 2 on `NAGOYAPROTOCOL`, and 1 each
   on `MONTREALPROTOCOL`, `CARTAGENAPROTOCOL` and `PIC`. They include the Cook Islands, Niue,
@@ -18,6 +23,8 @@
 
 ### Changed
 
+- `ITTO`: the United States is a `former_member` (`joined` 2007-04-27, `left` 2026-10-21, the day its
+  withdrawal took effect); `membership_count` 75.
 - `PARISAGREEMENT`: the United States is a `former_member` (`joined` 2021-01-20, `left`
   2026-01-27, the day its withdrawal took effect).
 - `membership_count` of the records with roster corrections follows the current parties:
@@ -28,3 +35,5 @@
 
 - `BBNJ` listed the Democratic Republic of the Congo (`CD`) as a party. The party is the Congo
   (`CG`, ratification of 2025-08-05).
+- `ITTO` listed the European Union under `EUU`, the id of the World Bank's EU aggregate, instead of
+  `EU`.

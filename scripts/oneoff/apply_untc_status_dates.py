@@ -9,12 +9,15 @@ with ``python -I``.
 
 The participant table gives each party's signature date and the date its instrument of
 ratification, acceptance, approval, accession, formal confirmation or succession was deposited.
-A date in square brackets marks a party that has since withdrawn. The script:
+A date in square brackets marks a party that has since withdrawn. The fifth batch of the walk
+added TPNW and five commodity agreements (chapter XIX); under four of them (PROVISIONAL) a
+party may apply the agreement before it ratifies, and the date is the earlier of the two. The
+script:
 
 1. compares the parties with the record's ``includes`` and stops unless the difference is the
-   reviewed one in ADD, FORMER and REMOVE below;
-2. applies those roster corrections to the YAML files and updates ``membership_count`` to the
-   number of current entries;
+   reviewed one in ADD, FORMER, REMOVE, IGNORE and HOLD below;
+2. applies those roster corrections to the YAML files, skipping the ones already made, and
+   updates ``membership_count`` to the number of current entries;
 3. writes ``data/schemas/includes_joined_untc.yaml``, the reviewed manifest that
    ``scripts/backfill_includes_joined.py --manifest`` applies (it adds ``joined``, the
    provenance entry and ``last_verified``).
@@ -60,7 +63,39 @@ BATCH = {
     "REGISTRATIONCONVENTION": ("XXIV-1", 24, "the Convention"),
     "IFAD": ("X-8", 10, "the Agreement establishing IFAD"),
     "IMO": ("XII-1", 12, "the Convention on the International Maritime Organization"),
+    # Fifth batch.
+    "TPNW": ("XXVI-9", 26, "the Treaty"),
+    "COMMONFUND": ("XIX-21", 19, "the Agreement Establishing the Common Fund for Commodities"),
+    "ITTO": ("XIX-46", 19, "the International Tropical Timber Agreement, 2006"),
+    "OIS": ("XIX-37", 19, "the International Sugar Agreement, 1992"),
+    "IGC": ("XIX-41-a", 19, "the Grains Trade Convention, 1995"),
+    "IOOC": ("XIX-49", 19, "the International Agreement on Olive Oil and Table Olives, 2015"),
 }
+
+# Commodity agreements that a party may apply provisionally before it ratifies: the party is a
+# member from the earlier of its notification of provisional application and its definitive
+# instrument, so the date is the earlier of the two.
+PROVISIONAL = {"ITTO", "OIS", "IGC", "IOOC"}
+
+# IGNORE: parties in the status table that stay out of the record. HOLD: members of the record
+# with no date in the status table, kept without one.
+IGNORE = {
+    # The Common Fund's own list of Member States (common-fund.org/about-us/member-states,
+    # 2026-12-10) has neither France nor Switzerland, although the table shows no withdrawal.
+    "COMMONFUND": ["CH", "FR"],
+    # Croatia, Hungary, Latvia and Romania acceded before joining the European Union, which is the
+    # member for them in the International Sugar Organization's list.
+    "OIS": ["HR", "HU", "LV", "RO"],
+    # Hungary and Malta are represented by the European Union; Mauritius is not on the
+    # International Grains Council's list of members (igc.int/public-site/aboutus.aspx).
+    "IGC": ["HU", "MT", "MU"],
+}
+HOLD = {
+    # Senegal is on the Council's list of members but has no row in the status table.
+    "IGC": ["SN"],
+}
+# Participants with no record: the Eurasian Economic Community was dissolved in 2015.
+NO_RECORD = {"eurasian economic community"}
 
 # Reviewed roster corrections. ADD: parties in the status table that the record lacked.
 ADD = {
@@ -82,6 +117,7 @@ FORMER = {
     "KYOTOPROTOCOL": {"CA": "2012-12-15"},  # notification of 15 Dec 2011
     "PARISAGREEMENT": {"US": "2026-01-27"},  # notification of 27 Jan 2025; acceptance of 20 Jan 2021
     "IFAD": {"AU": "2007-07-31"},  # denunciation of 1 Sep 2004
+    "ITTO": {"US": "2026-10-21"},  # notification of 23 Jul 2026 (end note 7)
 }
 # REMOVE: entries the status table does not support. BBNJ listed the Democratic Republic of
 # the Congo; the party is the Congo (ratification of 5 Aug 2025).
@@ -108,6 +144,15 @@ ALIASES = {
     "united states of america": "US",
     "venezuela bolivarian republic of": "VE",
     "viet nam": "VN",
+    # Institutional members of the Common Fund for Commodities.
+    "andean community": "ANDEAN",
+    "caribbean community": "CARICOM",
+    "common market for eastern and southern africa": "COMESA",
+    "east african community": "EAC",
+    "economic community of west african states": "ECOWAS",
+    "organization of african unity": "AFUNION",
+    "southern african development community": "SADC",
+    "west african economic and monetary union": "UEMOA",
 }
 MONTHS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 TOP_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*:")
@@ -139,7 +184,7 @@ def clean(cell):
 
 
 def participants(page):
-    """Rows of the participant table: (name, last cell)."""
+    """Rows of the participant table: (name, the other cells)."""
     start = page.find(f'id="{GRID}"')
     if start < 0:
         raise SystemExit("participant table not found")
@@ -154,7 +199,7 @@ def participants(page):
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page[begin:end], re.S | re.I):
         cells = [clean(cell) for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
         if len(cells) >= 3:
-            rows.append((cells[0], cells[-1]))
+            rows.append((cells[0], cells[1:]))
     return rows
 
 
@@ -163,17 +208,25 @@ def parse_date(cell):
     return f"{match.group(3)}-{MONTHS[match.group(2)]:02d}-{int(match.group(1)):02d}" if match else None
 
 
-def status_table(path, names):
-    """``{id: (date, withdrawn)}`` for every participant with a deposit date."""
+def status_table(path, names, provisional=False):
+    """``{id: (date, withdrawn)}`` for every participant with a deposit date.
+
+    The date is the last cell (the definitive instrument), or with ``provisional`` the earliest
+    date after the signature column (provisional application or definitive instrument).
+    """
     parties = {}
-    for name, cell in participants(path.read_text(encoding="utf-8", errors="replace")):
-        deposited = parse_date(cell)
-        if not deposited:
+    for name, cells in participants(path.read_text(encoding="utf-8", errors="replace")):
+        dates = [parse_date(cell) for cell in (cells[1:] if provisional else cells[-1:])]
+        dates = [date for date in dates if date]
+        if not dates:
             continue
-        code = names.get(norm(re.sub(r"[\d ,]+$", "", name)))
+        name = re.sub(r"[\d ,]+$", "", name)
+        if norm(name) in NO_RECORD:
+            continue
+        code = names.get(norm(name))
         if not code:
             raise SystemExit(f"{path.name}: participant {name!r} has a date but no country code")
-        parties[code] = (deposited, "[" in cell)
+        parties[code] = (min(dates), "[" in cells[-1])
     return parties
 
 
@@ -207,16 +260,23 @@ def current_entries(lines):
 
 
 def edit_roster(text, bloc, labels, table):
-    """Apply ADD, FORMER and REMOVE; move ``membership_count`` by the change in current entries."""
+    """Apply ADD, FORMER and REMOVE; move ``membership_count`` by the change in current entries.
+
+    Corrections already in the file are skipped, so the script can be run again.
+    """
     lines = text.splitlines(keepends=True)
     for code in REMOVE.get(bloc, []):
         _, _, entries = include_blocks(lines)
-        first, last, _ = next(e for e in entries if e[2] == code)
-        del lines[first:last]
-    additions = [(code, None) for code in ADD.get(bloc, [])]
+        found = next((e for e in entries if e[2] == code), None)
+        if found:
+            del lines[found[0]:found[1]]
+    present = {e[2] for e in include_blocks(lines)[2]}
+    additions = [(code, None) for code in ADD.get(bloc, []) if code not in present]
     for code, left in FORMER.get(bloc, {}).items():
         _, _, entries = include_blocks(lines)
         existing = next((e for e in entries if e[2] == code), None)
+        if existing and any(line.startswith("  left:") for line in lines[existing[0]:existing[1]]):
+            continue
         if existing:  # a current member that has withdrawn
             lines[existing[0]:existing[1]] = entry_lines(code, labels[code], left=left, joined=table[code][0])
         else:
@@ -244,7 +304,9 @@ def main(argv):
     paths = {path.stem: path for path in (ROOT / "data" / "intblocks").rglob("*.yaml")}
     records = {}
     for bloc, (number, chapter, instrument) in BATCH.items():
-        table = status_table(pages / f"{number}.html", names)
+        table = status_table(pages / f"{number}.html", names, provisional=bloc in PROVISIONAL)
+        for code in IGNORE.get(bloc, []):
+            del table[code]
         text = paths[bloc].read_text(encoding="utf-8")
         record = yaml.safe_load(text)
         present = {str(inc["id"]): inc for inc in record["includes"]}
@@ -253,7 +315,7 @@ def main(argv):
         expected_current = (current | set(ADD.get(bloc, []))) - set(REMOVE.get(bloc, [])) - set(FORMER.get(bloc, {}))
         if parties - expected_current != {c for c in parties if c in present and present[c].get("left")}:
             raise SystemExit(f"{bloc}: parties not in the reviewed roster: {sorted(parties - expected_current)}")
-        if expected_current - parties:
+        if expected_current - parties - set(HOLD.get(bloc, [])):
             raise SystemExit(f"{bloc}: members without a deposit date: {sorted(expected_current - parties)}")
         new_text = edit_roster(text, bloc, labels, table)
         after = {str(inc["id"]): inc for inc in yaml.safe_load(new_text)["includes"]}
@@ -262,13 +324,22 @@ def main(argv):
         if conflicts:
             raise SystemExit(f"{bloc}: recorded joined dates differ from the status table: {conflicts}")
         page = "ViewDetailsIII" if number == "XXI-6" else "ViewDetails"
-        records[bloc] = {
-            "definition": (
+        if bloc in PROVISIONAL:
+            definition = (
+                f"Date of the party's first instrument under {instrument} deposited with the Secretary-General: "
+                "its notification of provisional application, or its instrument of ratification, acceptance, "
+                "approval or accession or its definitive signature if earlier, from the participant table of the "
+                "United Nations Treaty Collection status page."
+            )
+        else:
+            definition = (
                 "Date the instrument of ratification, acceptance, approval, accession, formal confirmation or "
                 f"succession to {instrument} was deposited with the Secretary-General, from the participant table "
                 "of the United Nations Treaty Collection status page (for a party that withdrew and came back, "
                 "the latest instrument)."
-            ),
+            )
+        records[bloc] = {
+            "definition": definition,
             "evidence": [
                 {
                     "source": "United Nations Treaty Collection, status of treaties deposited with the Secretary-General",

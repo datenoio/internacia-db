@@ -129,12 +129,19 @@ These steps add no records. They are cheap and raise the value of every country 
    `UNESCO`, `WMO`, `IRENA`, `ITSO` and `IOM`, mostly from the party tables of the Treaty
    Database of the Netherlands, which also cover treaties deposited with other governments.
    Dated memberships: 58.1% overall, 75.6% in blocs of more than 120 members; 765 blocs have
-   none. Still open in this group: the withdrawals of the United States and Argentina from
-   `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
+   none. A fifth batch gave 1,224 dates to treaty bodies of all sizes: `WCO` (its own list of
+   Members), `HCCN` (the HCCH status table), `TPNW`, `COMMONFUND`, `ITTO`, `OIS`, `IGC` and
+   `IOOC` (UN Treaty Collection), `ATS`, `PELINDABA`, `SEABEDTREATY` and `OPANAL` (UNODA), and
+   `IOPCFUNDS`, `BERNECONVENTION`, `OPENSKY`, `IWC` and `EUTELSAT` (Treaty Database of the
+   Netherlands). Dated memberships: 59.8% overall, 76.5% in blocs of more than 120 members; 750
+   blocs have none. Still open in this group: the withdrawals of the United States and Argentina
+   from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
    `UNCTAD`), which need their own membership dates, not the UN admission date, records whose
-   roster does not match the treaty's parties (`IPPC`, `OIML`), and bodies with no treaty at
-   all (the sports federations, `ICSU`).
+   roster does not match the treaty's parties (`IPPC`, `OIML`, and among smaller blocs the space
+   treaties `RESCUEAGREEMENT` and `LIABILITYCONVENTION` and the Energy Charter Treaty `ECT`, which
+   need a roster review against UNOOSA's status list and the ECT secretariat first), and bodies
+   with no treaty at all (the sports federations, `ICSU`, `IPU`, `EGMONTGROUP`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
    walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway
    (Lovdata), the United Kingdom (gov.uk), Türkiye, Chile and Mexico. Sources for DE, CN, EG, FR,

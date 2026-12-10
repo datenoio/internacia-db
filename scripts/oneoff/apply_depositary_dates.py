@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10, second to fourth batches of docs/data-quality-roadmap.md stage 1 (the first
-batch is ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted
+Walk of 2026-12-10, second to fifth batches of docs/data-quality-roadmap.md stage 1 (the first
+batch, and the UN-deposited treaties of the fifth, are ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted
 data: run this script with ``python -I``):
 
 - ``un.html``: https://www.un.org/en/about-us/member-states (plain curl), "Date of Admission"
@@ -10,9 +10,11 @@ data: run this script with ``python -I``):
   Members) and ``ICJ`` (Charter Art. 93(1): all Members are ipso facto parties to the Statute).
 - ``unoda_<id>.json``: the UNODA Treaties Database GraphQL API
   (https://gql-api-dataportal.unoda.org, query ``treaty_(input: {id})`` with ``actions_``), for
-  the treaties with three depositary governments: ``NPT`` (7), ``BWC`` (5), ``OUTERTREATY`` (11).
-  The date is the earliest deposit of an instrument of ratification, accession or succession
-  with any depositary. UNODA codes the United States, the United Kingdom, Iran, Tanzania and
+  the treaties with three depositary governments, ``NPT`` (7), ``BWC`` (5), ``OUTERTREATY`` (11)
+  and ``SEABEDTREATY`` (15), and for ``ATS`` (Antarctic Treaty, 3), ``PELINDABA`` (13) and
+  ``OPANAL`` (Treaty of Tlatelolco, 65). The date is the earliest deposit of an instrument of
+  ratification, accession or succession with any depositary. The GraphQL union needs inline
+  fragments: ``treaty_(input: {id}) { ... on ReadResponse { data { ... on Treaty_ { ... } } } }``. UNODA codes the United States, the United Kingdom, Iran, Tanzania and
   Micronesia as ``XX``; their alpha-3 ``country_id`` is used instead.
 - ``wipo.html``: WIPO Lex contracting parties of the WIPO Convention
   (https://www.wipo.int/wipolex/en/treaties/ShowResults?search_what=C&treaty_id=1, plain curl).
@@ -44,11 +46,18 @@ data: run this script with ``python -I``):
   depositaries of these treaties are other governments (Switzerland, UNESCO, Germany, the United
   Kingdom, the United States), except for the 1899 and 1907 Hague Conventions, which the
   Netherlands keeps. The table does not show every return after a withdrawal: for UNESCO it
-  gives the United States' 2003 return, not its 2023 one, so that date is held.
+  gives the United States' 2003 return, not its 2023 one, so that date is held. A party for
+  which the treaty is not yet in force is left out of the entry-into-force tables.
 - ``who_untc.html``: the UN Treaty Collection status of the Constitution of the World Health
   Organization (IX-1, plain curl). The date is the acceptance or the definitive signature.
 - ``unwto.html``: https://www.unwto.org/member-states (plain curl), the "Admission" year of each
   full Member of UN Tourism.
+- ``wco.txt``: text of the WCO's "List of Members with membership date" (PDF of 16 October
+  2025, plain curl; text extracted with macOS PDFKit, pages separated by ``=====``). On one page
+  the names come out on one line and the dates in a column after it; they are paired in order.
+- ``hcch.html``: the HCCH status table of the Statute (https://www.hcch.net/en/instruments/
+  conventions/status-table/?cid=29, plain curl). The "EIF" column, with Roman month numerals,
+  is the date the membership took effect.
 
 Without ``--write`` nothing is changed and the comparison is printed. With ``--write`` the
 script writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
@@ -84,6 +93,9 @@ NL_SOURCE = "Treaty Database of the Netherlands - {title}, parties"
 WHO_URL = "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IX-1&chapter=9&clang=_en"
 UNWTO_URL = "https://www.unwto.org/member-states"
 IOM_URL = "https://www.iom.int/member-states"
+WCO_URL = "https://www.wcoomd.org/-/media/wco/public/global/pdf/about-us/wco-members/list-of-members-with-membership-date.pdf"
+HCCH_URL = "https://www.hcch.net/en/instruments/conventions/status-table/?cid=29"
+IOPC_URL = "https://iopcfunds.org/about-us/membership/a-z-listing/"
 UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid"
 # Rows of states that no longer exist in the Netherlands party tables.
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
@@ -100,6 +112,7 @@ ALIASES = {
     "democratic people s republic of korea": "KP",
     "democratic republic of the congo": "CD",
     "eu european union": "EU",
+    "european union": "EU",
     "gambia republic of the": "GM",
     "gambia the": "GM",
     "iran islamic republic of": "IR",
@@ -185,6 +198,10 @@ REVIEWED = {
     ("IOM", "BB"): "skip",
     ("IOM", "RU"): "skip",
     ("IOM", "NI"): "skip",
+    # EUTELSAT: Montenegro is a member but has no row in the Netherlands table.
+    ("EUTELSAT", "ME"): "skip",
+    # Pelindaba: the Sahrawi Republic is listed by the record but not by UNODA.
+    ("PELINDABA", "EH"): "skip",
 }
 
 
@@ -327,7 +344,9 @@ def nl_parties(path, names, column):
             continue
         end = nl_date(termination) or nl_date(renunciation)
         date = nl_date(ratification) if column == "deposit" else nl_date(in_force)
-        if not date or (end and end <= RETRIEVED):
+        # Leave out signatories, parties whose withdrawal has taken effect, and parties for which
+        # the treaty is not yet in force.
+        if not date or (end and end <= RETRIEVED) or (column == "eif" and date > RETRIEVED):
             continue
         out[lookup(names, name)] = date
     return out
@@ -355,6 +374,66 @@ def unwto_members(path, names):
         year = re.search(r"Admission\s*:\s*(\d{4})", text_of(item))
         if year:
             out[lookup(names, name)] = year.group(1)
+    return out
+
+
+def find(names, raw):
+    try:
+        return lookup(names, raw)
+    except SystemExit:
+        return None
+
+
+def split_names(names, line):
+    """Split a run of country names with no separator ("Italy Kazakhstan Kyrgyzstan"), longest first."""
+    words, out, i = line.split(), [], 0
+    while i < len(words):
+        for j in range(min(len(words), i + 6), i, -1):
+            code = find(names, " ".join(words[i:j]))
+            if code:
+                out.append(code)
+                i = j
+                break
+        else:
+            return None
+    return out
+
+
+def wco_members(path, names):
+    """WCO list of Members with membership date (text of the PDF, pages separated by =====)."""
+    out, run, dates = {}, [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = re.sub(r"Last update: \d{1,2} [A-Z][a-z]+ \d{4}|\d+ / \d+|\*\* Status akin to WCO membership", "", line).strip()
+        match = re.fullmatch(r"(?:(.+?)\s+)?(\d\d)/(\d\d)/(\d{4})", line)
+        if match and match.group(1):
+            out[lookup(names, match.group(1))] = f"{match.group(4)}-{match.group(3)}-{match.group(2)}"
+        elif match:
+            dates.append(f"{match.group(4)}-{match.group(3)}-{match.group(2)}")
+        elif line:
+            # One page puts its names on one line and its dates in a column after it.
+            codes = split_names(names, line)
+            if codes and len(codes) > 1:
+                run += codes
+    if len(run) != len(dates):
+        raise SystemExit(f"WCO: {len(run)} names but {len(dates)} dates in the split column")
+    out.update(zip(run, dates, strict=True))
+    return out
+
+
+ROMAN = {r: i + 1 for i, r in enumerate("I II III IV V VI VII VIII IX X XI XII".split())}
+
+
+def hcch_members(path, names):
+    """HCCH status table of the Statute: "EIF" is the date the membership took effect."""
+    page = path.read_text(encoding="utf-8", errors="replace")
+    out = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = [text_of(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(cells) < 5:
+            continue
+        match = re.fullmatch(r"(\d{1,2})-([IVX]+)-(\d{4})", cells[4])
+        if match:
+            out[lookup(names, cells[0])] = f"{match.group(3)}-{ROMAN[match.group(2)]:02d}-{int(match.group(1)):02d}"
     return out
 
 
@@ -454,6 +533,48 @@ SOURCES = {
             "Date the Constitution of the International Organization for Migration entered into force for the state, "
             "from the party table of the Treaty Database of the Netherlands; the roster was checked against IOM's "
             "Member States page."),
+    # Fifth batch.
+    "WCO": ("wco", WCO_URL, "World Customs Organization - List of Members with membership date (16 October 2025)",
+            "Date of membership of the World Customs Organization (the Customs Co-operation Council), from the WCO's "
+            "list of Members with membership date."),
+    "HCCN": ("hcch", HCCH_URL, "HCCH - Status table of the Statute of the Hague Conference on Private International Law",
+             "Date the membership of the Hague Conference on Private International Law took effect (\"EIF\" column of "
+             "the HCCH status table of the Statute)."),
+    "IOPCFUNDS": ("nl:012374:eif", [
+                      (NL_SOURCE.format(title="Protocol of 1992 to amend the International Convention on the Establishment of an International Fund for Compensation for Oil Pollution Damage, 1971"), NL_URL.format(id="012374")),
+                      ("IOPC Funds - Membership, A-Z listing", IOPC_URL),
+                  ], None,
+                  "Date the 1992 Fund Convention entered into force for the state, when it became a Member of the 1992 "
+                  "Fund, from the party table of the Treaty Database of the Netherlands; the roster was checked against "
+                  "the IOPC Funds A-Z listing."),
+    "BERNECONVENTION": ("nl:000756:deposit", [(NL_SOURCE.format(title="Convention on the conservation of European wildlife and natural habitats"), NL_URL.format(id="000756"))], None,
+                        "Date the state or the European Union deposited its instrument of ratification, acceptance, "
+                        "approval or accession with the Secretary General of the Council of Europe, from the party table "
+                        "of the Treaty Database of the Netherlands."),
+    "OPENSKY": ("nl:004920:deposit", [(NL_SOURCE.format(title="Treaty on Open Skies"), NL_URL.format(id="004920"))], None,
+                "Date the state deposited its instrument of ratification or accession with the depositaries (Canada and "
+                "Hungary), from the party table of the Treaty Database of the Netherlands."),
+    "IWC": ("nl:005119:deposit", [(NL_SOURCE.format(title="International Convention for the regulation of whaling"), NL_URL.format(id="005119"))], None,
+            "Date the state deposited its instrument of ratification or adherence to the International Convention for "
+            "the Regulation of Whaling with the depositary (the United States), from the party table of the Treaty "
+            "Database of the Netherlands."),
+    "EUTELSAT": ("nl:000457:eif", [(NL_SOURCE.format(title="Convention establishing the European Telecommunications Satellite Organization \"EUTELSAT\""), NL_URL.format(id="000457"))], None,
+                 "Date the EUTELSAT Convention entered into force for the state, from the party table of the Treaty "
+                 "Database of the Netherlands."),
+    "ATS": ("unoda:3", UNODA_URL.format(short="antarctic"), "UNODA Treaties Database - Antarctic Treaty",
+            "Earliest date the state deposited an instrument of ratification, accession or succession to the Antarctic "
+            "Treaty with the depositary (the United States), from the UNODA Treaties Database."),
+    "PELINDABA": ("unoda:13", UNODA_URL.format(short="pelindaba"), "UNODA Treaties Database - African Nuclear-Weapon-Free Zone (Pelindaba) Treaty",
+                  "Date the state deposited its instrument of ratification or accession with the depositary (the "
+                  "Chairperson of the African Union Commission), from the UNODA Treaties Database."),
+    "SEABEDTREATY": ("unoda:15", UNODA_URL.format(short="sea_bed"), "UNODA Treaties Database - Sea-bed Treaty",
+                     "Earliest date the state deposited an instrument of ratification, accession or succession with any "
+                     "of the three depositary governments (Russian Federation, United Kingdom, United States), from the "
+                     "UNODA Treaties Database."),
+    "OPANAL": ("unoda:65", UNODA_URL.format(short="tlatelolco"), "UNODA Treaties Database - Treaty of Tlatelolco",
+               "Date the state deposited its instrument of ratification of the Treaty of Tlatelolco with the depositary "
+               "(Mexico); every Contracting Party is a member of the Agency (Treaty Art. 7). From the UNODA Treaties "
+               "Database."),
 }
 
 
@@ -476,6 +597,10 @@ def load_source(kind, sources, names, alpha3):
         return who_members(sources / "who_untc.html", names)
     if kind == "unwto":
         return unwto_members(sources / "unwto.html", names)
+    if kind == "wco":
+        return wco_members(sources / "wco.txt", names)
+    if kind == "hcch":
+        return hcch_members(sources / "hcch.html", names)
     if kind.startswith("nl:"):
         _, ids, column = kind.split(":")
         out = {}
