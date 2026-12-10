@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 4,693 roster entries, read on 2026-12-10:
+- `joined` dates on 5,166 roster entries, read on 2026-12-10:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -31,7 +31,12 @@
     (Montenegro on `EUTELSAT` has no row there and stays without a date);
   - `ATS`, `PELINDABA`, `SEABEDTREATY` and `OPANAL` (the Treaty of Tlatelolco): the earliest deposit
     of an instrument of ratification, accession or succession, from the UNODA Treaties Database
-    (the Sahrawi Republic on `PELINDABA` is not listed there and stays without a date).
+    (the Sahrawi Republic on `PELINDABA` is not listed there and stays without a date);
+  - `ECHR`, `EUROCONTROL`, `UNIDROIT`, `IADB`, `EMBL`, `IEA`, `OTIF`, `ESA`, `EFI` and `ICMP`: the
+    entry into force for the state, from the Treaty Database of the Netherlands (the Czech Republic
+    and Italy on `EMBL`, Greece and Luxembourg on `ESA` and Norway on `IEA` stay without a date);
+  - `PACE`: the date of membership of the Council of Europe (`COE`); `EIB` and `CJEU`: the date of
+    membership of the European Union (`EU`).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -41,12 +46,15 @@
   (2026). Argentina's withdrawal from IRENA, in effect on 31 December 2026, is noted on its entry.
 - Roster entries: the Solomon Islands on `IOPCFUNDS` (1992 Fund Convention in force on 27 November
   2026), Türkiye on `IWC` (adherence of 30 December 2025), Indonesia and Qatar on `HCCN` (members
-  since 11 August and 17 September 2026).
+  since 11 August and 17 September 2026), Moldova on `OTIF` (accession in effect on 1 September
+  2024).
 
 ### Fixed
 
 - `IWC`: Canada's and Japan's withdrawals took effect on 30 June 1982 and 30 June 2019, not on
   1982-07-23 and on the date of Japan's notification (2018-12-26). `OPENSKY`: the United States and
-  the Russian Federation have `left` dates (2020-11-22 and 2021-12-18).
+  the Russian Federation have `left` dates (2020-11-22 and 2021-12-18). `ECHR`: the Russian
+  Federation ceased to be a party to the Convention on 2022-09-16, not on 2022-03-16, the date of
+  its expulsion from the Council of Europe.
 - `UN`: Thailand's admission date is 1946-12-15, the date of General Assembly resolution 101 (I)
   given on the UN Member States page and in the UN Library list, not 1946-12-16.

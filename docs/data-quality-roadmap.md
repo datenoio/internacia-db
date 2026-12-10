@@ -134,7 +134,13 @@ These steps add no records. They are cheap and raise the value of every country 
    `IOOC` (UN Treaty Collection), `ATS`, `PELINDABA`, `SEABEDTREATY` and `OPANAL` (UNODA), and
    `IOPCFUNDS`, `BERNECONVENTION`, `OPENSKY`, `IWC` and `EUTELSAT` (Treaty Database of the
    Netherlands). Dated memberships: 59.8% overall, 76.5% in blocs of more than 120 members; 750
-   blocs have none. Still open in this group: the withdrawals of the United States and Argentina
+   blocs have none. A sixth batch gave 473 dates to European treaty bodies and the
+   Inter-American Development Bank from the same Netherlands tables (`ECHR`, `EUROCONTROL`,
+   `UNIDROIT`, `IADB`, `EMBL`, `IEA`, `OTIF`, `ESA`, `EFI`, `ICMP`) and to `PACE`, `EIB` and
+   `CJEU`, whose membership follows that of `COE` or `EU`: 60.4% overall, 42.0% in blocs of 26
+   to 60 members (37.8% at the baseline); 739 blocs have none. The other development banks
+   (`EBRD`, `AFDB`, `ADB`, `ISBD`) need their own member lists: their sites refuse curl and the
+   Netherlands tables lag behind. Still open in this group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
    `UNCTAD`), which need their own membership dates, not the UN admission date, records whose

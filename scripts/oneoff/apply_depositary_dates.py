@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10, second to fifth batches of docs/data-quality-roadmap.md stage 1 (the first
-batch, and the UN-deposited treaties of the fifth, are ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted
-data: run this script with ``python -I``):
+Walk of 2026-12-10, second to sixth batches of docs/data-quality-roadmap.md stage 1 (the first
+batch, and the UN-deposited treaties of the fifth, are ``apply_untc_status_dates.py``). Saved
+sources, kept outside the repository (untrusted data: run this script with ``python -I``):
 
 - ``un.html``: https://www.un.org/en/about-us/member-states (plain curl), "Date of Admission"
   of each Member State. Used for ``UNGA`` (Charter Art. 9: the General Assembly consists of all
@@ -14,8 +14,9 @@ data: run this script with ``python -I``):
   and ``SEABEDTREATY`` (15), and for ``ATS`` (Antarctic Treaty, 3), ``PELINDABA`` (13) and
   ``OPANAL`` (Treaty of Tlatelolco, 65). The date is the earliest deposit of an instrument of
   ratification, accession or succession with any depositary. The GraphQL union needs inline
-  fragments: ``treaty_(input: {id}) { ... on ReadResponse { data { ... on Treaty_ { ... } } } }``. UNODA codes the United States, the United Kingdom, Iran, Tanzania and
-  Micronesia as ``XX``; their alpha-3 ``country_id`` is used instead.
+  fragments: ``treaty_(input: {id}) { ... on ReadResponse { data { ... on Treaty_ { ... } } } }``.
+  UNODA codes the United States, the United Kingdom, Iran, Tanzania and Micronesia as ``XX``;
+  their alpha-3 ``country_id`` is used instead.
 - ``wipo.html``: WIPO Lex contracting parties of the WIPO Convention
   (https://www.wipo.int/wipolex/en/treaties/ShowResults?search_what=C&treaty_id=1, plain curl).
   The date is the "In Force" column, when the state became a Member of WIPO.
@@ -58,6 +59,9 @@ data: run this script with ``python -I``):
 - ``hcch.html``: the HCCH status table of the Statute (https://www.hcch.net/en/instruments/
   conventions/status-table/?cid=29, plain curl). The "EIF" column, with Roman month numerals,
   is the date the membership took effect.
+- ``record:<ID>`` sources read no file: they take the ``joined`` dates of another record whose
+  membership defines this one's. ``PACE`` takes those of ``COE`` (every member of the Council of
+  Europe is represented in the Assembly), ``EIB`` and ``CJEU`` those of ``EU``.
 
 Without ``--write`` nothing is changed and the comparison is printed. With ``--write`` the
 script writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
@@ -96,6 +100,8 @@ IOM_URL = "https://www.iom.int/member-states"
 WCO_URL = "https://www.wcoomd.org/-/media/wco/public/global/pdf/about-us/wco-members/list-of-members-with-membership-date.pdf"
 HCCH_URL = "https://www.hcch.net/en/instruments/conventions/status-table/?cid=29"
 IOPC_URL = "https://iopcfunds.org/about-us/membership/a-z-listing/"
+COE_URL = "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=001"
+EU_URL = "https://european-union.europa.eu/principles-countries-history/eu-countries_en"
 UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid"
 # Rows of states that no longer exist in the Netherlands party tables.
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
@@ -202,6 +208,14 @@ REVIEWED = {
     ("EUTELSAT", "ME"): "skip",
     # Pelindaba: the Sahrawi Republic is listed by the record but not by UNODA.
     ("PELINDABA", "EH"): "skip",
+    # Members that the Netherlands tables lack or show as withdrawn: EMBL: the Czech Republic, and
+    # Italy (the table shows its 1994 withdrawal, not its return); ESA: Greece and Luxembourg
+    # (2005); IEA: Norway, which takes part under a separate agreement, not the Program.
+    ("EMBL", "CZ"): "skip",
+    ("EMBL", "IT"): "skip",
+    ("ESA", "GR"): "skip",
+    ("ESA", "LU"): "skip",
+    ("IEA", "NO"): "skip",
 }
 
 
@@ -437,6 +451,17 @@ def hcch_members(path, names):
     return out
 
 
+def record_members(bloc):
+    """``{code: joined}`` of the current members of another intblock record."""
+    path = next((ROOT / "data" / "intblocks").rglob(f"{bloc}.yaml"))
+    record = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {
+        str(inc["id"]): str(inc["joined"])
+        for inc in record["includes"]
+        if inc.get("status") == "member" and not inc.get("left") and inc.get("joined")
+    }
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -575,6 +600,57 @@ SOURCES = {
                "Date the state deposited its instrument of ratification of the Treaty of Tlatelolco with the depositary "
                "(Mexico); every Contracting Party is a member of the Agency (Treaty Art. 7). From the UNODA Treaties "
                "Database."),
+    # Sixth batch.
+    "PACE": ("record:COE", COE_URL, "Council of Europe Treaty Office - Chart of signatures and ratifications of Treaty 001 (Statute of the Council of Europe)",
+             "Date the state became a member of the Council of Europe, taken from the COE record: every member is "
+             "represented in the Parliamentary Assembly (Statute of the Council of Europe, Arts. 10 and 25)."),
+    "EIB": ("record:EU", EU_URL, "European Union - EU countries",
+            "Date the state became a member of the European Union (or of the European Economic Community, for the "
+            "six founders and the states that joined before 1993), taken from the EU record: the Members of the "
+            "Bank are the Member States (Statute of the European Investment Bank, Art. 3)."),
+    "ECHR": ("nl:005132:eif", [(NL_SOURCE.format(title="Convention for the Protection of Human Rights and Fundamental Freedoms"), NL_URL.format(id="005132"))], None,
+             "Date the European Convention on Human Rights entered into force for the state, from the party table of "
+             "the Treaty Database of the Netherlands."),
+    "EUROCONTROL": ("nl:008954+000512:eif", [
+                        (NL_SOURCE.format(title="\"EUROCONTROL\" International Convention relating to co-operation for the Safety of Air Navigation"), NL_URL.format(id="008954")),
+                        (NL_SOURCE.format(title="Protocol amending the EUROCONTROL International Convention relating to cooperation for the safety of air navigation"), NL_URL.format(id="000512")),
+                    ], None,
+                    "Date the EUROCONTROL Convention of 1960, or for later members the Convention as amended by the "
+                    "Protocol of 1981, entered into force for the state (the earlier of the two), from the party tables "
+                    "of the Treaty Database of the Netherlands."),
+    "UNIDROIT": ("nl:006497:eif", [(NL_SOURCE.format(title="Statute of the International Institute for the Unification of Private Law"), NL_URL.format(id="006497"))], None,
+                 "Date the Statute of UNIDROIT entered into force for the state, from the party table of the Treaty "
+                 "Database of the Netherlands."),
+    "IADB": ("nl:006929:eif", [(NL_SOURCE.format(title="Agreement establishing the Inter-American Development Bank"), NL_URL.format(id="006929"))], None,
+             "Date the Agreement establishing the Inter-American Development Bank entered into force for the member, "
+             "from the party table of the Treaty Database of the Netherlands."),
+    "EMBL": ("nl:002480:eif", [(NL_SOURCE.format(title="Agreement establishing the European Molecular Biology Laboratory"), NL_URL.format(id="002480"))], None,
+             "Date the Agreement establishing EMBL entered into force for the state, from the party table of the "
+             "Treaty Database of the Netherlands."),
+    "IEA": ("nl:002240:eif", [(NL_SOURCE.format(title="Agreement on an International Energy Program"), NL_URL.format(id="002240"))], None,
+            "Date the Agreement on an International Energy Program entered into force for the state, when it became "
+            "a member of the International Energy Agency, from the party table of the Treaty Database of the "
+            "Netherlands."),
+    "OTIF": ("nl:000642+009240:eif", [
+                 (NL_SOURCE.format(title="Convention concerning International Carriage by Rail (COTIF)"), NL_URL.format(id="000642")),
+                 (NL_SOURCE.format(title="Protocol of 3 June 1999 for the Modification of the Convention concerning International Carriage by Rail (COTIF)"), NL_URL.format(id="009240")),
+             ], None,
+             "Date COTIF entered into force for the member (the Convention of 1980, or the Convention as modified by "
+             "the Vilnius Protocol of 1999 for members that joined later; the earlier of the two), from the party "
+             "tables of the Treaty Database of the Netherlands."),
+    "ESA": ("nl:002048:eif", [(NL_SOURCE.format(title="Convention for the establishment of a European Space Agency"), NL_URL.format(id="002048"))], None,
+            "Date the ESA Convention entered into force for the state, from the party table of the Treaty Database of "
+            "the Netherlands."),
+    "CJEU": ("record:EU", EU_URL, "European Union - EU countries",
+             "Date the state became a member of the European Union (or of the European Communities, for the states "
+             "that joined before 1993), taken from the EU record: the Court's jurisdiction extends to each Member "
+             "State from its accession."),
+    "EFI": ("nl:010768:eif", [(NL_SOURCE.format(title="Convention on the European Forest Institute"), NL_URL.format(id="010768"))], None,
+            "Date the Convention on the European Forest Institute entered into force for the state, from the party "
+            "table of the Treaty Database of the Netherlands."),
+    "ICMP": ("nl:010972:eif", [(NL_SOURCE.format(title="Agreement on the status and functions of the International Commission on Missing Persons"), NL_URL.format(id="010972"))], None,
+             "Date the Agreement on the status and functions of the International Commission on Missing Persons "
+             "entered into force for the state, from the party table of the Treaty Database of the Netherlands."),
 }
 
 
@@ -601,6 +677,8 @@ def load_source(kind, sources, names, alpha3):
         return wco_members(sources / "wco.txt", names)
     if kind == "hcch":
         return hcch_members(sources / "hcch.html", names)
+    if kind.startswith("record:"):
+        return record_members(kind.split(":")[1])
     if kind.startswith("nl:"):
         _, ids, column = kind.split(":")
         out = {}
