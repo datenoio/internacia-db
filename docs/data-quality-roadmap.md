@@ -102,8 +102,9 @@ The baseline was computed by hand. The figures need to be tracked before the wor
   the agreements it is a direct party to with the share of `official` records. Its summary, with
   the metrics of [Target metrics](#target-metrics) that the build can answer, is in the CI job
   summary of every pull request. The report is advisory and fails no check.
-- Wire the quality report into the release process
-  ([issue 20](https://github.com/datenoio/internacia-db/issues/20)).
+- The quality reports of [issue 20](https://github.com/datenoio/internacia-db/issues/20) can no
+  longer go stale in the repository: `/dataquality/` is ignored by git and CI uploads the report
+  as an artifact. The issue can be closed.
 
 ## Stage 1. Quality of existing records
 
@@ -113,6 +114,15 @@ These steps add no records. They are cheap and raise the value of every country 
    53.8% dated): a depositary list gives every party's date in one page. Sources with access
    checked in November 2026: the UN Treaty Collection, WIPO, IMO, WCO, HCCH, the ICRC treaty
    database and the Dutch Treaty Database. Then the blocs of 26 to 60 members (37.8% dated).
+
+   **Progress, 2026-12-10:** 21 treaties deposited with the UN Secretary-General got 3,562 dates
+   from the UN Treaty Collection status tables (see [intblock-sources.md](intblock-sources.md)).
+   The share of dated memberships rose from 48.0% to 52.8% overall and from 53.8% to 63.8% in
+   blocs of more than 120 members; blocs with no dated membership fell from 805 to 786. The
+   walk also added 43 parties the records lacked and recorded three withdrawals. Next in this
+   group: `WHO` (the table does not show withdrawals), the specialized agencies whose
+   constitutions have another depositary (`FAO`, `UNESCO`, `ICAO`, `WMO`, `WIPO`, `IMF`, `WB`),
+   and the treaties with the three depositary governments (`NPT`, `BWC`, `OUTERTREATY`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
    walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway
    (Lovdata), the United Kingdom (gov.uk), Türkiye, Chile and Mexico. Sources for DE, CN, EG, FR,
