@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10, second batch of docs/data-quality-roadmap.md stage 1 (the first batch is
-``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
-this script with ``python -I``):
+Walk of 2026-12-10, second and third batches of docs/data-quality-roadmap.md stage 1 (the first
+batch is ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted
+data: run this script with ``python -I``):
 
 - ``un.html``: https://www.un.org/en/about-us/member-states (plain curl), "Date of Admission"
   of each Member State. Used for ``UNGA`` (Charter Art. 9: the General Assembly consists of all
@@ -22,6 +22,20 @@ this script with ``python -I``):
   HTTP 403; rows in parentheses (former memberships) are left out. The date is the effective
   date of membership; for Poland and Indonesia, which withdrew and were readmitted, the date of
   readmission.
+- ``icao_chicago.txt``: text of ICAO's list of parties to the Chicago Convention
+  (https://www.icao.int/sites/default/files/secretariat/legal/CurrentListofParties/Chicago_EN.pdf;
+  curl gets HTTP 403, the PDF was fetched with WebFetch and its text extracted with macOS
+  PDFKit). The date is the deposit of the instrument of ratification or notification of
+  adherence with the depositary, the United States.
+- ``opcw/<slug>.html``: the OPCW member state pages linked from
+  https://www.opcw.org/about-us/member-states (plain curl, one page per state). The date is the
+  "Entry into Force" of the Chemical Weapons Convention for the state, when it became a State
+  Party and so a member of the Organisation (Convention Art. VIII(2)).
+- ``ISA_SEABED`` and ``ITLOS`` take the ``UNCLOS`` dates of the reviewed manifest
+  ``data/schemas/includes_joined_untc.yaml`` (UN Treaty Collection, XXI-6): every State Party is
+  a member of the Authority (Convention Art. 156(2)) and bound by the Statute of the Tribunal
+  (Annex VI). The Authority's own member list gives a different date for Cambodia, Kyrgyzstan
+  and Rwanda (for Rwanda, the date of signature); the depositary's dates are kept.
 
 Without ``--write`` nothing is changed and the comparison is printed. With ``--write`` the
 script writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
@@ -48,6 +62,10 @@ UN_URL = "https://www.un.org/en/about-us/member-states"
 UNODA_URL = "https://treaties.unoda.org/t/{short}"
 WIPO_URL = "https://www.wipo.int/wipolex/en/treaties/ShowResults?search_what=C&treaty_id=1"
 IMF_URL = "https://www.imf.org/external/np/sec/memdir/memdate.htm"
+ICAO_URL = "https://www.icao.int/sites/default/files/secretariat/legal/CurrentListofParties/Chicago_EN.pdf"
+OPCW_URL = "https://www.opcw.org/about-us/member-states"
+UNCLOS_URL = "https://treaties.un.org/Pages/ViewDetailsIII.aspx?src=TREATY&mtdsg_no=XXI-6&chapter=21&clang=_en"
+UNTC_MANIFEST = ROOT / "data" / "schemas" / "includes_joined_untc.yaml"
 
 ALIASES = {
     "afghanistan islamic rep of afghanistan": "AF",
@@ -83,6 +101,24 @@ ALIASES = {
     "venezuela republica bolivariana de": "VE",
     "viet nam": "VN",
     "yemen republic of": "YE",
+}
+
+# OPCW page slugs drop "of", "the" and apostrophes.
+OPCW_SLUGS = {
+    "bolivia plurinational state": "BO",
+    "cote divoire": "CI",
+    "democratic republic congo": "CD",
+    "iran islamic republic": "IR",
+    "lao peoples democratic republic": "LA",
+    "micronesia federated states": "FM",
+    "republic korea": "KR",
+    "republic moldova": "MD",
+    "saint vincent and grenadines": "VC",
+    "state palestine": "PS",
+    "united kingdom great britain and northern ireland": "GB",
+    "united republic tanzania": "TZ",
+    "united states america": "US",
+    "venezuela bolivarian republic": "VE",
 }
 
 # Reviewed differences between a source and a record's current roster. Each key is
@@ -171,6 +207,40 @@ def wipo_members(path, names):
     return out
 
 
+def icao_parties(path, names):
+    text = path.read_text(encoding="utf-8")
+    body = text[text.find("adherence (A)") + len("adherence (A)"):]
+    body = body[: body.find("\n(1)")]
+    out = {}
+    for line in body.splitlines():
+        match = re.fullmatch(
+            r"(.+?)\s*(?:\(\d+\))?\s+(\d{1,2} [A-Z][a-z]+ \d{4})\s*(?:\(A\))?\s*(?:\(\d+\))?", line.strip()
+        )
+        if match and not match.group(1).startswith(("- ", "State Date")) and not match.group(2).endswith("1944"):
+            out[lookup(names, match.group(1))] = datetime.strptime(match.group(2), "%d %B %Y").date().isoformat()
+    return out
+
+
+def opcw_members(directory, names):
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        text = text_of(path.read_text(encoding="utf-8", errors="replace"))
+        match = re.search(
+            r"Next Article .*? Entry into Force (\d{1,2} \w+ \d{4})",
+            text,
+        )
+        if not match:
+            raise SystemExit(f"no entry into force date in {path.name}")
+        slug = path.stem.replace("-", " ")
+        out[OPCW_SLUGS.get(slug) or lookup(names, slug)] = datetime.strptime(match.group(1), "%d %B %Y").date().isoformat()
+    return out
+
+
+def unclos_dates():
+    manifest = yaml.safe_load(UNTC_MANIFEST.read_text(encoding="utf-8"))
+    return {str(code): str(date) for code, date in manifest["records"]["UNCLOS"]["joined"].items()}
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -203,6 +273,21 @@ SOURCES = {
     "IMF": ("imf", IMF_URL, "International Monetary Fund - List of Members' Date of Entry",
             "Effective date of membership from the IMF's List of Members' Date of Entry; for a member that withdrew and "
             "was readmitted (Poland, Indonesia), the date of readmission."),
+    "ICAO": ("icao", ICAO_URL, "ICAO - Convention on International Civil Aviation, list of parties",
+             "Date the state deposited its instrument of ratification of, or notification of adherence to, the "
+             "Convention on International Civil Aviation with the depositary (the United States), from ICAO's list of "
+             "parties; a contracting State is a member of the Organization."),
+    "OPCW": ("opcw", OPCW_URL, "OPCW - Member States (country pages)",
+             "Date the Chemical Weapons Convention entered into force for the state, from its page in the OPCW list of "
+             "Member States; under Article VIII(2) of the Convention every State Party is a member of the Organisation."),
+    "ISA_SEABED": ("unclos", UNCLOS_URL, "United Nations Treaty Collection, status of the United Nations Convention on the Law of the Sea",
+                   "Date the instrument of ratification, formal confirmation, accession or succession to the United "
+                   "Nations Convention on the Law of the Sea was deposited with the Secretary-General (UN Treaty "
+                   "Collection); under Article 156(2) of the Convention all States Parties are members of the Authority."),
+    "ITLOS": ("unclos", UNCLOS_URL, "United Nations Treaty Collection, status of the United Nations Convention on the Law of the Sea",
+              "Date the instrument of ratification, formal confirmation, accession or succession to the United Nations "
+              "Convention on the Law of the Sea was deposited with the Secretary-General (UN Treaty Collection); the "
+              "Statute of the Tribunal (Annex VI) binds every State Party."),
 }
 
 
@@ -215,6 +300,12 @@ def load_source(kind, sources, names, alpha3):
         return wipo_members(sources / "wipo.html", names)
     if kind == "imf":
         return imf_members(sources / "imf_rows.json", names)
+    if kind == "icao":
+        return icao_parties(sources / "icao_chicago.txt", names)
+    if kind == "opcw":
+        return opcw_members(sources / "opcw", names)
+    if kind == "unclos":
+        return unclos_dates()
     raise ValueError(kind)
 
 
@@ -230,7 +321,7 @@ def main(argv):
         dates = cache[kind]
         record = yaml.safe_load(paths[bloc].read_text(encoding="utf-8"))
         includes = {str(inc["id"]): inc for inc in record["includes"] if isinstance(inc, dict)}
-        current = {c for c, inc in includes.items() if inc.get("type") == "country" and not inc.get("left")}
+        current = {c for c, inc in includes.items() if inc.get("status") == "member" and not inc.get("left")}
         joined = {}
         for code in sorted(set(dates) | current):
             action = REVIEWED.get((bloc, code))
@@ -266,9 +357,10 @@ def main(argv):
             "verified_on": RETRIEVED,
             "description": (
                 "Reviewed membership start dates (includes[].joined) read on "
-                f"{RETRIEVED} from the UN Member States page, the UNODA Treaties Database, WIPO Lex and the IMF list of "
-                "members by scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py "
-                "--manifest (dry run by default)."
+                f"{RETRIEVED} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
+                "members, the ICAO list of parties, the OPCW Member State pages and the UN Treaty Collection by "
+                "scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py --manifest "
+                "(dry run by default)."
             ),
             "records": records,
         }
