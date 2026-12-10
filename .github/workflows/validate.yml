@@ -191,6 +191,11 @@ jobs:
         if: steps.scope.outputs.full == 'true' && matrix.python-version == '3.13'
         run: python scripts/last_verified_report.py --markdown >> "$GITHUB_STEP_SUMMARY"
 
+      # Advisory: where the build holds little about a country (docs/data-quality-roadmap.md).
+      - name: Country coverage (job summary)
+        if: steps.scope.outputs.full == 'true' && matrix.python-version == '3.13'
+        run: python scripts/country_coverage_report.py --markdown >> "$GITHUB_STEP_SUMMARY"
+
       # Not gated: openspec/ and website/ Markdown links are checked too.
       - name: Check internal Markdown links
         if: matrix.python-version == '3.13'

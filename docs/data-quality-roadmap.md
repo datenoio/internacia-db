@@ -95,11 +95,13 @@ All figures cover the 193 UN member states unless stated otherwise. They come fr
 
 ## Stage 0. Measure
 
-The figures above were computed by hand. They need to be tracked before the work starts.
+The baseline was computed by hand. The figures need to be tracked before the work starts.
 
-- Add per-country coverage metrics to `internacia_builder/quality_report.py` and to the CI job
-  summary: current memberships, memberships in blocs of at most 25 members, share of memberships
-  with `joined`, agreements as direct party, and share of `official` records.
+- **Done:** `scripts/country_coverage_report.py` reports, per country, the current memberships,
+  the memberships in blocs of at most 25 members, the share of memberships with `joined`, and
+  the agreements it is a direct party to with the share of `official` records. Its summary, with
+  the metrics of [Target metrics](#target-metrics) that the build can answer, is in the CI job
+  summary of every pull request. The report is advisory and fails no check.
 - Wire the quality report into the release process
   ([issue 20](https://github.com/datenoio/internacia-db/issues/20)).
 
@@ -189,8 +191,9 @@ These steps add no records. They are cheap and raise the value of every country 
 
 ## How the baseline was measured
 
-Build the datasets (`python scripts/builder.py build`) and run the queries on
-`data/datasets/internacia.duckdb`.
+Build the datasets (`python scripts/builder.py build`). `python scripts/country_coverage_report.py`
+prints the per-country rows as JSON, and `--markdown` prints the summary. The queries below give
+the same figures on `data/datasets/internacia.duckdb`.
 
 Share of dated memberships by bloc size:
 
