@@ -1,0 +1,259 @@
+# Data quality and coverage roadmap
+
+> **Baseline:** 2026-12-10, build of commit `72fc5fe1` (data version 5.3.0).
+> **Scope:** intblock memberships and the trade agreements registry, seen per country.
+> **Status:** proposal. The targets in [Target metrics](#target-metrics) are suggestions, not
+> commitments.
+
+This roadmap answers one question: for which countries does Internacia hold too little about
+their international blocs and trade agreements, and in what order should that be fixed. It
+complements [discovery.md](discovery.md) (how to find and add records) and
+[strategy-and-user-needs.md](strategy-and-user-needs.md) (who uses the data).
+
+A low count is not always a gap. North Korea, Eritrea and the European microstates take part in
+few organizations and agreements. The figures below show where to look, and each finding needs a
+source before a record changes.
+
+## Baseline
+
+All figures cover the 193 UN member states unless stated otherwise. They come from
+`data/datasets/internacia.duckdb`; the queries are in [How the baseline was measured](#how-the-baseline-was-measured).
+
+### Intblocks
+
+- No country is empty. Every UN member has at least 146 current memberships and the median is 347.
+- The fewest memberships: FM 146, TV 161, KP 163, PW 170, NR 171, ER 172, SS 173, BT 176, MH 179,
+  TL 193, KI 199, AD 200.
+- The regional layer is thin in some subregions. Counting only blocs with at most 25 current
+  country members, the median per country is 14 in Micronesia, 19 in Polynesia, 22 in Southern
+  Africa, 27 in the Caribbean, 29 in Melanesia and 29.5 in Middle Africa, against 66.5 in South
+  America and 65 in South-Eastern Asia.
+- Accession dates are missing for half of the memberships. 48.0% of the 72,761 current country
+  memberships have `joined`. 805 of the 1,649 blocs with country members have no dated membership
+  and 660 are fully dated.
+
+| Bloc size (current country members) | Blocs | Memberships | With `joined` |
+|---|---|---|---|
+| up to 25 | 868 | 9,253 | 42.6% |
+| 26 to 60 | 437 | 17,961 | 37.8% |
+| 61 to 120 | 162 | 14,207 | 51.7% |
+| more than 120 | 182 | 31,340 | 53.8% |
+
+- The share of dated memberships is lowest for SO, TD, SS and ER (35%), SD (37%), ET (38%), and
+  BI, KM and CD (39%).
+- Of the 1,775 intblock records, 81.7% have `wikidata_id` and 62.9% have `headquarters` (72% of
+  the `formal` ones). 72 records have no `includes`; most have non-state members (IATA, IFOAM,
+  university associations).
+- 591 records were last verified before 2026-09-01. The oldest `last_verified` date, 2026-07-12,
+  becomes stale on 2027-08-01.
+
+### Trade agreements
+
+- Sub-Saharan Africa has a median of 4 agreements in force per country and almost no bilateral
+  records.
+
+| Country | Population, million | Agreements as direct party | Of them bilateral |
+|---|---|---|---|
+| ET | 132.1 | 4 | 0 |
+| NG | 232.7 | 6 | 2 |
+| CD | 109.3 | 6 | 1 |
+| TZ | 68.6 | 7 | 1 |
+| UG | 50.0 | 5 | 0 |
+| AO | 37.9 | 3 | 1 |
+| ZM | 21.3 | 5 | 0 |
+
+- In the Middle East, YE is a direct party to 2 agreements and IQ to 4. SA has 1 bilateral record
+  and IR has 9.
+- `trade_relations` records exist only for parties whose treaty register or agreement list was
+  walked: CH 85, NL 81, AU 58, CA 51, the `BENELUX` intblock 34, US 33, TR 33, AR 19, AM 17. No
+  other country is party to 15 or more. Large economies with a long record of bilateral trade
+  agreements, such as RU, CN, IN, JP, KR, BR, DE, FR, IT and GB, have almost none of their own.
+- `framework` records are concentrated in US 73, CN 41, CH 30, LI 29, IS 28 and NO 28. No other
+  party has more than 8.
+- Many records rest on a catalogue only. `verification` is `official` for 49% of `fta` records
+  and 77% of `pta` records. Among the agreements a country is a direct party to, it is `official`
+  for JP 11 of 38, IN 21 of 55, ID 19 of 50, KR 21 of 50, SA 8 of 21, IR 7 of 16, UA 12 of 33 and
+  LK 5 of 18.
+- Other field gaps: `signed` is set on 77% of `fta` records, a `treaty_text` link on 56% of `fta`
+  and 19% of `pta` records, and `wikidata_id` on 85 of the 1,389 records that are neither
+  `investment` nor `trade_relations`.
+- Per-party dates are sparse in agreements with three or more parties: of 5,913 party rows, 17.8%
+  have `in_force` and 33.0% have `joined`.
+
+### Investment treaties
+
+- 3,375 of the 3,507 `investment` records (96%) have `verification: catalogue`: their status and
+  dates come from the UNCTAD IIA Navigator alone.
+- Only Canada (65 of 66) and the United States (41 of 47) are checked against an official source.
+  DE (155 records), CN (152), TR (143), EG (118), FR (116), GB (110), KR (107), IT (105) and RO
+  (100) each have between 0 and 4 `official` records.
+
+### Entities outside the UN
+
+- The Holy See (VA) has 101 memberships and no agreement record. TW has 93 memberships, HK 78 and
+  MO 43. Dependent territories have a median of 19.
+
+## Stage 0. Measure
+
+The figures above were computed by hand. They need to be tracked before the work starts.
+
+- Add per-country coverage metrics to `internacia_builder/quality_report.py` and to the CI job
+  summary: current memberships, memberships in blocs of at most 25 members, share of memberships
+  with `joined`, agreements as direct party, and share of `official` records.
+- Wire the quality report into the release process
+  ([issue 20](https://github.com/datenoio/internacia-db/issues/20)).
+
+## Stage 1. Quality of existing records
+
+These steps add no records. They are cheap and raise the value of every country row.
+
+1. **Accession dates.** Start with the 182 blocs of more than 120 members (31,340 memberships,
+   53.8% dated): a depositary list gives every party's date in one page. Sources with access
+   checked in November 2026: the UN Treaty Collection, WIPO, IMO, WCO, HCCH, the ICRC treaty
+   database and the Dutch Treaty Database. Then the blocs of 26 to 60 members (37.8% dated).
+2. **Official check of investment treaties.** Use the national treaty registers that were already
+   walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway
+   (Lovdata), the United Kingdom (gov.uk), Türkiye, Chile and Mexico. Sources for DE, CN, EG, FR,
+   KR and IT still have to be found and their access checked.
+3. **FTA and PTA fields.** Fill `signed`, add `treaty_text` links and raise catalogue-only records
+   to `official` from party government sources.
+4. **Per-party dates** in agreements with three or more parties, from depositary notifications.
+5. **Wikidata.** Backfill `wikidata_id` and `headquarters` on intblocks, and match trade
+   agreement records ([issue 205](https://github.com/datenoio/internacia-db/issues/205)).
+6. **Re-verification.** Re-check the 591 intblock records verified before 2026-09-01 in monthly
+   batches, so that none is stale on 2027-08-01.
+
+## Stage 2. More trade agreements
+
+1. **Trade relations agreements.** The walk recorded in
+   `openspec/changes/add-trade-relations-walk/` left 685 older UNTS-only agreements as report
+   candidates, because the UN Treaty Series rarely records terminations. Walk the national treaty
+   registers of large economies that have few records of their own: DE, FR, GB, IT, JP, KR, RU,
+   CN, IN and BR. Known access: the gov.uk Content API and the Indian Department of Commerce API
+   work with plain requests; the Japanese Ministry of Foreign Affairs returns HTTP 403 and needs a
+   browser; the others are unchecked.
+2. **Historical parties.** Agreements with the USSR, Czechoslovakia, Yugoslavia and the GDR are
+   out of scope today because these states have no country record. Decide through an OpenSpec
+   proposal whether and how to record them.
+3. **Framework agreements.** Add the European Union's partnership and cooperation agreements from
+   the EUR-Lex Cellar SPARQL endpoint (access checked, no rate limit), then those of JP, KR, IN
+   and ASEAN.
+4. **Sub-Saharan Africa.** Take bilateral agreements from WTO Trade Policy Review reports
+   (chapter II), the tralac library, African Union treaty status lists and the South African
+   Revenue Service. Start with ET, NG, CD, TZ, UG, AO and ZM.
+5. **Middle East.** YE, IQ, SA and IR: WTO Trade Policy Reviews and the bilateral agreements
+   concluded under the Greater Arab Free Trade Area. Sources are unchecked.
+6. **Held items.** Resolve the records held in earlier walks for want of a status: about 28 ALADI
+   agreements, about 30 older Indian trade agreements, 11 U.S. trade and investment framework
+   agreements and the remaining Australian Treaties Database candidates
+   ([issue 194](https://github.com/datenoio/internacia-db/issues/194)).
+
+## Stage 3. More intblocks
+
+1. **Regional bodies in thin subregions.** Micronesia, Polynesia and Melanesia (Pacific Islands
+   Forum and the CROP agencies), Southern Africa (SADC and SACU bodies), the Caribbean (CARICOM
+   and OECS institutions) and Middle Africa (ECCAS and CEMAC institutions).
+2. **Triage of known absent formats**
+   ([issue 22](https://github.com/datenoio/internacia-db/issues/22)). `PSI`, `MINAMATA` and `B9`
+   are now records. A search by name finds none of the Aarhus Convention, the Escazú Agreement,
+   Lancang-Mekong Cooperation, the Three Seas Initiative, the Abraham Accords, GCAP, China-CEEC,
+   PROSUR, the Lublin Triangle, the Craiova Group and the Blue Dot Network.
+3. **Entities outside the UN.** Check VA, TW, HK, MO, PS, XK, CK and NU against depositary party
+   lists, which often include them.
+4. **Roster watch.** [roster-watch.md](roster-watch.md) compares 29 tier-1 organizations with
+   Wikidata each week. Extend `data/watch/rosters.yaml` to more blocs that have a `wikidata_id`.
+5. **Records without `includes`.** For each of the 72, either record that its members are not
+   states or fill the roster.
+
+## Stage 4. Process
+
+- Close the OpenSpec tasks that later changes already carried out. `add-investment-agreements`
+  lists 8 open tasks, several of them done by `add-unctad-bit-walk`.
+- Publish a machine-readable release diff (item A4 in
+  [strategy-and-user-needs.md](strategy-and-user-needs.md)), so that consumers see coverage
+  changes per release.
+
+## Target metrics
+
+| Metric | Baseline | Target |
+|---|---|---|
+| Memberships with `joined`, blocs of more than 120 members | 53.8% | 90% |
+| Memberships with `joined`, blocs of up to 60 members | about 40% | 60% |
+| Blocs with no dated membership | 805 | under 400 |
+| `investment` records with `verification: official` | 4% | 25% |
+| `fta` records with `verification: official` | 49% | 75% |
+| `fta` records with `signed` | 77% | 95% |
+| Countries party to 15 or more `trade_relations` records | 8 | 25 |
+| Trade agreement records with `wikidata_id` (not `investment`, not `trade_relations`) | 6% | 50% |
+| Organizations in the roster watch | 29 | 100 |
+
+## How the baseline was measured
+
+Build the datasets (`python scripts/builder.py build`) and run the queries on
+`data/datasets/internacia.duckdb`.
+
+Share of dated memberships by bloc size:
+
+```sql
+WITH sz AS (
+  SELECT intblock_id, count(*) AS n
+  FROM current_memberships WHERE include_type = 'country' GROUP BY 1
+)
+SELECT CASE WHEN n <= 25 THEN '1: up to 25' WHEN n <= 60 THEN '2: 26 to 60'
+            WHEN n <= 120 THEN '3: 61 to 120' ELSE '4: more than 120' END AS size,
+       count(DISTINCT intblock_id) AS blocs,
+       count(*) AS memberships,
+       round(100.0 * count(m.joined) / count(*), 1) AS pct_joined
+FROM current_memberships m JOIN sz USING (intblock_id)
+WHERE m.include_type = 'country'
+GROUP BY 1 ORDER BY 1;
+```
+
+Memberships per country, in all blocs and in blocs of at most 25 members:
+
+```sql
+WITH sz AS (
+  SELECT intblock_id, count(DISTINCT country_code) AS n
+  FROM current_memberships WHERE include_type = 'country' GROUP BY 1
+)
+SELECT c.code, c.subregion,
+       count(DISTINCT m.intblock_id) AS blocs,
+       count(DISTINCT m.intblock_id) FILTER (WHERE sz.n <= 25) AS small_blocs,
+       round(100.0 * count(DISTINCT m.intblock_id) FILTER (WHERE m.joined IS NOT NULL)
+             / count(DISTINCT m.intblock_id)) AS pct_joined
+FROM countries c
+JOIN current_memberships m ON m.country_code = c.code AND m.include_type = 'country'
+JOIN sz USING (intblock_id)
+WHERE c.un_member
+GROUP BY 1, 2 ORDER BY blocs;
+```
+
+Verification level and field completeness by agreement type:
+
+```sql
+SELECT agreement_type, count(*) AS n,
+       round(100.0 * count(*) FILTER (WHERE verification = 'official') / count(*)) AS pct_official,
+       round(100.0 * count(signed) / count(*)) AS pct_signed,
+       round(100.0 * count(wikidata_id) / count(*)) AS pct_wikidata
+FROM trade_agreements GROUP BY 1 ORDER BY n DESC;
+```
+
+Agreements a country is a direct party to, by group:
+
+```sql
+SELECT p.party_id AS code,
+       count(*) FILTER (WHERE a.agreement_type NOT IN
+         ('investment', 'trade_relations', 'framework', 'preference_scheme')) AS trade,
+       count(*) FILTER (WHERE a.agreement_type NOT IN
+         ('investment', 'trade_relations', 'framework', 'preference_scheme')
+         AND a.party_count = 2) AS bilateral,
+       count(*) FILTER (WHERE a.agreement_type = 'trade_relations') AS trade_relations,
+       count(*) FILTER (WHERE a.agreement_type = 'framework') AS framework,
+       count(*) FILTER (WHERE a.agreement_type = 'investment') AS investment,
+       count(*) FILTER (WHERE a.agreement_type = 'investment'
+         AND a.verification = 'official') AS investment_official
+FROM trade_agreement_parties p
+JOIN trade_agreements a ON a.id = p.agreement_id
+WHERE p.party_type = 'country'
+GROUP BY 1 ORDER BY trade;
+```
