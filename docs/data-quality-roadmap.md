@@ -125,11 +125,16 @@ These steps add no records. They are cheap and raise the value of every country 
    `IMF` from the UN Member States page, the UNODA Treaties Database, WIPO Lex and the IMF
    list of members. A third batch gave 730 dates to `ICAO`, `OPCW`, `ISA_SEABED` and `ITLOS`
    from the ICAO list of parties, the OPCW Member State pages and the UNCLOS status table.
-   Dated memberships: 55.6% overall, 69.7% in blocs of more than 120 members; 776 blocs have
-   none. Next in this group: `WHO` (the UNTC table does not show
-   withdrawals), the agencies whose sites refuse automated clients (`FAO`, `UNESCO`, `WMO`),
-   and the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`, `UNCTAD`),
-   which need their own membership dates, not the UN admission date.
+   A fourth batch gave 1,842 dates to `WHO`, `UNWTO`, `CITES`, `RAMSAR`, `CMS`, `PCA`,
+   `UNESCO`, `WMO`, `IRENA`, `ITSO` and `IOM`, mostly from the party tables of the Treaty
+   Database of the Netherlands, which also cover treaties deposited with other governments.
+   Dated memberships: 58.1% overall, 75.6% in blocs of more than 120 members; 765 blocs have
+   none. Still open in this group: the withdrawals of the United States and Argentina from
+   `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
+   amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
+   `UNCTAD`), which need their own membership dates, not the UN admission date, records whose
+   roster does not match the treaty's parties (`IPPC`, `OIML`), and bodies with no treaty at
+   all (the sports federations, `ICSU`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
    walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway
    (Lovdata), the United Kingdom (gov.uk), Türkiye, Chile and Mexico. Sources for DE, CN, EG, FR,

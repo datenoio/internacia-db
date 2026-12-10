@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10, second and third batches of docs/data-quality-roadmap.md stage 1 (the first
+Walk of 2026-12-10, second to fourth batches of docs/data-quality-roadmap.md stage 1 (the first
 batch is ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted
 data: run this script with ``python -I``):
 
@@ -36,6 +36,19 @@ data: run this script with ``python -I``):
   a member of the Authority (Convention Art. 156(2)) and bound by the Statute of the Tribunal
   (Annex VI). The Authority's own member list gives a different date for Cambodia, Kyrgyzstan
   and Rwanda (for Rwanda, the date of signature); the depositary's dates are kept.
+- ``nl/p_<id>.html``: party tables of the Treaty Database of the Netherlands
+  (https://treatydatabase.overheid.nl/en/Treaty/Details/<id>_p.html?expand-table=partijtabel,
+  plain curl), with columns Signature, Provisional application, Ratification (with its type),
+  Entry into force, Renunciation and Termination. A party whose termination took effect on or
+  before the walk is left out; rows with no ratification date are signatories only. The
+  depositaries of these treaties are other governments (Switzerland, UNESCO, Germany, the United
+  Kingdom, the United States), except for the 1899 and 1907 Hague Conventions, which the
+  Netherlands keeps. The table does not show every return after a withdrawal: for UNESCO it
+  gives the United States' 2003 return, not its 2023 one, so that date is held.
+- ``who_untc.html``: the UN Treaty Collection status of the Constitution of the World Health
+  Organization (IX-1, plain curl). The date is the acceptance or the definitive signature.
+- ``unwto.html``: https://www.unwto.org/member-states (plain curl), the "Admission" year of each
+  full Member of UN Tourism.
 
 Without ``--write`` nothing is changed and the comparison is printed. With ``--write`` the
 script writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
@@ -66,6 +79,14 @@ ICAO_URL = "https://www.icao.int/sites/default/files/secretariat/legal/CurrentLi
 OPCW_URL = "https://www.opcw.org/about-us/member-states"
 UNCLOS_URL = "https://treaties.un.org/Pages/ViewDetailsIII.aspx?src=TREATY&mtdsg_no=XXI-6&chapter=21&clang=_en"
 UNTC_MANIFEST = ROOT / "data" / "schemas" / "includes_joined_untc.yaml"
+NL_URL = "https://treatydatabase.overheid.nl/en/Treaty/Details/{id}_p.html"
+NL_SOURCE = "Treaty Database of the Netherlands - {title}, parties"
+WHO_URL = "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IX-1&chapter=9&clang=_en"
+UNWTO_URL = "https://www.unwto.org/member-states"
+IOM_URL = "https://www.iom.int/member-states"
+UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid"
+# Rows of states that no longer exist in the Netherlands party tables.
+NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
 
 ALIASES = {
     "afghanistan islamic rep of afghanistan": "AF",
@@ -78,6 +99,7 @@ ALIASES = {
     "cote d ivoire ivory coast": "CI",
     "democratic people s republic of korea": "KP",
     "democratic republic of the congo": "CD",
+    "eu european union": "EU",
     "gambia republic of the": "GM",
     "gambia the": "GM",
     "iran islamic republic of": "IR",
@@ -89,8 +111,11 @@ ALIASES = {
     "naoero": "NR",
     "micronesia federated states of": "FM",
     "netherlands kingdom of the": "NL",
+    "netherlands the kingdom of the": "NL",
     "republic of korea": "KR",
+    "republic of korea the": "KR",
     "republic of moldova": "MD",
+    "sao tome e principe": "ST",
     "state of palestine": "PS",
     "swaziland": "SZ",
     "turkey": "TR",
@@ -128,6 +153,38 @@ REVIEWED = {
     # that "States parties ... continue to express divergent views". The record keeps it as a
     # former member (left 2003-04-10) and gets its accession date.
     ("NPT", "KP"): "date_former",
+    # WHO: the United States and Argentina announced their withdrawal in 2025 and are still
+    # members in the record; the UNTC table shows no withdrawal, so their dates wait for a
+    # roster review. Yemen: the table gives Democratic Yemen's acceptance
+    # of 6 May 1968 (end note 13), not the date of the Yemen Arab Republic.
+    ("WHO", "US"): "skip",
+    ("WHO", "AR"): "skip",
+    ("WHO", "YE"): "skip",
+    # UNWTO: the Bahamas entry repeats the region in its "Admission" field (membership 1975-1978
+    # under "Previously"), so its current admission year is unknown.
+    ("UNWTO", "BS"): "skip",
+    # UNESCO: the Netherlands table gives the United States' return of 2003, not the one of 2023.
+    # Israel withdrew at the end of 2018; it keeps its 1949 date as a former member.
+    ("UNESCO", "US"): "skip",
+    ("UNESCO", "IL"): "date_former",
+    # WMO: the member territories (Curaçao and Sint Maarten, Hong Kong, Macao, New Caledonia,
+    # French Polynesia) are not treaty parties; Timor-Leste is not in the Netherlands table.
+    ("WMO", "CW"): "skip",
+    ("WMO", "HK"): "skip",
+    ("WMO", "MO"): "skip",
+    ("WMO", "NC"): "skip",
+    ("WMO", "PF"): "skip",
+    ("WMO", "TL"): "skip",
+    # ITSO: Estonia, Montenegro and Serbia are members but have no row in the Netherlands table.
+    ("ITSO", "EE"): "skip",
+    ("ITSO", "ME"): "skip",
+    ("ITSO", "RS"): "skip",
+    # IOM: the roster matches IOM's Member States page (174 states, checked 2026-12-10). The
+    # Netherlands table lacks Barbados and the Russian Federation and still lists Nicaragua,
+    # which is no longer on IOM's page.
+    ("IOM", "BB"): "skip",
+    ("IOM", "RU"): "skip",
+    ("IOM", "NI"): "skip",
 }
 
 
@@ -153,7 +210,13 @@ def countries():
 
 def lookup(names, raw):
     name = re.sub(r"[\d ,]+$", "", raw).strip()
-    for candidate in (name, re.sub(r"\s*\([^)]*\)\s*$", "", name), re.sub(r"[,]?\s*Principality of$", "", name)):
+    candidates = [name, re.sub(r"\s*\([^)]*\)\s*$", "", name), re.sub(r"[,]?\s*Principality of$", "", name)]
+    if name.count(",") == 1:
+        # "Fiji, Republic of" -> "Republic of Fiji", then "Fiji". The reordered name comes first,
+        # so "Congo, Democratic Republic of the" is not taken for the Congo.
+        before, after = (part.strip() for part in name.split(","))
+        candidates += [f"{after} {before}", before]
+    for candidate in candidates:
         code = names.get(norm(candidate))
         if code:
             return code
@@ -241,6 +304,60 @@ def unclos_dates():
     return {str(code): str(date) for code, date in manifest["records"]["UNCLOS"]["joined"].items()}
 
 
+def nl_date(cell):
+    match = re.search(r"(\d\d)-(\d\d)-(\d{4})", cell)
+    return f"{match.group(3)}-{match.group(2)}-{match.group(1)}" if match else None
+
+
+def nl_parties(path, names, column):
+    """``{code: date}`` from a Netherlands party table; ``column`` is "deposit" or "eif"."""
+    page = path.read_text(encoding="utf-8", errors="replace")
+    table = re.search(r'<table[^>]*id="partijtabel".*?</table>', page, re.S)
+    if not table:
+        raise SystemExit(f"no party table in {path.name}")
+    out = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table.group(0), re.S):
+        head = re.search(r'<th[^>]*scope="row"[^>]*>(.*?)</th>', row, re.S)
+        if not head:
+            continue
+        name = text_of(head.group(1)).strip()
+        cells = [text_of(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        _signature, _provisional, ratification, in_force, renunciation, termination = (cells + [""] * 6)[:6]
+        if "(<" in name.replace(" ", "") or name in NL_HISTORICAL:
+            continue
+        end = nl_date(termination) or nl_date(renunciation)
+        date = nl_date(ratification) if column == "deposit" else nl_date(in_force)
+        if not date or (end and end <= RETRIEVED):
+            continue
+        out[lookup(names, name)] = date
+    return out
+
+
+def who_members(path, names):
+    page = path.read_text(encoding="utf-8", errors="replace")
+    start = page.find(f'id="{UNTC_GRID}"')
+    table = page[start: page.find("</table>", start)]
+    out = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S):
+        cells = [text_of(re.sub(r"<sup>.*?</sup>", "", c, flags=re.S)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        match = re.search(r"(\d{1,2} [A-Z][a-z]{2} \d{4})", cells[-1]) if cells else None
+        if match:
+            out[lookup(names, cells[0])] = datetime.strptime(match.group(1), "%d %b %Y").date().isoformat()
+    return out
+
+
+def unwto_members(path, names):
+    page = path.read_text(encoding="utf-8", errors="replace")
+    out = {}
+    for item in page.split('aria-controls="itemId--')[1:]:
+        name = text_of(item[item.find(">") + 1: item.find("</button>")]).strip()
+        # "Admission" is the current membership; "Previously" lists earlier ones (Bahrain 1977-1984).
+        year = re.search(r"Admission\s*:\s*(\d{4})", text_of(item))
+        if year:
+            out[lookup(names, name)] = year.group(1)
+    return out
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -288,6 +405,55 @@ SOURCES = {
               "Date the instrument of ratification, formal confirmation, accession or succession to the United Nations "
               "Convention on the Law of the Sea was deposited with the Secretary-General (UN Treaty Collection); the "
               "Statute of the Tribunal (Annex VI) binds every State Party."),
+    "WHO": ("who", WHO_URL, "United Nations Treaty Collection, status of the Constitution of the World Health Organization",
+            "Date the state accepted the Constitution of the World Health Organization by depositing an instrument "
+            "of acceptance with the Secretary-General, or signed it without reservation as to approval, from the UN "
+            "Treaty Collection; states become Members by doing so."),
+    "UNWTO": ("unwto", UNWTO_URL, "UN Tourism - Member States (Admission)",
+              "Year the state was admitted as a full Member of UN Tourism (the World Tourism Organization), from the "
+              "'Admission' field of its Member States page."),
+    "CITES": ("nl:002537:deposit", [(NL_SOURCE.format(title="Convention on International Trade in Endangered Species of Wild Fauna and Flora"), NL_URL.format(id="002537"))], None,
+              "Date the state or regional economic integration organization deposited its instrument of ratification, "
+              "acceptance, approval or accession with the depositary (Switzerland), from the party table of the "
+              "Treaty Database of the Netherlands."),
+    "RAMSAR": ("nl:002723:deposit", [(NL_SOURCE.format(title="Convention on Wetlands of International Importance especially as Waterfowl Habitat"), NL_URL.format(id="002723"))], None,
+               "Date the state deposited its instrument of ratification or accession, or signed without reservation "
+               "as to ratification, with the depositary (UNESCO), from the party table of the Treaty Database of the "
+               "Netherlands."),
+    "CMS": ("nl:000856:deposit", [(NL_SOURCE.format(title="Convention on the conservation of migratory species of wild animals"), NL_URL.format(id="000856"))], None,
+            "Date the state or regional economic integration organization deposited its instrument of ratification, "
+            "acceptance, approval or accession with the depositary (Germany), from the party table of the Treaty "
+            "Database of the Netherlands."),
+    "PCA": ("nl:002330+003316:eif", [
+                (NL_SOURCE.format(title="Convention for the pacific settlement of international disputes (1899)"), NL_URL.format(id="002330")),
+                (NL_SOURCE.format(title="Convention for the pacific settlement of international disputes (1907)"), NL_URL.format(id="003316")),
+            ], None,
+            "Date the state first became a Contracting Party to the 1899 or the 1907 Convention for the Pacific "
+            "Settlement of International Disputes (the earlier entry into force of the two), from the party tables "
+            "of the Treaty Database of the Netherlands, the depositary."),
+    "UNESCO": ("nl:006612:eif", [(NL_SOURCE.format(title="Constitution of the United Nations Educational, Scientific and Cultural Organization"), NL_URL.format(id="006612"))], None,
+               "Date the Constitution of UNESCO entered into force for the state, on the deposit of its instrument of "
+               "acceptance with the depositary (the United Kingdom), from the party table of the Treaty Database of "
+               "the Netherlands; for a state that withdrew and returned (the United Kingdom, Singapore, South Africa, "
+               "Portugal), the date of its return."),
+    "WMO": ("nl:006271:eif", [(NL_SOURCE.format(title="Convention of the World Meteorological Organization"), NL_URL.format(id="006271"))], None,
+            "Date the Convention of the World Meteorological Organization entered into force for the state, thirty "
+            "days after it deposited its instrument with the depositary (the United States), from the party table "
+            "of the Treaty Database of the Netherlands."),
+    "IRENA": ("nl:011984:eif", [(NL_SOURCE.format(title="Statute of the International Renewable Energy Agency (IRENA)"), NL_URL.format(id="011984"))], None,
+              "Date the Statute of IRENA entered into force for the state, on the thirtieth day after it deposited its "
+              "instrument with the depositary (Germany), from the party table of the Treaty Database of the "
+              "Netherlands."),
+    "ITSO": ("nl:002791:eif", [(NL_SOURCE.format(title="Agreement relating to the International Telecommunications Satellite Organization"), NL_URL.format(id="002791"))], None,
+             "Date the Agreement relating to the International Telecommunications Satellite Organization entered into "
+             "force for the state, from the party table of the Treaty Database of the Netherlands."),
+    "IOM": ("nl:007952:eif", [
+                (NL_SOURCE.format(title="Constitution of the International Organisation for Migration"), NL_URL.format(id="007952")),
+                ("International Organization for Migration - Member States", IOM_URL),
+            ], None,
+            "Date the Constitution of the International Organization for Migration entered into force for the state, "
+            "from the party table of the Treaty Database of the Netherlands; the roster was checked against IOM's "
+            "Member States page."),
 }
 
 
@@ -306,6 +472,17 @@ def load_source(kind, sources, names, alpha3):
         return opcw_members(sources / "opcw", names)
     if kind == "unclos":
         return unclos_dates()
+    if kind == "who":
+        return who_members(sources / "who_untc.html", names)
+    if kind == "unwto":
+        return unwto_members(sources / "unwto.html", names)
+    if kind.startswith("nl:"):
+        _, ids, column = kind.split(":")
+        out = {}
+        for treaty in ids.split("+"):
+            for code, date in nl_parties(sources / "nl" / f"p_{treaty}.html", names, column).items():
+                out[code] = min(out.get(code, date), date)
+        return out
     raise ValueError(kind)
 
 
@@ -340,9 +517,10 @@ def main(argv):
         if conflicts:
             problems.append(f"{bloc}: recorded joined dates differ: {conflicts}")
         print(f"{bloc}: source {len(dates)}, current members {len(current)}, dates {len(joined)}")
+        pairs = url if isinstance(url, list) else [(source, url)]
         records[bloc] = {
             "definition": definition,
-            "evidence": [{"source": source, "url": url, "retrieved_at": RETRIEVED}],
+            "evidence": [{"source": name, "url": link, "retrieved_at": RETRIEVED} for name, link in pairs],
             "joined": joined,
         }
     for problem in problems:
@@ -358,7 +536,8 @@ def main(argv):
             "description": (
                 "Reviewed membership start dates (includes[].joined) read on "
                 f"{RETRIEVED} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
-                "members, the ICAO list of parties, the OPCW Member State pages and the UN Treaty Collection by "
+                "members, the ICAO list of parties, the OPCW Member State pages, the UN Treaty Collection, the UN "
+                "Tourism Member States page and the Treaty Database of the Netherlands by "
                 "scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py --manifest "
                 "(dry run by default)."
             ),
