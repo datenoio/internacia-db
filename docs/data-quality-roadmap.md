@@ -146,13 +146,16 @@ These steps add no records. They are cheap and raise the value of every country 
    table, and `EBRD` and `ISBD` need their own member lists: their sites refuse curl and the
    Netherlands tables lag behind. The African Union lists of the Pan-African Parliament Protocol
    and the revised AFCAC Constitution cover far fewer states than the `PAP` and `AFCAC` rosters,
-   whose membership follows the AU's. Still open in this group: the withdrawals of the United States and Argentina
+   whose membership follows the AU's. An eighth batch reviewed the space treaty rosters against
+   UNOOSA's status table as at 1 January 2026: `LIABILITYCONVENTION` gained 20 parties and
+   `RESCUEAGREEMENT` ten, eight it listed in error were removed, and both got their deposit dates
+   from the Netherlands tables (195 dates): 61.1% overall; 732 blocs have none. Still open in this
+   group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
    `UNCTAD`), which need their own membership dates, not the UN admission date, records whose
-   roster does not match the treaty's parties (`IPPC`, `OIML`, and among smaller blocs the space
-   treaties `RESCUEAGREEMENT` and `LIABILITYCONVENTION` and the Energy Charter Treaty `ECT`, which
-   need a roster review against UNOOSA's status list and the ECT secretariat first), and bodies
+   roster does not match the treaty's parties (`IPPC`, `OIML`, and the Energy Charter Treaty `ECT`,
+   which needs a roster review against the ECT secretariat first), and bodies
    with no treaty at all (the sports federations, `ICSU`, `IPU`, `EGMONTGROUP`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
    walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway

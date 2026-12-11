@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to seventh batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 and 2026-12-11, second to eighth batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -65,12 +65,18 @@ this script with ``python -I``):
   signature, ratification and deposit. On one page of the AFREC list the rows come out with
   their signature only and the other two dates as pairs after them; they are paired in order.
   The date is the deposit, or the treaty's entry into force for a state that deposited earlier.
+- The rosters of ``RESCUEAGREEMENT`` and ``LIABILITYCONVENTION`` were reviewed against UNOOSA's
+  "Status of International Agreements relating to activities in outer space as at 1 January
+  2026" (A/AC.105/C.2/2026/CRP.9/Rev.1, plain curl). Its table is rotated and its text loses
+  the columns, so each cell was read by position with macOS PDFKit and checked against the
+  rendered page and the table's totals (100 R in both columns). The corrections are ROSTER_ADD
+  and ROSTER_REMOVE; the dates come from the Netherlands tables.
 - ``record:<ID>`` sources read no file: they take the ``joined`` dates of another record whose
   membership defines this one's. ``PACE`` takes those of ``COE`` (every member of the Council of
   Europe is represented in the Assembly), ``EIB`` and ``CJEU`` those of ``EU``.
 
 Without ``--write`` nothing is changed and the comparison is printed. With ``--write`` the
-script writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
+script applies the roster corrections and writes ``data/schemas/includes_joined_depositaries.yaml``, the reviewed manifest that
 ``scripts/backfill_includes_joined.py --manifest`` applies.
 
 Usage: python -I scripts/oneoff/apply_depositary_dates.py SOURCES_DIR [--write]
@@ -88,8 +94,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh batch, read a day later.
-SEVENTH = {"ACTHPR", "AFREC"}
+# Records of the seventh and eighth batches, read a day later.
+SEVENTH = {"ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION"}
 RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
 
@@ -112,9 +118,16 @@ IOPC_URL = "https://iopcfunds.org/about-us/membership/a-z-listing/"
 COE_URL = "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=001"
 EU_URL = "https://european-union.europa.eu/principles-countries-history/eu-countries_en"
 AU_URL = "https://au.int/sites/default/files/treaties/{file}"
+UNOOSA_URL = (
+    "https://www.unoosa.org/res/oosadoc/data/documents/2026/aac_105c_22026crp/aac_105c_22026crp_9rev_1_0_html/"
+    "AC105_C2_2026_CRP09Rev01E.pdf"
+)
 UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid"
 # Rows of states that no longer exist in the Netherlands party tables.
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
+# Intergovernmental organizations in the Netherlands tables of the space treaties: they declared
+# acceptance of the rights and obligations and are not listed in the records.
+NL_ORGANIZATIONS = ("ESA (", "EUMETSAT (", "EUTELSAT IGO (")
 
 ALIASES = {
     "afghanistan islamic rep of afghanistan": "AF",
@@ -231,7 +244,62 @@ REVIEWED = {
     ("ESA", "GR"): "skip",
     ("ESA", "LU"): "skip",
     ("IEA", "NO"): "skip",
+    # Space treaties: parties in UNOOSA's status table (A/AC.105/C.2/2026/CRP.9/Rev.1, as at
+    # 1 January 2026) with no ratification date in the Netherlands table. Slovakia succeeded to
+    # Czechoslovakia, whose row the table leaves out.
+    ("RESCUEAGREEMENT", "GE"): "skip",
+    ("RESCUEAGREEMENT", "PA"): "skip",
+    ("RESCUEAGREEMENT", "SK"): "skip",
+    ("LIABILITYCONVENTION", "BH"): "skip",
+    ("LIABILITYCONVENTION", "CO"): "skip",
+    ("LIABILITYCONVENTION", "LT"): "skip",
+    ("LIABILITYCONVENTION", "PT"): "skip",
 }
+
+# Reviewed roster corrections, applied to the YAML files with --write. Space treaties: the parties
+# are those marked R in UNOOSA's status table of 1 January 2026 (A/AC.105/C.2/2026/CRP.9/Rev.1),
+# and on the Rescue Agreement also Oman and Paraguay, whose accessions of 4 February 2022 and 26
+# January 2024 the Treaty Database of the Netherlands records and the UNOOSA table does not. The
+# Rescue Agreement record listed eight states that neither source shows as parties or signatories.
+ROSTER_ADD = {
+    "RESCUEAGREEMENT": ["GE", "HR", "KP", "LY", "NI", "OM", "PA", "PY", "SA", "VC"],
+    "LIABILITYCONVENTION": [
+        "AE", "AM", "BA", "BH", "CU", "DZ", "ES", "HR", "IT", "KP",
+        "KR", "KZ", "LT", "MA", "NI", "NO", "PE", "RS", "SY", "TT",
+    ],
+}
+ROSTER_REMOVE = {"RESCUEAGREEMENT": ["BD", "BH", "BN", "DM", "DZ", "EE", "GD", "SB"]}
+
+
+def edit_roster(text, bloc):
+    """Apply ROSTER_ADD and ROSTER_REMOVE to a record sorted by id; move ``membership_count``.
+
+    Corrections already in the file are skipped, so the script can be run again.
+    """
+    lines = text.splitlines(keepends=True)
+    start = next(i for i, line in enumerate(lines) if line.startswith("includes:"))
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^[A-Za-z_]", lines[i])), len(lines))
+    entries, current = [], None
+    for line in lines[start + 1:end]:
+        if line.startswith("- "):
+            current = [line]
+            entries.append(current)
+        else:
+            current.append(line)
+    ident = {i: re.match(r"- id: ['\"]?([^'\"\n]+)", e[0]).group(1) for i, e in enumerate(entries)}
+    kept = [e for i, e in enumerate(entries) if ident[i] not in ROSTER_REMOVE.get(bloc, [])]
+    present = {ident[i] for i in range(len(entries))}
+    for code in ROSTER_ADD.get(bloc, []):
+        if code in present:
+            continue
+        label = yaml.safe_load((ROOT / "data" / "countries" / f"{code}.yaml").read_text(encoding="utf-8"))["name"]
+        quoted = code if isinstance(yaml.safe_load(code), str) else f"'{code}'"  # 'NO' would load as False
+        kept.append([f"- id: {quoted}\n", f"  name: {label}\n", "  type: country\n", "  status: member\n"])
+    kept.sort(key=lambda e: re.match(r"- id: ['\"]?([^'\"\n]+)", e[0]).group(1))
+    delta = len(kept) - len(entries)
+    body = "".join("".join(e) for e in kept)
+    out = "".join(lines[:start + 1]) + body + "".join(lines[end:])
+    return re.sub(r"^membership_count: (\d+)$", lambda m: f"membership_count: {int(m.group(1)) + delta}", out, flags=re.M)
 
 
 def norm(text):
@@ -369,7 +437,7 @@ def nl_parties(path, names, column):
         name = text_of(head.group(1)).strip()
         cells = [text_of(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
         _signature, _provisional, ratification, in_force, renunciation, termination = (cells + [""] * 6)[:6]
-        if "(<" in name.replace(" ", "") or name in NL_HISTORICAL:
+        if "(<" in name.replace(" ", "") or name in NL_HISTORICAL or name.startswith(NL_ORGANIZATIONS):
             continue
         end = nl_date(termination) or nl_date(renunciation)
         date = nl_date(ratification) if column == "deposit" else nl_date(in_force)
@@ -704,6 +772,20 @@ SOURCES = {
                "Date the state deposited its instrument of ratification of the Protocol establishing the Court with the "
                "African Union Commission, or the date the Protocol entered into force (25 January 2004) for the states "
                "that deposited earlier, from the African Union status list of 14 February 2023."),
+    "RESCUEAGREEMENT": ("nl:003127:deposit", [
+        (NL_SOURCE.format(title="Agreement on the rescue of astronauts, the return of astronauts and the return of objects launched into outer space"), NL_URL.format(id="003127")),
+        ("UNOOSA - Status of International Agreements relating to activities in outer space as at 1 January 2026 (A/AC.105/C.2/2026/CRP.9/Rev.1)", UNOOSA_URL),
+    ], None,
+        "Date the state's instrument of ratification or accession was deposited (with the first of the three "
+        "depositary governments), from the party table of the Treaty Database of the Netherlands; the roster "
+        "follows UNOOSA's status table."),
+    "LIABILITYCONVENTION": ("nl:002628:deposit", [
+        (NL_SOURCE.format(title="Convention on international liability for damage caused by space objects"), NL_URL.format(id="002628")),
+        ("UNOOSA - Status of International Agreements relating to activities in outer space as at 1 January 2026 (A/AC.105/C.2/2026/CRP.9/Rev.1)", UNOOSA_URL),
+    ], None,
+        "Date the state's instrument of ratification or accession was deposited (with the first of the three "
+        "depositary governments), from the party table of the Treaty Database of the Netherlands; the roster "
+        "follows UNOOSA's status table."),
     "AFREC": ("au:37310:2006-12-13", AU_URL.format(file="37310-sl-convention_of_the_african_energy_commission.pdf"),
               "African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy Commission",
               "Date the state deposited its instrument of ratification of the Convention of the African Energy "
@@ -761,7 +843,11 @@ def main(argv):
         if kind not in cache:
             cache[kind] = load_source(kind, sources, names, alpha3)
         dates = cache[kind]
-        record = yaml.safe_load(paths[bloc].read_text(encoding="utf-8"))
+        text = paths[bloc].read_text(encoding="utf-8")
+        new_text = edit_roster(text, bloc) if bloc in ROSTER_ADD or bloc in ROSTER_REMOVE else text
+        if write and new_text != text:
+            paths[bloc].write_text(new_text, encoding="utf-8")
+        record = yaml.safe_load(new_text)
         includes = {str(inc["id"]): inc for inc in record["includes"] if isinstance(inc, dict)}
         current = {c for c, inc in includes.items() if inc.get("status") == "member" and not inc.get("left")}
         joined = {}

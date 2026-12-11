@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 5,235 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 5,430 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -40,7 +40,11 @@
   - `ACTHPR` and `AFREC`: the deposit of the instrument of ratification of the Protocol establishing
     the African Court on Human and Peoples' Rights and of the Convention of the African Energy
     Commission with the African Union Commission, or the treaty's entry into force for the states
-    that deposited earlier, from the African Union status lists.
+    that deposited earlier, from the African Union status lists;
+  - `RESCUEAGREEMENT` and `LIABILITYCONVENTION`: the deposit of the instrument of ratification or
+    accession, from the Treaty Database of the Netherlands (Georgia, Panama and Slovakia on the
+    Rescue Agreement, and Bahrain, Colombia, Lithuania and Portugal on the Liability Convention,
+    have no row there and stay without a date).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -55,6 +59,13 @@
 
 ### Fixed
 
+- The space treaty rosters follow UNOOSA's status table as at 1 January 2026
+  (A/AC.105/C.2/2026/CRP.9/Rev.1). `LIABILITYCONVENTION` lacked 20 parties, among them Italy,
+  Spain, Norway, the Republic of Korea and Kazakhstan (`membership_count` 100). `RESCUEAGREEMENT`
+  lacked Georgia, Croatia, the DPRK, Libya, Nicaragua, Panama, Saudi Arabia and Saint Vincent and
+  the Grenadines, and Oman and Paraguay, whose accessions of 2022 and 2024 the Treaty Database of
+  the Netherlands records; it listed Algeria, Bahrain, Bangladesh, Brunei, Dominica, Estonia,
+  Grenada and the Solomon Islands, which neither source shows as parties (`membership_count` 102).
 - `AFREC` listed Uganda, which has only signed the Convention, instead of Tanzania, whose
   instrument was deposited on 5 April 2006 (African Union status list of 14 January 2019).
 - `IWC`: Canada's and Japan's withdrawals took effect on 30 June 1982 and 30 June 2019, not on
