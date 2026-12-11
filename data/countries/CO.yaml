@@ -75,6 +75,19 @@ native_names:
   es:
     official: República de Colombia
     common: Colombia
+other_names:
+- id: ar
+  name: كولومبيا
+- id: zh
+  name: 哥伦比亚
+- id: en
+  name: Colombia
+- id: fr
+  name: Colombie
+- id: ru
+  name: Колумбия
+- id: es
+  name: Colombia
 common_names:
 - Colombia
 - Republic of Colombia
@@ -105,6 +118,11 @@ provenance:
 - field: native_names
   source: Wikidata (official name P1448, label, native label P1705)
   retrieved_at: '2026-11-19'
+  url: https://www.wikidata.org/wiki/Q739
+  license: CC0
+- field: other_names
+  source: Wikidata labels (ar, zh-hans, en, fr, ru, es), cross-checked with UN M49 names
+  retrieved_at: '2026-12-11'
   url: https://www.wikidata.org/wiki/Q739
   license: CC0
 - field: region
