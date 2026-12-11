@@ -138,9 +138,15 @@ These steps add no records. They are cheap and raise the value of every country 
    Inter-American Development Bank from the same Netherlands tables (`ECHR`, `EUROCONTROL`,
    `UNIDROIT`, `IADB`, `EMBL`, `IEA`, `OTIF`, `ESA`, `EFI`, `ICMP`) and to `PACE`, `EIB` and
    `CJEU`, whose membership follows that of `COE` or `EU`: 60.4% overall, 42.0% in blocs of 26
-   to 60 members (37.8% at the baseline); 739 blocs have none. The other development banks
-   (`EBRD`, `AFDB`, `ADB`, `ISBD`) need their own member lists: their sites refuse curl and the
-   Netherlands tables lag behind. Still open in this group: the withdrawals of the United States and Argentina
+   to 60 members (37.8% at the baseline); 739 blocs have none. A seventh batch, on 2026-12-11,
+   gave 291 dates: `AFDB`, `ADB`, `CDB`, `SOUTHCENTRE` and `AIBD` from the UN Treaty Collection
+   (the three banks' Agreements are deposited with the Secretary-General), and `ACTHPR` and
+   `AFREC` from the African Union status lists: 60.8% overall, 42.9% in blocs of 26 to 60
+   members; 734 blocs have none. The `ADB` members admitted from 1991 on are not in the UN
+   table, and `EBRD` and `ISBD` need their own member lists: their sites refuse curl and the
+   Netherlands tables lag behind. The African Union lists of the Pan-African Parliament Protocol
+   and the revised AFCAC Constitution cover far fewer states than the `PAP` and `AFCAC` rosters,
+   whose membership follows the AU's. Still open in this group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
    `UNCTAD`), which need their own membership dates, not the UN admission date, records whose

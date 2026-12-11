@@ -1,12 +1,13 @@
 # Generated from reviewed research; edit by hand only to correct a reviewed value.
 version: 1
 cohort_id: depositary_joined
-expected_count: 46
-verified_on: '2026-12-10'
-description: Reviewed membership start dates (includes[].joined) read on 2026-12-10 from the UN Member States page, the UNODA
-  Treaties Database, WIPO Lex, the IMF list of members, the ICAO list of parties, the OPCW Member State pages, the UN Treaty
-  Collection, the UN Tourism Member States page and the Treaty Database of the Netherlands by scripts/oneoff/apply_depositary_dates.py.
-  Apply with scripts/backfill_includes_joined.py --manifest (dry run by default).
+expected_count: 48
+verified_on: '2026-12-11'
+description: Reviewed membership start dates (includes[].joined) read on 2026-12-10 and 2026-12-11 from the UN Member States
+  page, the UNODA Treaties Database, WIPO Lex, the IMF list of members, the ICAO list of parties, the OPCW Member State pages,
+  the UN Treaty Collection, the UN Tourism Member States page, the Treaty Database of the Netherlands and African Union status
+  lists by scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py --manifest (dry run by
+  default).
 records:
   UNGA:
     definition: Date the state was admitted to the United Nations, from the 'Date of Admission' on the UN Member States page;
@@ -5583,3 +5584,92 @@ records:
       RS: '2017-08-20'
       SE: '2015-05-14'
       XK: '2023-08-18'
+  ACTHPR:
+    definition: Date the state deposited its instrument of ratification of the Protocol establishing the Court with the African
+      Union Commission, or the date the Protocol entered into force (25 January 2004) for the states that deposited earlier,
+      from the African Union status list of 14 February 2023.
+    evidence:
+    - source: African Union - List of countries which have signed, ratified/acceded to the Protocol to the African Charter
+        on Human and Peoples' Rights on the Establishment of an African Court on Human and Peoples' Rights
+      url: https://au.int/sites/default/files/treaties/36393-sl-PROTOCOL_TO_THE_AFRICAN_CHARTER_ON_HUMAN_AND_PEOPLESRIGHTS_ON_THE_ESTABLISHMENT_OF_AN_AFRICAN_COURT_ON_HUMAN_AND_PEOPLES_RIGHTS_0.pdf
+      retrieved_at: '2026-12-11'
+    joined:
+      BF: '2004-01-25'
+      BI: '2004-01-25'
+      BJ: '2014-08-22'
+      CD: '2020-12-08'
+      CG: '2010-10-06'
+      CI: '2004-01-25'
+      CM: '2015-08-17'
+      DZ: '2004-01-25'
+      EH: '2014-01-27'
+      GA: '2004-06-29'
+      GH: '2005-08-16'
+      GM: '2004-01-25'
+      GW: '2021-11-02'
+      KE: '2005-02-18'
+      KM: '2004-01-25'
+      LS: '2004-01-25'
+      LY: '2004-01-25'
+      MG: '2022-01-12'
+      ML: '2004-01-25'
+      MR: '2005-12-14'
+      MU: '2004-01-25'
+      MW: '2008-10-09'
+      MZ: '2004-07-20'
+      NE: '2004-06-26'
+      NG: '2004-06-09'
+      RW: '2004-01-25'
+      SN: '2004-01-25'
+      TD: '2016-02-08'
+      TG: '2004-01-25'
+      TN: '2007-10-05'
+      TZ: '2006-02-10'
+      UG: '2004-01-25'
+      ZA: '2004-01-25'
+      ZM: '2023-01-10'
+  AFREC:
+    definition: Date the state deposited its instrument of ratification of the Convention of the African Energy Commission
+      with the African Union Commission, or the date the Convention entered into force (13 December 2006) for the states that
+      deposited earlier, from the African Union status list of 14 January 2019.
+    evidence:
+    - source: African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy
+        Commission
+      url: https://au.int/sites/default/files/treaties/37310-sl-convention_of_the_african_energy_commission.pdf
+      retrieved_at: '2026-12-11'
+    joined:
+      AO: '2006-12-13'
+      BF: '2009-05-14'
+      BI: '2007-02-26'
+      BJ: '2016-06-10'
+      CG: '2010-12-02'
+      CI: '2012-03-09'
+      CM: '2009-05-26'
+      DZ: '2006-12-13'
+      EG: '2006-12-13'
+      EH: '2007-05-21'
+      ET: '2009-01-06'
+      GA: '2012-08-13'
+      GH: '2006-12-13'
+      GM: '2008-06-20'
+      GN: '2008-06-03'
+      KE: '2007-01-17'
+      KM: '2006-12-13'
+      LR: '2017-03-07'
+      LS: '2019-01-10'
+      LY: '2006-12-13'
+      ML: '2006-12-13'
+      MU: '2011-03-25'
+      MZ: '2006-12-13'
+      NA: '2007-05-30'
+      NE: '2006-12-13'
+      NG: '2008-07-08'
+      RW: '2006-12-13'
+      SD: '2006-12-13'
+      SN: '2006-12-13'
+      SZ: '2012-11-06'
+      TG: '2008-11-10'
+      TN: '2006-12-13'
+      TZ: '2006-12-13'
+      ZM: '2006-12-13'
+      ZW: '2008-07-15'

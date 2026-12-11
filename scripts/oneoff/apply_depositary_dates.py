@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10, second to sixth batches of docs/data-quality-roadmap.md stage 1 (the first
-batch, and the UN-deposited treaties of the fifth, are ``apply_untc_status_dates.py``). Saved
-sources, kept outside the repository (untrusted data: run this script with ``python -I``):
+Walk of 2026-12-10 and 2026-12-11, second to seventh batches of docs/data-quality-roadmap.md
+stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
+``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
+this script with ``python -I``):
 
 - ``un.html``: https://www.un.org/en/about-us/member-states (plain curl), "Date of Admission"
   of each Member State. Used for ``UNGA`` (Charter Art. 9: the General Assembly consists of all
@@ -59,6 +60,11 @@ sources, kept outside the repository (untrusted data: run this script with ``pyt
 - ``hcch.html``: the HCCH status table of the Statute (https://www.hcch.net/en/instruments/
   conventions/status-table/?cid=29, plain curl). The "EIF" column, with Roman month numerals,
   is the date the membership took effect.
+- ``au_<n>.txt``: text of an African Union status list (``https://au.int/sites/default/files/
+  treaties/<n>-sl-<title>.pdf``, plain curl; text extracted with macOS PDFKit): No, country,
+  signature, ratification and deposit. On one page of the AFREC list the rows come out with
+  their signature only and the other two dates as pairs after them; they are paired in order.
+  The date is the deposit, or the treaty's entry into force for a state that deposited earlier.
 - ``record:<ID>`` sources read no file: they take the ``joined`` dates of another record whose
   membership defines this one's. ``PACE`` takes those of ``COE`` (every member of the Council of
   Europe is represented in the Assembly), ``EIB`` and ``CJEU`` those of ``EU``.
@@ -82,6 +88,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
+# Records of the seventh batch, read a day later.
+SEVENTH = {"ACTHPR", "AFREC"}
+RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
 
 UN_URL = "https://www.un.org/en/about-us/member-states"
@@ -102,6 +111,7 @@ HCCH_URL = "https://www.hcch.net/en/instruments/conventions/status-table/?cid=29
 IOPC_URL = "https://iopcfunds.org/about-us/membership/a-z-listing/"
 COE_URL = "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=001"
 EU_URL = "https://european-union.europa.eu/principles-countries-history/eu-countries_en"
+AU_URL = "https://au.int/sites/default/files/treaties/{file}"
 UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid"
 # Rows of states that no longer exist in the Netherlands party tables.
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
@@ -119,6 +129,11 @@ ALIASES = {
     "democratic republic of the congo": "CD",
     "eu european union": "EU",
     "european union": "EU",
+    "central african rep": "CF",
+    "democratic rep of congo": "CD",
+    "sao tome principe": "ST",
+    "sahrawi arab democratic republic": "EH",
+    "cape verde": "CV",
     "gambia republic of the": "GM",
     "gambia the": "GM",
     "iran islamic republic of": "IR",
@@ -462,6 +477,38 @@ def record_members(bloc):
     }
 
 
+AU_DATE = r"(\d{2}/\d{2}/\d{4}|-)"
+
+
+def au_date(cell):
+    day, month, year = cell.split("/")
+    return f"{year}-{month}-{day}"
+
+
+def au_parties(path, names, in_force):
+    """African Union status list (text of the PDF): No, Country, Signature, Ratification, Deposit.
+
+    The date is the deposit of the instrument, or the treaty's entry into force (``in_force``)
+    for a state that deposited before it. On one page the rows come out with their signature
+    only and the ratification and deposit dates as pairs after them; they are paired in order.
+    """
+    rows, short, pairs = {}, [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        match = re.fullmatch(rf"\d+\s+(.+?)\s+{AU_DATE}\s+{AU_DATE}\s+{AU_DATE}", line)
+        if match:
+            rows[lookup(names, match.group(1))] = match.group(4)
+        elif re.fullmatch(rf"{AU_DATE}\s+{AU_DATE}", line):
+            pairs.append(line.split()[1])
+        elif re.match(rf"\d+\s+\D+?\s+{AU_DATE}\s+\d+\s", line):
+            head = line.split(" Total ")[0]
+            short += [lookup(names, m.group(1)) for m in re.finditer(rf"\d+\s+(\D+?)\s+{AU_DATE}", head)]
+    if len(short) != len(pairs):
+        raise SystemExit(f"{path.name}: {len(short)} rows without dates but {len(pairs)} date pairs")
+    rows.update(zip(short, pairs, strict=True))
+    return {code: max(au_date(cell), in_force) for code, cell in rows.items() if cell != "-"}
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -651,6 +698,18 @@ SOURCES = {
     "ICMP": ("nl:010972:eif", [(NL_SOURCE.format(title="Agreement on the status and functions of the International Commission on Missing Persons"), NL_URL.format(id="010972"))], None,
              "Date the Agreement on the status and functions of the International Commission on Missing Persons "
              "entered into force for the state, from the party table of the Treaty Database of the Netherlands."),
+    # Seventh batch (read on 2026-12-11).
+    "ACTHPR": ("au:36393:2004-01-25", AU_URL.format(file="36393-sl-PROTOCOL_TO_THE_AFRICAN_CHARTER_ON_HUMAN_AND_PEOPLESRIGHTS_ON_THE_ESTABLISHMENT_OF_AN_AFRICAN_COURT_ON_HUMAN_AND_PEOPLES_RIGHTS_0.pdf"),
+               "African Union - List of countries which have signed, ratified/acceded to the Protocol to the African Charter on Human and Peoples' Rights on the Establishment of an African Court on Human and Peoples' Rights",
+               "Date the state deposited its instrument of ratification of the Protocol establishing the Court with the "
+               "African Union Commission, or the date the Protocol entered into force (25 January 2004) for the states "
+               "that deposited earlier, from the African Union status list of 14 February 2023."),
+    "AFREC": ("au:37310:2006-12-13", AU_URL.format(file="37310-sl-convention_of_the_african_energy_commission.pdf"),
+              "African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy Commission",
+              "Date the state deposited its instrument of ratification of the Convention of the African Energy "
+              "Commission with the African Union Commission, or the date the Convention entered into force (13 "
+              "December 2006) for the states that deposited earlier, from the African Union status list of 14 "
+              "January 2019."),
 }
 
 
@@ -677,6 +736,9 @@ def load_source(kind, sources, names, alpha3):
         return wco_members(sources / "wco.txt", names)
     if kind == "hcch":
         return hcch_members(sources / "hcch.html", names)
+    if kind.startswith("au:"):
+        _, number, in_force = kind.split(":")
+        return au_parties(sources / f"au_{number}.txt", names, in_force)
     if kind.startswith("record:"):
         return record_members(kind.split(":")[1])
     if kind.startswith("nl:"):
@@ -723,7 +785,10 @@ def main(argv):
         pairs = url if isinstance(url, list) else [(source, url)]
         records[bloc] = {
             "definition": definition,
-            "evidence": [{"source": name, "url": link, "retrieved_at": RETRIEVED} for name, link in pairs],
+            "evidence": [
+                {"source": name, "url": link, "retrieved_at": RETRIEVED_SEVENTH if bloc in SEVENTH else RETRIEVED}
+                for name, link in pairs
+            ],
             "joined": joined,
         }
     for problem in problems:
@@ -735,12 +800,12 @@ def main(argv):
             "version": 1,
             "cohort_id": "depositary_joined",
             "expected_count": len(records),
-            "verified_on": RETRIEVED,
+            "verified_on": RETRIEVED_SEVENTH,
             "description": (
                 "Reviewed membership start dates (includes[].joined) read on "
-                f"{RETRIEVED} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
+                f"{RETRIEVED} and {RETRIEVED_SEVENTH} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
                 "members, the ICAO list of parties, the OPCW Member State pages, the UN Treaty Collection, the UN "
-                "Tourism Member States page and the Treaty Database of the Netherlands by "
+                "Tourism Member States page, the Treaty Database of the Netherlands and African Union status lists by "
                 "scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py --manifest "
                 "(dry run by default)."
             ),

@@ -13,6 +13,13 @@
   can be applied provisionally (`ITTO`, `OIS`, `IGC`, `IOOC`), the date is the earlier of the
   notification of provisional application and the definitive instrument. Senegal on `IGC` has no
   row in the table and stays without a date.
+- `joined` dates on 222 more entries, read on 2026-12-11 from the same source: `AFDB` (the Khartoum
+  Agreement for the regional members, the Agreement as amended for the non-regional members),
+  `ADB`, `CDB`, `SOUTHCENTRE` and `AIBD`. Members with no row in the tables stay without a date:
+  Eritrea and the United Arab Emirates on `AFDB`, the 20 members of `ADB` admitted from 1991 on
+  and Taipei,China, Anguilla on `CDB`, and the 14 states that the South Centre lists as Members
+  although they only signed its Agreement. On `ADB`, the recorded years of Israel and Niue became
+  full dates.
 - Parties that the status tables list and the records lacked: 22 on `BBNJ` (new ratifications in
   2026), 7 on `CBD`, 5 on `PARISAGREEMENT`, 4 on `KYOTOPROTOCOL`, 2 on `NAGOYAPROTOCOL`, and 1 each
   on `MONTREALPROTOCOL`, `CARTAGENAPROTOCOL` and `PIC`. They include the Cook Islands, Niue,
@@ -27,6 +34,8 @@
   withdrawal took effect); `membership_count` 75.
 - `PARISAGREEMENT`: the United States is a `former_member` (`joined` 2021-01-20, `left`
   2026-01-27, the day its withdrawal took effect).
+- `SOUTHCENTRE`: Ecuador is a `former_member` (`joined` 2011-09-15, `left` 2026-07-27, the day its
+  withdrawal took effect); `membership_count` 54, as on the South Centre's list of Member Countries.
 - `membership_count` of the records with roster corrections follows the current parties:
   `BBNJ` 125, `PARISAGREEMENT` 194, `CBD` 196, `KYOTOPROTOCOL` 192, `MONTREALPROTOCOL` 198,
   `CARTAGENAPROTOCOL` 174, `NAGOYAPROTOCOL` 144, `PIC` 169.

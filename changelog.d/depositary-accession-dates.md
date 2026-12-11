@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 5,166 roster entries, read on 2026-12-10:
+- `joined` dates on 5,235 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -36,7 +36,11 @@
     entry into force for the state, from the Treaty Database of the Netherlands (the Czech Republic
     and Italy on `EMBL`, Greece and Luxembourg on `ESA` and Norway on `IEA` stay without a date);
   - `PACE`: the date of membership of the Council of Europe (`COE`); `EIB` and `CJEU`: the date of
-    membership of the European Union (`EU`).
+    membership of the European Union (`EU`);
+  - `ACTHPR` and `AFREC`: the deposit of the instrument of ratification of the Protocol establishing
+    the African Court on Human and Peoples' Rights and of the Convention of the African Energy
+    Commission with the African Union Commission, or the treaty's entry into force for the states
+    that deposited earlier, from the African Union status lists.
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -51,6 +55,8 @@
 
 ### Fixed
 
+- `AFREC` listed Uganda, which has only signed the Convention, instead of Tanzania, whose
+  instrument was deposited on 5 April 2006 (African Union status list of 14 January 2019).
 - `IWC`: Canada's and Japan's withdrawals took effect on 30 June 1982 and 30 June 2019, not on
   1982-07-23 and on the date of Japan's notification (2018-12-26). `OPENSKY`: the United States and
   the Russian Federation have `left` dates (2020-11-22 and 2021-12-18). `ECHR`: the Russian
