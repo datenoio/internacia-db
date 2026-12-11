@@ -31,6 +31,9 @@ parties:
 - id: BT
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2023-12-13. Commission Delegated Regulation (EU) 2024/1363 removes it from Annex IV (EBA)
+    of Regulation (EU) No 978/2012 from 1 January 2028, but Regulation (EU) 2026/1395, which replaces Regulation (EU) No 978/2012
+    from 1 January 2027, still lists it as an EBA beneficiary.
 - id: CD
   type: country
   role: beneficiary
@@ -40,7 +43,9 @@ parties:
 - id: CV
   type: country
   role: beneficiary
-  left: '2014-01-01'
+  left: '2012-01-01'
+  note: Removed from the EBA arrangement with effect from 1 January 2012 by Commission Regulation (EC) No 1547/2007 as amended
+    by Commission Regulation (EU) No 1126/2010. The PTA Database lists it until 2014.
 - id: DJ
   type: country
   role: beneficiary
@@ -59,6 +64,9 @@ parties:
 - id: GQ
   type: country
   role: beneficiary
+  left: '2021-01-01'
+  note: Removed from Annexes II (GSP) and IV (EBA) of Regulation (EU) No 978/2012 from 1 January 2021 by Commission Delegated
+    Regulation (EU) 2018/148, after its transition from the UN LDC category.
 - id: GW
   type: country
   role: beneficiary
@@ -77,6 +85,7 @@ parties:
 - id: LA
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2026-11-24. No act has yet set the end of its three-year transition.
 - id: LR
   type: country
   role: beneficiary
@@ -99,6 +108,7 @@ parties:
   type: country
   role: beneficiary
   left: '2014-01-01'
+  note: Removed from the EBA arrangement with effect from 1 January 2014 by Commission Regulation (EU) No 1127/2010.
 - id: MW
   type: country
   role: beneficiary
@@ -136,6 +146,9 @@ parties:
 - id: ST
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2024-12-13. Commission Delegated Regulation (EU) 2025/1951 removes it from Annex IV (EBA)
+    of Regulation (EU) No 978/2012 from 1 January 2029, and Annex I to Regulation (EU) 2026/1395 moves it to the standard
+    GSP from that date.
 - id: TD
   type: country
   role: beneficiary
@@ -157,9 +170,15 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  left: '2025-01-01'
+  note: Removed from Annex IV (EBA) of Regulation (EU) No 978/2012 from 1 January 2025 by Commission Delegated Regulation
+    (EU) 2021/2127, after its transition from the UN LDC category.
 - id: WS
   type: country
   role: beneficiary
+  left: '2019-01-01'
+  note: Removed from Annex IV (EBA) of Regulation (EU) No 978/2012 from 1 January 2019 by Commission Delegated Regulation
+    (EU) 2015/1979, after its transition from the UN LDC category.
 - id: YE
   type: country
   role: beneficiary
@@ -171,9 +190,11 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2017-0
   against the grantor''s own list. Beneficiary dates come from the 4 PTA Database versions with a beneficiary list, as of
   2011-12-09 to 2017-06-29: in_force is the date of the version that first lists a beneficiary (none for those already listed
   on 2011-12-09, the earliest list) and left the date of the first version that no longer lists it. They are no-later-than
-  dates, not designation dates. 2 former beneficiaries are included.'
+  dates, not designation dates. 2 former beneficiaries are included. Graduates of the UN LDC category were checked against
+  the Commission acts that remove countries from the EBA arrangement on 2026-12-11. Their left dates come from those acts,
+  not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2011-12-09 to 2017-06-29
@@ -186,3 +207,37 @@ provenance:
 - field: in_force
   source: Council Regulation (EC) No 416/2001
   retrieved_at: '2026-11-23'
+- field: parties
+  source: EUR-Lex, Commission Regulation (EU) No 1126/2010 (Cape Verde removed from the EBA arrangement from 1 January 2012)
+  url: https://eur-lex.europa.eu/eli/reg/2010/1126/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Regulation (EU) No 1127/2010 (Maldives removed from the EBA arrangement from 1 January 2014)
+  url: https://eur-lex.europa.eu/eli/reg/2010/1127/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2015/1979 (Samoa removed from Annex IV from 1 January 2019)
+  url: https://eur-lex.europa.eu/eli/reg_del/2015/1979/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2018/148 (Equatorial Guinea removed from Annexes II and IV from 1
+    January 2021)
+  url: https://eur-lex.europa.eu/eli/reg_del/2018/148/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2021/2127 (Vanuatu removed from Annex IV from 1 January 2025)
+  url: https://eur-lex.europa.eu/eli/reg_del/2021/2127/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2024/1363 (Bhutan removed from Annex IV from 1 January 2028)
+  url: https://eur-lex.europa.eu/eli/reg_del/2024/1363/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Commission Delegated Regulation (EU) 2025/1951 (Sao Tome and Principe removed from Annex IV from 1 January
+    2029)
+  url: https://eur-lex.europa.eu/eli/reg_del/2025/1951/oj
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EUR-Lex, Regulation (EU) 2026/1395, Annex I (beneficiaries from 1 January 2027)
+  url: https://eur-lex.europa.eu/eli/reg/2026/1395/oj
+  retrieved_at: '2026-12-11'

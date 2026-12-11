@@ -28,6 +28,9 @@ parties:
 - id: BT
   type: country
   role: beneficiary
+  left: '2023-12-13'
+  note: Removed from the list of least developed countries for duty-free treatment from 13 December 2023 by Ministry of Finance
+    announcement Tai-Cai-Guan-Zi No. 1131003221 (20 February 2024).
 - id: CD
   type: country
   role: beneficiary
@@ -52,7 +55,9 @@ parties:
 - id: GQ
   type: country
   role: beneficiary
-  left: '2019-01-01'
+  left: '2017-07-28'
+  note: Removed from the list of least developed countries for duty-free treatment from 28 July 2017 by Ministry of Finance
+    announcement Tai-Cai-Guan-Zi No. 1061016055 (18 August 2017).
 - id: GW
   type: country
   role: beneficiary
@@ -71,6 +76,8 @@ parties:
 - id: LA
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2026-11-24. Still in the list attached to Ministry of Finance announcement Tai-Cai-Guan-Zi
+    No. 1141019403 (1 August 2025); no announcement had removed it by 2026-12-11.
 - id: LR
   type: country
   role: beneficiary
@@ -122,11 +129,15 @@ parties:
 - id: SS
   type: country
   role: beneficiary
-  in_force: '2019-01-01'
-  left: '2020-07-20'
+  in_force: '2014-07-25'
+  note: Added to the list of least developed countries for duty-free treatment from 25 July 2014 by Ministry of Finance announcement
+    Tai-Cai-Guan-Zi No. 1031016785 (13 August 2014), and still listed in 2025.
 - id: ST
   type: country
   role: beneficiary
+  left: '2024-12-13'
+  note: Removed from the list of least developed countries for duty-free treatment from 13 December 2024 by Ministry of Finance
+    announcement Tai-Cai-Guan-Zi No. 1141008332 (16 April 2025).
 - id: TD
   type: country
   role: beneficiary
@@ -148,11 +159,15 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  left: '2020-12-04'
+  note: Removed from the list of least developed countries for duty-free treatment on 4 December 2020 by Ministry of Finance
+    announcement Tai-Cai-Guan-Zi No. 1101000492 (22 January 2021).
 - id: WS
   type: country
   role: beneficiary
-  in_force: '2020-07-20'
-  note: Also a beneficiary until 2019-01-01 (listed from 2011-01-01).
+  left: '2014-07-25'
+  note: Removed from the list of least developed countries for duty-free treatment from 25 July 2014 by Ministry of Finance
+    announcement Tai-Cai-Guan-Zi No. 1031016785 (13 August 2014). The PTA Database lists it again from 2020.
 - id: YE
   type: country
   role: beneficiary
@@ -166,9 +181,11 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-0
   2011-01-01 to 2020-07-20: in_force is the date of the version that first lists a beneficiary (none for those already listed
   on 2011-01-01, the earliest list) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 2 former beneficiaries are included. Notified under paragraph 1(b) of the Transparency Mechanism
-  for PTAs (WT/L/806).'
+  for PTAs (WT/L/806). Graduates of the UN LDC category were checked against the Ministry of Finance announcements that amend
+  the list of least developed countries for duty-free treatment on 2026-12-11. Their dates come from those announcements,
+  not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2011-01-01 to 2020-07-20
@@ -182,3 +199,27 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1031016785 (Samoa removed, South Sudan added from 2014-07-25)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL009974
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1061016055 (Equatorial Guinea removed from 2017-07-28)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL010318
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1101000492 (Vanuatu removed on 2020-12-04)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL010934
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1131003221 (Bhutan removed from 2023-12-13)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL011455
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1141008332 (Sao Tome and Principe removed from 2024-12-13)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL011583
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Ministry of Finance announcement Tai-Cai-Guan-Zi No. 1141019403 (current list of 44 countries)
+  url: https://law-out.mof.gov.tw/LawContent.aspx?id=GL011606
+  retrieved_at: '2026-12-11'

@@ -28,6 +28,8 @@ parties:
 - id: BT
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2023-12-13. Still marked as a least developed country in Annex 1 to the Ordinance on tariff
+    preferences (SR 632.911) in the version in force from 1 January 2027.
 - id: CD
   type: country
   role: beneficiary
@@ -55,6 +57,10 @@ parties:
 - id: GQ
   type: country
   role: beneficiary
+  left: '2026-04-01'
+  note: No longer marked as a least developed country in Annex 1 to the Ordinance on tariff preferences (SR 632.911) from
+    1 April 2026, by the Federal Council ordinance of 29 January 2025 (AS 2025 93) as amended on 16 April 2025 (AS 2025 251).
+    It stays a beneficiary of the Swiss GSP.
 - id: GW
   type: country
   role: beneficiary
@@ -77,7 +83,9 @@ parties:
 - id: LA
   type: country
   role: beneficiary
-  left: '2017-01-01'
+  note: Left the UN LDC category on 2026-11-24. Marked as a least developed country in Annex 1 to the Ordinance on tariff
+    preferences (SR 632.911) in every version from 2007 to the one in force from 1 January 2027. The PTA Database version
+    as of 2017-01-01 omits it.
 - id: LR
   type: country
   role: beneficiary
@@ -127,9 +135,17 @@ parties:
 - id: SO
   type: country
   role: beneficiary
+- id: SS
+  type: country
+  role: beneficiary
+  in_force: '2026-04-01'
+  note: Marked as a least developed country in Annex 1 to the Ordinance on tariff preferences (SR 632.911) from 1 April 2026
+    (AS 2025 251). Listed in Annex 1 without that mark from 1 September 2012.
 - id: ST
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2024-12-13. Still marked as a least developed country in Annex 1 to the Ordinance on tariff
+    preferences (SR 632.911) in the version in force from 1 January 2027.
 - id: TD
   type: country
   role: beneficiary
@@ -142,7 +158,8 @@ parties:
 - id: TV
   type: country
   role: beneficiary
-  left: '2017-01-01'
+  note: Marked as a least developed country in Annex 1 to the Ordinance on tariff preferences (SR 632.911) in every version
+    from 2007 to the one in force from 1 January 2027. The PTA Database version as of 2017-01-01 omits it.
 - id: TZ
   type: country
   role: beneficiary
@@ -152,9 +169,17 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  left: '2026-04-01'
+  note: No longer marked as a least developed country in Annex 1 to the Ordinance on tariff preferences (SR 632.911) from
+    1 April 2026, by the Federal Council ordinance of 29 January 2025 (AS 2025 93) as amended on 16 April 2025 (AS 2025 251).
+    It stays a beneficiary of the Swiss GSP.
 - id: WS
   type: country
   role: beneficiary
+  left: '2026-04-01'
+  note: No longer marked as a least developed country in Annex 1 to the Ordinance on tariff preferences (SR 632.911) from
+    1 April 2026, by the Federal Council ordinance of 29 January 2025 (AS 2025 93) as amended on 16 April 2025 (AS 2025 251).
+    It stays a beneficiary of the Swiss GSP.
 - id: YE
   type: country
   role: beneficiary
@@ -167,9 +192,12 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   2017-01-01 (46 countries and territories), not checked against the grantor''s own list. Beneficiary dates come from the
   3 PTA Database versions with a beneficiary list, as of 2011-07-01 to 2017-01-01: in_force is the date of the version that
   first lists a beneficiary (none for those already listed on 2011-07-01, the earliest list) and left the date of the first
-  version that no longer lists it. They are no-later-than dates, not designation dates. 4 former beneficiaries are included.'
+  version that no longer lists it. They are no-later-than dates, not designation dates. 4 former beneficiaries are included.
+  Graduates and current members of the UN LDC category were checked against the versions of Annex 1 to the Ordinance on tariff
+  preferences (SR 632.911) from 2007 to 2027 on 2026-12-11. Their dates come from those versions and the amending ordinances,
+  not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2011-07-01 to 2017-01-01
@@ -183,3 +211,17 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2011-07-01
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Ordinance on tariff preferences (Zollpräferenzenverordnung, SR 632.911), Annex 1, consolidated versions 2007-04-01
+    to 2027-01-01
+  url: https://www.fedlex.admin.ch/eli/cc/2007/159/de
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Federal Council ordinance of 29 January 2025 amending the Ordinance on tariff preferences (AS 2025 93)
+  url: https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/oc/2025/93/de/html/fedlex-data-admin-ch-eli-oc-2025-93-de-html.html
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Federal Council ordinance of 16 April 2025 amending the Ordinance on tariff preferences (AS 2025 251), new Annex
+    1 from 1 April 2026
+  url: https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/oc/2025/251/de/html/fedlex-data-admin-ch-eli-oc-2025-251-de-html-2.html
+  retrieved_at: '2026-12-11'

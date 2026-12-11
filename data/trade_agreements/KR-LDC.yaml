@@ -35,6 +35,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
+  note: Left the UN LDC category on 2023-12-13. Presidential Decree No. 29934 applied the preference until 12 December 2023,
+    and Presidential Decree No. 34281 (29 February 2024) deleted Bhutan from Annex 1. Presidential Decree No. 35365 (28 February
+    2025) restored it from 1 April 2025 to 12 December 2026, so it was not covered from 13 December 2023 to 31 March 2025.
 - id: CD
   type: country
   role: beneficiary
@@ -47,7 +50,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
-  left: '2012-01-01'
+  left: '2009-01-01'
+  note: Dropped from Annex 1 of the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries by Presidential
+    Decree No. 21200 (31 December 2008), in force 1 January 2009.
 - id: DJ
   type: country
   role: beneficiary
@@ -72,7 +77,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
-  left: '2020-07-08'
+  left: '2019-07-01'
+  note: Dropped from Annex 1 by Presidential Decree No. 29934 (1 July 2019), in force on promulgation.
 - id: GW
   type: country
   role: beneficiary
@@ -97,6 +103,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
+  note: Left the UN LDC category on 2026-11-24. Presidential Decree No. 35365 (28 February 2025) applies the preference until
+    23 November 2029.
 - id: LR
   type: country
   role: beneficiary
@@ -126,6 +134,7 @@ parties:
   role: beneficiary
   in_force: '2000-01-01'
   left: '2012-01-01'
+  note: Dropped from Annex 1 by Presidential Decree No. 23428 (30 December 2011), in force 1 January 2012.
 - id: MW
   type: country
   role: beneficiary
@@ -180,6 +189,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
+  note: Left the UN LDC category on 2024-12-13. Presidential Decree No. 29934 applied the preference until 12 December 2024.
+    Presidential Decree No. 35365 (28 February 2025) applies it from 1 April 2025 to 12 December 2027, so it was not covered
+    from 13 December 2024 to 31 March 2025.
 - id: TD
   type: country
   role: beneficiary
@@ -208,11 +220,15 @@ parties:
   type: country
   role: beneficiary
   in_force: '2000-01-01'
+  left: '2020-12-05'
+  note: Presidential Decree No. 29934 (1 July 2019) applied the preference to Vanuatu until 4 December 2020. Presidential
+    Decree No. 31339 (29 December 2020) deleted it from Annex 1.
 - id: WS
   type: country
   role: beneficiary
   in_force: '2000-01-01'
   left: '2015-01-01'
+  note: Dropped from Annex 1 by Presidential Decree No. 25895 (30 December 2014), in force 1 January 2015.
 - id: YE
   type: country
   role: beneficiary
@@ -227,9 +243,11 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-0
   against the grantor''s own list. Beneficiary dates come from the 5 PTA Database versions with a beneficiary list, as of
   2000-01-01 to 2020-07-08: in_force is the date of the version that first lists a beneficiary (those listed on 2000-01-01,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
-  dates, not designation dates. 5 former beneficiaries are included.'
+  dates, not designation dates. 5 former beneficiaries are included. Graduates of the UN LDC category were checked against
+  the versions of Annex 1 to the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries (Presidential
+  Decree) and their revision reasons on 2026-12-11. Their left dates come from those decrees, not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2000-01-01 to 2020-07-08
@@ -243,3 +261,8 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Korea Law Information Center, Regulation on the Grant of Preferential Tariffs to the Least Developed Countries (최빈개발도상국에
+    대한 특혜관세 공여 규정), version history and Annex 1
+  url: https://www.law.go.kr/LSW/lsHstListR.do?lsiSeq=280905&lsId=005246
+  retrieved_at: '2026-12-11'
