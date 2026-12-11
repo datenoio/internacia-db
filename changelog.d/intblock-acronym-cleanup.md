@@ -1,3 +1,16 @@
+### Added
+
+- Report-only quality rule `acronym form` in `analyze-quality`: `ACRONYM_SCRIPT_MISMATCH`
+  flags an intblock acronym written in a script its `lang` does not use, and
+  `ACRONYM_LOOKS_LIKE_NAME` flags one shaped like a full name. It does not run in the
+  validators (OpenSpec change `add-acronym-form-advisory`).
+
+### Changed
+
+- Wikidata enrichment (`scripts/enrich_intblocks.py`) takes an alias written without
+  letter case (Chinese, Arabic) as an acronym only up to four characters; longer ones
+  are names.
+
 ### Fixed
 
 - Intblock `acronyms` hold abbreviations only, under the right language; 394 records changed:

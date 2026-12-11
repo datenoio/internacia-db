@@ -560,6 +560,7 @@ INTBLOCK_RULES: tuple[Rule, ...] = (
             dated=True),
     _record("description quality", INTBLOCKS, REPORT,
             lambda ctx, r, p: intblock_rules.check_intblock_description_quality(r)),
+    _record("acronym form", INTBLOCKS, REPORT, lambda ctx, r, p: intblock_rules.check_intblock_acronyms(r)),
     _record("deprecated include statuses", INTBLOCKS, W,
             lambda ctx, r, p: intblock_rules.check_deprecated_include_statuses(r, ctx.includes_status_catalog)),
     _record("includes contract", INTBLOCKS, REPORT,

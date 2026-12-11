@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import time
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -913,6 +914,83 @@ def check_intblock_description_quality(record: dict[str, Any]) -> list[dict[str,
             "priority": "MEDIUM",
         })
     return errors
+
+
+# Scripts an acronym in a given language may use besides Latin, which acronyms of every
+# language borrow (NATO under zh). Languages not listed are written in Latin script.
+_CYRILLIC = frozenset({"CYRILLIC"})
+ACRONYM_LANG_SCRIPTS: dict[str, frozenset[str]] = {
+    **dict.fromkeys(("ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "tg", "tt", "ba", "uz", "tk", "az"), _CYRILLIC),
+    "mn": frozenset({"CYRILLIC", "MONGOLIAN"}),
+    "el": frozenset({"GREEK"}), "hy": frozenset({"ARMENIAN"}), "ka": frozenset({"GEORGIAN"}),
+    "he": frozenset({"HEBREW"}), "yi": frozenset({"HEBREW"}),
+    **dict.fromkeys(("ar", "fa", "ur", "ps"), frozenset({"ARABIC"})),
+    "dv": frozenset({"THAANA"}),
+    **dict.fromkeys(("hi", "mr", "ne"), frozenset({"DEVANAGARI"})),
+    **dict.fromkeys(("bn", "as"), frozenset({"BENGALI"})),
+    "pa": frozenset({"GURMUKHI"}), "gu": frozenset({"GUJARATI"}), "ta": frozenset({"TAMIL"}),
+    "te": frozenset({"TELUGU"}), "kn": frozenset({"KANNADA"}), "ml": frozenset({"MALAYALAM"}),
+    "si": frozenset({"SINHALA"}), "th": frozenset({"THAI"}), "lo": frozenset({"LAO"}),
+    "my": frozenset({"MYANMAR"}), "km": frozenset({"KHMER"}), "am": frozenset({"ETHIOPIC"}),
+    "zh": frozenset({"CJK"}), "ja": frozenset({"CJK", "HIRAGANA", "KATAKANA"}), "ko": frozenset({"HANGUL", "CJK"}),
+}
+_SCRIPT_PREFIXES = tuple(sorted({s for scripts in ACRONYM_LANG_SCRIPTS.values() for s in scripts} | {"LATIN"}))
+_HAN_SCRIPTS = frozenset({"CJK", "HIRAGANA", "KATAKANA"})
+# Chinese and Japanese short forms (北约, 欧安组织) mostly have two to seven characters; full
+# names (北大西洋公约组织) often have more.
+CJK_ACRONYM_MAX_CHARS = 7
+
+
+def _letter_script(ch: str) -> str | None:
+    if not ch.isalpha():
+        return None
+    name = unicodedata.name(ch, "")
+    return next((s for s in _SCRIPT_PREFIXES if name.startswith(s)), "OTHER")
+
+
+def _acronym_looks_like_name(value: str) -> bool:
+    """A full name or nickname rather than an abbreviation, by shape alone."""
+    tokens = value.split()
+    cased = any(c.isupper() or c.islower() for c in value)
+    if len(tokens) > 1:
+        if not cased:  # several words in Arabic, Hebrew, Thai...
+            return True
+        # Short forms keep an abbreviated word: NATO PA, Paris MoU, AP II, Ph. Eur.
+        return not any(
+            sum(c.isupper() for c in t) >= 2 or any(c.isdigit() for c in t) or t.endswith(".") for t in tokens
+        )
+    if sum(_letter_script(c) in _HAN_SCRIPTS for c in value) > CJK_ACRONYM_MAX_CHARS:
+        return True
+    # One long capitalised word: Weltraumvertrag, not EUROCONTROL or EuroGeographics.
+    return cased and len(value) > 12 and sum(c.isupper() for c in value) < 2
+
+
+def check_intblock_acronyms(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """Advisory: acronyms written in a script their ``lang`` does not use, or shaped like a
+    full name (those belong in ``other_names``)."""
+    issues: list[dict[str, Any]] = []
+    for idx, entry in enumerate(record.get("acronyms") or []):
+        if not isinstance(entry, dict):
+            continue
+        lang, value = str(entry.get("lang") or ""), str(entry.get("value") or "")
+        allowed = ACRONYM_LANG_SCRIPTS.get(lang.lower().split("-")[0], frozenset()) | {"LATIN"}
+        foreign = sorted({s for s in map(_letter_script, value) if s} - allowed)
+        if foreign:
+            issues.append({
+                "issue_type": "ACRONYM_SCRIPT_MISMATCH",
+                "field": f"acronyms[{idx}]",
+                "current_value": f"{lang}: {value}",
+                "suggested_action": f"'{value}' is written in {', '.join(s.title() for s in foreign)} script, "
+                                    f"which '{lang}' does not use; correct lang",
+            })
+        if _acronym_looks_like_name(value):
+            issues.append({
+                "issue_type": "ACRONYM_LOOKS_LIKE_NAME",
+                "field": f"acronyms[{idx}]",
+                "current_value": f"{lang}: {value}",
+                "suggested_action": f"'{value}' looks like a name, not an abbreviation; move it to other_names",
+            })
+    return issues
 
 
 def check_intblock_includes_contract(

@@ -60,9 +60,16 @@ def normalize(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+# Chinese, Arabic and other scripts without letter case cannot show an abbreviation by its
+# capitals, so only short aliases count there (北约, ناتو); longer ones are names.
+CASELESS_ACRONYM_MAX_LEN = 4
+
+
 def is_acronym(value: str) -> bool:
     v = value.strip()
-    return 2 <= len(v) <= 12 and v == v.upper() and any(c.isalpha() for c in v) and " " not in v
+    if not (2 <= len(v) <= 12 and v == v.upper() and any(c.isalpha() for c in v) and " " not in v):
+        return False
+    return any(c.isupper() for c in v) or len(v) <= CASELESS_ACRONYM_MAX_LEN
 
 
 def is_templated(description: str) -> bool:
