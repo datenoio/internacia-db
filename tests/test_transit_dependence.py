@@ -160,7 +160,8 @@ def test_role_rule_registered():
 def test_memberships_carry_role():
     rows = build_membership_rows([PIPELINE])
     assert {row["country_code"]: row["role"] for row in rows} == {"AZ": "origin", "GE": "transit", "TR": "destination"}
-    assert get_memberships_schema().names[-1] == "role"
+    names = get_memberships_schema().names
+    assert names.index("role") == names.index("left") + 1
 
 
 def test_contract_lists_role_enums():

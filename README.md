@@ -140,7 +140,7 @@ Each build writes to `data/datasets/`:
 | `border_status.json` / `border_status.parquet` | Closed or restricted land borders |
 | `countries_aliases.parquet` / `attribute_intblock_migrations.parquet` | Alias and migration maps (Parquet) |
 | `SHA256SUMS` | Checksums of every other file |
-| `internacia.duckdb` | DuckDB database: the tables above (`countries`, `intblocks`, `blocktypes`, `memberships`, the trade agreements registry, `border_status`, alias tables, `_meta`) and the views `current_memberships`, `country_currencies`, `country_languages`, `country_timezones`, `country_borders`, `country_trade_agreements` ([data contract](docs/data-contract.md)) |
+| `internacia.duckdb` | DuckDB database: the tables above (`countries`, `intblocks`, `blocktypes`, `memberships`, the trade agreements registry, `border_status`, alias tables, `_meta`) the views `current_memberships`, `membership_periods`, `country_currencies`, `country_languages`, `country_timezones`, `country_borders`, `country_trade_agreements`, and the macro `memberships_as_of(d)` for members on a past date ([data contract](docs/data-contract.md)) |
 
 Current row counts: **256** countries, **1700+** intblocks, **83** blocktypes.
 

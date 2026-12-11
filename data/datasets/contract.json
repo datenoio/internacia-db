@@ -4,7 +4,7 @@
   "min_duckdb": "1.5.4",
   "duckdb_storage_compatibility_version": "v1.0.0",
   "enum_policy": "open",
-  "type_grammar": "internacia-logical-types/1",
+  "type_grammar": "internacia-logical-types/2",
   "tables": [
     {
       "name": "countries",
@@ -298,7 +298,7 @@
           }
         }
       ],
-      "schema_hash": "8f94d46614938b01fd7b803c3ceae106bf8f93941269588d21beea8ac4fed8ea",
+      "schema_hash": "be832462dffdf748d55de3ce950d19af70f003b5ccec3f526edd616e373f3e53",
       "columns": [
         {
           "name": "id",
@@ -444,6 +444,36 @@
           "name": "institutional_design",
           "type": "struct<mandate:string,decision_rule:string,decision_force:string,independent_organs:list<string>,enforcement:list<string>,mutual_defence:boolean,veto_holders:list<string>>",
           "nullable": true
+        },
+        {
+          "name": "founded_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "founded_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "founded_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "dissolved_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "dissolved_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "dissolved_precision",
+          "type": "string",
+          "nullable": true
         }
       ]
     },
@@ -517,7 +547,7 @@
           "note": "Rows with include_type 'historical-country' may reference codes that are not in countries (e.g. SU)."
         }
       ],
-      "schema_hash": "23ab1f7f65fc09c1a1939d6aa1faa7d5239342146e172c81cff05d17a6e50d33",
+      "schema_hash": "61ed1197fab384b248631ad7aa91acda0ab0758dd82aa8f7946f9d90c3fd96f6",
       "columns": [
         {
           "name": "intblock_id",
@@ -551,6 +581,36 @@
         },
         {
           "name": "role",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
           "type": "string",
           "nullable": true
         }
@@ -851,7 +911,7 @@
           }
         }
       ],
-      "schema_hash": "474a7cfc2acae806c9ca43c5caa379be3bdef771414069a90dc45c0fed93ff8a",
+      "schema_hash": "52651c1f7bfa0142d539791669ba3238cf5027bd527cb8d9456e0e34efb8b404",
       "columns": [
         {
           "name": "id",
@@ -1007,6 +1067,66 @@
           "name": "provisional_application",
           "type": "string",
           "nullable": true
+        },
+        {
+          "name": "signed_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "signed_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "signed_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "in_force_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "in_force_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "in_force_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "provisional_application_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "provisional_application_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "provisional_application_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "ended_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "ended_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "ended_precision",
+          "type": "string",
+          "nullable": true
         }
       ]
     },
@@ -1043,7 +1163,7 @@
           "note": "Rows with party_type 'intblock' reference intblocks.id instead; 'historical-country' rows may use codes not in countries."
         }
       ],
-      "schema_hash": "3a24e89f4631e6f603473e8ae368cf1d4e805f586995ef62c1a448cabba63cfb",
+      "schema_hash": "85dbfd123c246bb9d62d5ea4627b39ad005ae72c3a9b812d930db6e9ce38c5c8",
       "columns": [
         {
           "name": "agreement_id",
@@ -1102,6 +1222,36 @@
         },
         {
           "name": "provisional_application",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
           "type": "string",
           "nullable": true
         }
@@ -1201,7 +1351,7 @@
         "country_code"
       ],
       "foreign_keys": [],
-      "schema_hash": "23ab1f7f65fc09c1a1939d6aa1faa7d5239342146e172c81cff05d17a6e50d33",
+      "schema_hash": "61ed1197fab384b248631ad7aa91acda0ab0758dd82aa8f7946f9d90c3fd96f6",
       "columns": [
         {
           "name": "intblock_id",
@@ -1237,10 +1387,150 @@
           "name": "role",
           "type": "string",
           "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
+          "type": "string",
+          "nullable": true
         }
       ],
       "description": "Membership edges that are current: not former_member, no left date, and the intblock is neither historical nor dissolved. Every participation status is kept.",
       "definition": "SELECT m.* FROM memberships m JOIN intblocks i ON i.id = m.intblock_id WHERE m.status IS DISTINCT FROM 'former_member' AND m.\"left\" IS NULL AND i.status IS DISTINCT FROM 'historical' AND i.dissolved IS NULL ORDER BY m.intblock_id, m.country_code"
+    },
+    {
+      "name": "membership_periods",
+      "kind": "view",
+      "in_duckdb": true,
+      "primary_key": [
+        "intblock_id",
+        "country_code"
+      ],
+      "foreign_keys": [],
+      "schema_hash": "208bdf487169f903827ea52eb797390650bcae985c40a1fb0e003d9d342cbcb8",
+      "columns": [
+        {
+          "name": "intblock_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "include_type",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "start_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "end_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_latest",
+          "type": "date",
+          "nullable": true
+        }
+      ],
+      "description": "One row per membership edge with its effective start and end bounds. start_basis is joined, founding (a founding_member with no joined date starts at the intblock's founded date) or unknown; end_basis is left, dissolved (the intblock's dissolved date), open, or unknown (a former_member with no left date). A membership is half-open: a member on its start date, not on its end date. Use it for point-in-time queries on an attached database, where memberships_as_of cannot bind.",
+      "definition": "SELECT m.*, CASE WHEN m.joined IS NOT NULL THEN 'joined' WHEN m.status = 'founding_member' AND i.founded IS NOT NULL THEN 'founding' ELSE 'unknown' END AS start_basis, CASE WHEN m.joined IS NOT NULL THEN m.joined_earliest ELSE i.founded_earliest END AS start_earliest, CASE WHEN m.joined IS NOT NULL THEN m.joined_latest WHEN m.status = 'founding_member' THEN i.founded_latest END AS start_latest, CASE WHEN m.\"left\" IS NOT NULL THEN 'left' WHEN i.dissolved IS NOT NULL THEN 'dissolved' WHEN m.status = 'former_member' OR i.status = 'historical' THEN 'unknown' ELSE 'open' END AS end_basis, coalesce(m.left_earliest, i.dissolved_earliest) AS end_earliest, coalesce(m.left_latest, i.dissolved_latest) AS end_latest FROM memberships m JOIN intblocks i ON i.id = m.intblock_id ORDER BY m.intblock_id, m.country_code"
     },
     {
       "name": "country_currencies",
@@ -1576,6 +1866,28 @@
     },
     {
       "table": "current_memberships",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "current_memberships",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "current_memberships",
       "column": "role",
       "values": [
         "origin",
@@ -1606,6 +1918,28 @@
         "partner",
         "validation",
         "extension"
+      ],
+      "open": true
+    },
+    {
+      "table": "intblocks",
+      "column": "dissolved_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "intblocks",
+      "column": "founded_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
       ],
       "open": true
     },
@@ -1794,6 +2128,95 @@
       "open": true
     },
     {
+      "table": "membership_periods",
+      "column": "end_basis",
+      "values": [
+        "left",
+        "dissolved",
+        "open",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "include_type",
+      "values": [
+        "country",
+        "organization",
+        "territory",
+        "historical-country"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "role",
+      "values": [
+        "origin",
+        "transit",
+        "destination",
+        "terminal"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "start_basis",
+      "values": [
+        "joined",
+        "founding",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_periods",
+      "column": "status",
+      "values": [
+        "member",
+        "observer",
+        "associated",
+        "associated_observer",
+        "associate",
+        "associate_member",
+        "founding_member",
+        "former_member",
+        "participant",
+        "recipient",
+        "contributor",
+        "represented",
+        "funder",
+        "cooperating",
+        "partner",
+        "validation",
+        "extension"
+      ],
+      "open": true
+    },
+    {
       "table": "memberships",
       "column": "include_type",
       "values": [
@@ -1801,6 +2224,28 @@
         "organization",
         "territory",
         "historical-country"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
       ],
       "open": true
     },
@@ -1817,6 +2262,106 @@
     },
     {
       "table": "memberships",
+      "column": "status",
+      "values": [
+        "member",
+        "observer",
+        "associated",
+        "associated_observer",
+        "associate",
+        "associate_member",
+        "founding_member",
+        "former_member",
+        "participant",
+        "recipient",
+        "contributor",
+        "represented",
+        "funder",
+        "cooperating",
+        "partner",
+        "validation",
+        "extension"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "as_of_certainty",
+      "values": [
+        "stated",
+        "inferred",
+        "partial",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "end_basis",
+      "values": [
+        "left",
+        "dissolved",
+        "open",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "include_type",
+      "values": [
+        "country",
+        "organization",
+        "territory",
+        "historical-country"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "role",
+      "values": [
+        "origin",
+        "transit",
+        "destination",
+        "terminal"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
+      "column": "start_basis",
+      "values": [
+        "joined",
+        "founding",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "memberships_as_of",
       "column": "status",
       "values": [
         "member",
@@ -1871,6 +2416,28 @@
         "in_force",
         "terminated",
         "abandoned"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreement_parties",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreement_parties",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
       ],
       "open": true
     },
@@ -1932,12 +2499,56 @@
     },
     {
       "table": "trade_agreements",
+      "column": "ended_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreements",
+      "column": "in_force_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreements",
       "column": "links[].type",
       "values": [
         "website",
         "wikipedia",
         "wikidata",
         "treaty_text"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreements",
+      "column": "provisional_application_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "trade_agreements",
+      "column": "signed_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
       ],
       "open": true
     },
@@ -1964,6 +2575,162 @@
         "catalogue"
       ],
       "open": true
+    }
+  ],
+  "macros": [
+    {
+      "name": "partial_date_earliest",
+      "kind": "scalar",
+      "parameters": [
+        {
+          "name": "s"
+        }
+      ],
+      "description": "First day a partial date string allows (YYYY, YYYY-MM, YYYY-MM-DD, or an interval start/end); NULL for NULL or any other string.",
+      "definition": "CASE WHEN contains(CAST(s AS VARCHAR), '/') THEN CASE WHEN (regexp_full_match(CAST(s AS VARCHAR), '[^/]+/[^/]+') AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01-01' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01-01' AS DATE) END) AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-12-31' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-12-31' AS DATE) END)) THEN CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01-01' AS DATE) END END ELSE CASE WHEN CAST(s AS VARCHAR) LIKE '0000%' THEN NULL WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(CAST(s AS VARCHAR) AS DATE) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}') THEN TRY_CAST(CAST(s AS VARCHAR) || '-01' AS DATE) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}') THEN TRY_CAST(CAST(s AS VARCHAR) || '-01-01' AS DATE) END END",
+      "returns": "date"
+    },
+    {
+      "name": "partial_date_latest",
+      "kind": "scalar",
+      "parameters": [
+        {
+          "name": "s"
+        }
+      ],
+      "description": "Last day a partial date string allows; NULL for NULL or any other string.",
+      "definition": "CASE WHEN contains(CAST(s AS VARCHAR), '/') THEN CASE WHEN (regexp_full_match(CAST(s AS VARCHAR), '[^/]+/[^/]+') AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01-01' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01-01' AS DATE) END) AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-12-31' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-12-31' AS DATE) END)) THEN CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-12-31' AS DATE) END END ELSE CASE WHEN CAST(s AS VARCHAR) LIKE '0000%' THEN NULL WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(CAST(s AS VARCHAR) AS DATE) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(CAST(s AS VARCHAR) || '-01' AS DATE)) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}') THEN TRY_CAST(CAST(s AS VARCHAR) || '-12-31' AS DATE) END END",
+      "returns": "date"
+    },
+    {
+      "name": "partial_date_precision",
+      "kind": "scalar",
+      "parameters": [
+        {
+          "name": "s"
+        }
+      ],
+      "description": "Precision of a partial date string: day, month, year or range; NULL for NULL or any other string.",
+      "definition": "CASE WHEN contains(CAST(s AS VARCHAR), '/') THEN CASE WHEN (regexp_full_match(CAST(s AS VARCHAR), '[^/]+/[^/]+') AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01-01' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01-01' AS DATE) END) AND (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 1) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 1), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 1) || '-12-31' AS DATE) END) <= (CASE WHEN split_part(CAST(s AS VARCHAR), '/', 2) LIKE '0000%' THEN NULL WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) AS DATE) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}-\\d{2}') THEN last_day(TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-01' AS DATE)) WHEN regexp_full_match(split_part(CAST(s AS VARCHAR), '/', 2), '\\d{4}') THEN TRY_CAST(split_part(CAST(s AS VARCHAR), '/', 2) || '-12-31' AS DATE) END)) THEN 'range' END ELSE CASE WHEN (CASE WHEN CAST(s AS VARCHAR) LIKE '0000%' THEN NULL WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}-\\d{2}') THEN TRY_CAST(CAST(s AS VARCHAR) AS DATE) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}-\\d{2}') THEN TRY_CAST(CAST(s AS VARCHAR) || '-01' AS DATE) WHEN regexp_full_match(CAST(s AS VARCHAR), '\\d{4}') THEN TRY_CAST(CAST(s AS VARCHAR) || '-01-01' AS DATE) END) IS NULL THEN NULL WHEN length(CAST(s AS VARCHAR)) = 10 THEN 'day' WHEN length(CAST(s AS VARCHAR)) = 7 THEN 'month' ELSE 'year' END END",
+      "returns": "string"
+    },
+    {
+      "name": "memberships_as_of",
+      "kind": "table",
+      "parameters": [
+        {
+          "name": "d"
+        },
+        {
+          "name": "include_uncertain",
+          "default": false
+        }
+      ],
+      "description": "membership_periods rows in effect on date d (cast to DATE), with as_of_certainty: stated (the dates put d inside the membership), inferred (a founding member dated by the intblock's founded date), partial (a date's precision straddles d) or unknown (no start or no end date, and nothing rules d out). Returns stated and inferred rows; include_uncertain := true adds partial and unknown. Every participation status is kept. On a database attached under another name, query membership_periods instead: a macro binds its view in the caller's catalog.",
+      "definition": "SELECT * FROM (SELECT p.*, CASE WHEN p.start_basis = 'unknown' OR p.end_basis = 'unknown' THEN 'unknown' WHEN p.start_latest > CAST(d AS DATE) OR (p.end_basis IN ('left', 'dissolved') AND p.end_earliest <= CAST(d AS DATE)) THEN 'partial' WHEN p.start_basis = 'founding' THEN 'inferred' ELSE 'stated' END AS as_of_certainty FROM membership_periods p WHERE (p.start_earliest IS NULL OR p.start_earliest <= CAST(d AS DATE)) AND (p.end_latest IS NULL OR p.end_latest > CAST(d AS DATE))) x WHERE include_uncertain OR as_of_certainty IN ('stated', 'inferred') ORDER BY intblock_id, country_code",
+      "schema_hash": "b31bd99ef4445409d21fc111be7bf1e0016770dab7887fe7410702b11355741e",
+      "columns": [
+        {
+          "name": "intblock_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "include_type",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "start_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "end_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "as_of_certainty",
+          "type": "string",
+          "nullable": true
+        }
+      ]
     }
   ],
   "deprecated": [

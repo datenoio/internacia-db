@@ -6,13 +6,14 @@ import pyarrow as pa
 import pytest
 
 from internacia_builder.contract import (
+    MACROS,
     build_contract,
     contract_version,
     verify_checksums,
     write_checksums,
 )
 from internacia_builder.manifest import dataset_files
-from internacia_builder.schemas import get_countries_schema, logical_type, schema_columns, schema_hash
+from internacia_builder.schemas import TYPE_GRAMMAR, get_countries_schema, logical_type, schema_columns, schema_hash
 
 
 @pytest.mark.parametrize(
@@ -30,7 +31,42 @@ def test_logical_type_grammar(data_type, expected):
 
 def test_logical_type_rejects_unmapped_types():
     with pytest.raises(ValueError):
-        logical_type(pa.date32())
+        logical_type(pa.timestamp("s"))
+
+
+def test_date_logical_type_in_grammar_2():
+    assert logical_type(pa.date32()) == "date"
+    assert TYPE_GRAMMAR == "internacia-logical-types/2"
+
+
+def test_contract_lists_macros_with_definitions():
+    contract = build_contract("5.4.0")
+    macros = {m["name"]: m for m in contract["macros"]}
+    as_of = macros["memberships_as_of"]
+    assert as_of["kind"] == "table"
+    assert as_of["parameters"] == [{"name": "d"}, {"name": "include_uncertain", "default": False}]
+    assert as_of["definition"] == next(m["sql"] for m in MACROS if m["name"] == "memberships_as_of")
+    assert as_of["columns"][-1] == {"name": "as_of_certainty", "type": "string", "nullable": True}
+    for name in ("partial_date_earliest", "partial_date_latest"):
+        assert macros[name]["kind"] == "scalar" and macros[name]["returns"] == "date"
+    assert macros["partial_date_precision"]["returns"] == "string"
+
+
+def test_bounds_columns_are_dates_with_open_precision_enum():
+    contract = build_contract("5.4.0")
+    memberships = next(t for t in contract["tables"] if t["name"] == "memberships")
+    columns = {c["name"]: c for c in memberships["columns"]}
+    assert columns["joined_earliest"] == {"name": "joined_earliest", "type": "date", "nullable": True}
+    enums = {(e["table"], e["column"]): e for e in contract["enums"]}
+    assert enums[("memberships", "joined_precision")]["values"] == ["day", "month", "year", "range"]
+    assert enums[("memberships_as_of", "as_of_certainty")]["open"] is True
+
+
+def test_grammar_change_keeps_hashes_of_tables_without_dates():
+    countries = get_countries_schema()
+    assert all(type_ != "date" for _, type_, _ in schema_columns(countries))
+    canonical = json.dumps(schema_columns(countries), separators=(",", ":"), ensure_ascii=False)
+    assert schema_hash(countries) == hashlib.sha256(canonical.encode()).hexdigest()
 
 
 def test_schema_hash_is_sha256_of_canonical_columns():
@@ -54,8 +90,8 @@ def test_contract_tables_keys_and_open_enums():
     tables = {t["name"]: t for t in contract["tables"]}
     assert all(t["in_duckdb"] for t in tables.values())
     assert {name for name, t in tables.items() if t["kind"] == "view"} == {
-        "current_memberships", "country_currencies", "country_languages", "country_timezones",
-        "country_borders", "country_trade_agreements",
+        "current_memberships", "membership_periods", "country_currencies", "country_languages",
+        "country_timezones", "country_borders", "country_trade_agreements",
     }
     assert "FROM memberships" in tables["current_memberships"]["definition"]
     assert tables["memberships"]["primary_key"] == ["intblock_id", "country_code"]

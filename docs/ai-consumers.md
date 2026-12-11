@@ -218,6 +218,17 @@ FROM memberships m
 LEFT JOIN countries c ON c.code = m.country_code;
 ```
 
+### Membership on a past date
+
+`memberships_as_of(d)` answers "who was a member on date D" without casts, and labels each
+row `stated`, `inferred`, `partial` or `unknown` (see
+[query examples](query-examples.md#members-on-a-past-date)). Half of all edges have no
+`joined` date, so the default answer (`stated` and `inferred` only) is a lower bound;
+`include_uncertain := true` gives the upper bound. A rejoined country keeps one entry, and
+`status` is today's status for every date. On an attached database, query
+`membership_periods` instead. Date columns are strings at their source precision; use the
+`*_earliest`/`*_latest` DATE columns rather than casting `joined` or `founded`.
+
 A missing country row on a known historical edge is expected. Unknown historical
 identifiers fail validation. Full JSON/YAML retains curation notes and applicability
 markers omitted from Parquet/DuckDB; the data dictionary lists that availability.

@@ -31,7 +31,7 @@ The Parquet and DuckDB exports SHALL carry, for each of `memberships.joined`, `m
 
 ### Requirement: Partial date macros
 
-`internacia.duckdb` SHALL contain the scalar macros `partial_date_earliest(s)`, `partial_date_latest(s)` and `partial_date_precision(s)`. For any value the partial-date grammar accepts, they SHALL return the same values as the bounds columns; for NULL or any other string they SHALL return NULL. They SHALL be callable with a qualified name on an attached database.
+`internacia.duckdb` SHALL contain the scalar macros `partial_date_earliest(s)`, `partial_date_latest(s)` and `partial_date_precision(s)`. For any value the partial-date grammar accepts, including the interval form, they SHALL return the same values as the bounds columns; for NULL or any other string they SHALL return NULL. They SHALL be callable with a qualified name on an attached database.
 
 #### Scenario: Macros agree with the columns
 

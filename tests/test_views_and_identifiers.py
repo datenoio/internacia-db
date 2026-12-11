@@ -10,7 +10,14 @@ from internacia_builder.validate.identifiers import (
     previous_release_ref,
 )
 
-DUCKDB_TYPES = {"VARCHAR": "string", "BOOLEAN": "boolean", "BIGINT": "int64", "INTEGER": "int32", "DOUBLE": "float64"}
+DUCKDB_TYPES = {
+    "VARCHAR": "string",
+    "BOOLEAN": "boolean",
+    "BIGINT": "int64",
+    "INTEGER": "int32",
+    "DOUBLE": "float64",
+    "DATE": "date",
+}
 
 
 @pytest.fixture(scope="module")

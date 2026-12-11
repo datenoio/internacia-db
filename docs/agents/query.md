@@ -150,6 +150,9 @@ more SQL: [llm-scenarios.md](../llm-scenarios.md#29-trade-agreements-of-a-countr
 | Read plain number from `population` | Use struct field `.value` (pandas: `dtype_backend="pyarrow"`; Polars: `.struct.field("value")`) |
 | Expect HDI/GDP in this dataset | Out of scope; enrich downstream |
 | Ignore alias remaps | Load `intblocks_aliases.json` before joining on intblock `id` |
+| `CAST(joined AS DATE)` or `left(joined, 4)` | Use `joined_earliest` / `joined_latest` (DATE); dates are `YYYY`, `YYYY-MM` or `YYYY-MM-DD` |
+| Filter `memberships` on `joined <= '1990'` for a past roster | `SELECT * FROM memberships_as_of('1990-01-01')` (on an attached database: `membership_periods`, see [query examples](../query-examples.md#members-on-a-past-date-database-attached-under-another-name)) |
+| Count undated edges as members on a past date | They are `unknown`; the default `memberships_as_of` leaves them out |
 | Look for a two-party FTA in `intblocks` | Query `trade_agreements` / `country_trade_agreements`; aliases with `reason = 'moved'` point there |
 
 ## DuckDB struct lists

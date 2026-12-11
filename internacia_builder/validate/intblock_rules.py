@@ -16,13 +16,19 @@ from typing import Any
 
 import jsonschema
 
+from internacia_builder.partial_dates import (
+    GRAMMAR_HINT,
+    PartialDate,
+    is_valid_partial_date,
+    parse_partial_date,
+    suggested_interval,
+)
 from internacia_builder.validate.completeness import (
     PRIORITY_TO_LEVEL,
     is_null_intblock_field,
 )
 
 WIKIDATA_RE = re.compile(r"^Q\d+$")
-DATE_RE = re.compile(r"^(\d{4})(?:s)?(?:-(\d{2}))?(?:-(\d{2}))?$")
 
 TEMPLATED_DESC_RE = re.compile(
     r"^\s*(international entity focused on|an? international (organization|entity)|"
@@ -578,21 +584,6 @@ def check_intblock_topics(
     return issues
 
 
-def _parse_lifecycle_date(raw: str) -> tuple[int, int, int] | None:
-    """Parse YYYY / YYYYs / YYYY-MM / YYYY-MM-DD into a comparable tuple."""
-    m = DATE_RE.match(raw)
-    if not m:
-        return None
-    year = int(m.group(1))
-    month = int(m.group(2) or 1)
-    day = int(m.group(3) or 1)
-    try:
-        date(year, month, day)
-    except ValueError:
-        return None
-    return (year, month, day)
-
-
 def check_intblock_lifecycle(record: dict[str, Any]) -> list[dict[str, Any]]:
     errors = []
     if "ended" in record:
@@ -619,33 +610,34 @@ def check_intblock_lifecycle(record: dict[str, Any]) -> list[dict[str, Any]]:
     return errors
 
 
+def _future(value: PartialDate, today: date) -> bool:
+    """A date is in the future when even its earliest day is after today."""
+    return value.earliest > today
+
+
 def check_intblock_chronology(record: dict[str, Any]) -> list[dict[str, Any]]:
-    """founded/dissolved must parse, be ordered, and not lie in the future."""
+    """founded/dissolved must be ordered and not lie in the future.
+
+    A value outside the partial-date grammar is reported by ``check_intblock_partial_dates``
+    (``PARTIAL_DATE_FORMAT``) and skipped here. Ordering uses the bounds of each value, so
+    ``founded: 1990-05`` and ``dissolved: 1990`` do not conflict.
+    """
     issues: list[dict[str, Any]] = []
-    today = (date.today().year, date.today().month, date.today().day)
-    parsed: dict[str, tuple[int, int, int]] = {}
+    today = date.today()
+    parsed: dict[str, PartialDate] = {}
     for field in ("founded", "dissolved"):
-        raw = record.get(field)
-        if raw is None or raw == "":
-            continue
-        value = _parse_lifecycle_date(str(raw))
+        value = parse_partial_date(record.get(field), allow_interval=field == "founded")
         if value is None:
-            issues.append({
-                "issue_type": "CHRONOLOGY_ERROR",
-                "field": field,
-                "current_value": str(raw),
-                "suggested_action": f"{field} '{raw}' is not a valid date (YYYY, YYYY-MM, YYYY-MM-DD, or YYYYs)",
-            })
             continue
-        if value > today:
+        if _future(value, today):
             issues.append({
                 "issue_type": "CHRONOLOGY_ERROR",
                 "field": field,
-                "current_value": str(raw),
-                "suggested_action": f"{field} '{raw}' is in the future",
+                "current_value": str(record.get(field)),
+                "suggested_action": f"{field} '{record.get(field)}' is in the future",
             })
         parsed[field] = value
-    if "founded" in parsed and "dissolved" in parsed and parsed["dissolved"] < parsed["founded"]:
+    if "founded" in parsed and "dissolved" in parsed and parsed["dissolved"].latest < parsed["founded"].earliest:
         issues.append({
             "issue_type": "CHRONOLOGY_ERROR",
             "field": "dissolved",
@@ -657,81 +649,38 @@ def check_intblock_chronology(record: dict[str, Any]) -> list[dict[str, Any]]:
     return issues
 
 
-def _parse_precise_date(raw: str) -> tuple[int, int | None, int | None] | None:
-    """Parse YYYY / YYYYs / YYYY-MM / YYYY-MM-DD keeping the stated precision."""
-    m = DATE_RE.match(raw)
-    if not m:
-        return None
-    year = int(m.group(1))
-    month = int(m.group(2)) if m.group(2) else None
-    day = int(m.group(3)) if m.group(3) else None
-    try:
-        # month/day 0 (e.g. '1991-00-00') must fail, so don't coalesce with `or`.
-        date(year, 1 if month is None else month, 1 if day is None else day)
-    except ValueError:
-        return None
-    return (year, month, day)
-
-
-def _compare_precise(
-    a: tuple[int, int | None, int | None],
-    b: tuple[int, int | None, int | None],
-) -> int:
-    """Compare two dates at their coarsest common precision (-1, 0, or 1).
-
-    '2015' vs '2015-11-01' compares equal: a bare year neither precedes nor
-    follows a specific date within that year.
-    """
-    for x, y in zip(a, b, strict=True):
-        if x is None or y is None:
-            return 0
-        if x != y:
-            return -1 if x < y else 1
-    return 0
-
-
 def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]:
-    """includes[].joined/left must parse, not lie in the future, stay ordered,
+    """includes[].joined/left must not lie in the future, stay ordered,
     and not postdate the block's dissolution.
 
-    joined earlier than founded is deliberately not flagged: signature and
-    ratification dates commonly precede an organization's entry into force.
+    Comparisons use the bounds of each value: a bare year neither precedes nor follows a
+    specific date within that year. A value outside the partial-date grammar is reported
+    by ``check_intblock_partial_dates`` and skipped here. joined earlier than founded is
+    deliberately not flagged: signature and ratification dates commonly precede an
+    organization's entry into force.
     """
     issues: list[dict[str, Any]] = []
-    today = (date.today().year, date.today().month, date.today().day)
-    dissolved = None
-    if record.get("dissolved"):
-        dissolved = _parse_precise_date(str(record["dissolved"]))
+    today = date.today()
+    dissolved = parse_partial_date(record.get("dissolved"))
 
     for idx, inc in enumerate(record.get("includes") or []):
         if not isinstance(inc, dict):
             continue
-        parsed: dict[str, tuple[int, int | None, int | None]] = {}
+        parsed: dict[str, PartialDate] = {}
         for field in ("joined", "left"):
-            raw = inc.get(field)
-            if raw is None or raw == "":
-                continue
-            value = _parse_precise_date(str(raw))
+            value = parse_partial_date(inc.get(field))
             if value is None:
-                issues.append({
-                    "issue_type": "INCLUDE_DATE_INCONSISTENCY",
-                    "field": f"includes[{idx}].{field}",
-                    "current_value": str(raw),
-                    "suggested_action": (
-                        f"{field} '{raw}' is not a valid date (YYYY, YYYY-MM, YYYY-MM-DD, or YYYYs)"
-                    ),
-                })
                 continue
-            if _compare_precise(value, today) > 0:
+            if _future(value, today):
                 issues.append({
                     "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                     "field": f"includes[{idx}].{field}",
-                    "current_value": str(raw),
-                    "suggested_action": f"{field} '{raw}' is in the future",
+                    "current_value": str(inc.get(field)),
+                    "suggested_action": f"{field} '{inc.get(field)}' is in the future",
                 })
             parsed[field] = value
 
-        if "joined" in parsed and "left" in parsed and _compare_precise(parsed["left"], parsed["joined"]) < 0:
+        if "joined" in parsed and "left" in parsed and parsed["left"].latest < parsed["joined"].earliest:
             issues.append({
                 "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                 "field": f"includes[{idx}].left",
@@ -740,7 +689,7 @@ def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]
             })
         if dissolved:
             for field in ("joined", "left"):
-                if field in parsed and _compare_precise(parsed[field], dissolved) > 0:
+                if field in parsed and parsed[field].earliest > dissolved.latest:
                     issues.append({
                         "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                         "field": f"includes[{idx}].{field}",
@@ -751,6 +700,43 @@ def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]
                         ),
                     })
     return issues
+
+
+def _partial_date_issue(field: str, raw: Any, *, interval_ok: bool = False) -> dict[str, Any]:
+    hint = suggested_interval(raw)
+    if hint and interval_ok:
+        action = f"{field} '{raw}' uses the retired decade form; write the interval '{hint}'"
+    else:
+        allowed = GRAMMAR_HINT + (", or an interval such as 1990/1999" if interval_ok else "")
+        action = f"{field} '{raw}' is not a calendar date in the partial-date grammar ({allowed})"
+    return {
+        "issue_type": "PARTIAL_DATE_FORMAT",
+        "field": field,
+        "current_value": str(raw),
+        "suggested_action": action,
+    }
+
+
+def check_intblock_partial_dates(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every intblock date must be YYYY, YYYY-MM or YYYY-MM-DD and a real calendar date;
+    founded may also be an interval. The decade form (1990s) is rejected."""
+    candidates: list[tuple[str, Any, bool]] = [
+        ("founded", record.get("founded"), True),
+        ("dissolved", record.get("dissolved"), False),
+    ]
+    period = record.get("active_period")
+    if isinstance(period, dict):
+        candidates += [("active_period.start", period.get("start"), False),
+                       ("active_period.end", period.get("end"), False)]
+    for idx, inc in enumerate(record.get("includes") or []):
+        if isinstance(inc, dict):
+            candidates += [(f"includes[{idx}].joined", inc.get("joined"), False),
+                           (f"includes[{idx}].left", inc.get("left"), False)]
+    return [
+        _partial_date_issue(field, raw, interval_ok=interval_ok)
+        for field, raw, interval_ok in candidates
+        if not is_valid_partial_date(raw, allow_interval=interval_ok)
+    ]
 
 
 def check_intblock_founding_members(

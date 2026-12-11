@@ -763,6 +763,40 @@ def _documented_sql(heading: str) -> str:
     return section.split("```sql\n", 1)[1].split("```", 1)[0]
 
 
+@pytest.mark.parametrize(
+    ("heading", "rows"),
+    [
+        ("Members on a past date", 16),
+        ("Members on a past date, database attached under another name", 16),
+        ("Members on a past date from Parquet", 16),
+        ("Partial dates without casts", 3),
+    ],
+)
+def test_point_in_time_recipes(con, heading, rows):
+    assert len(con.execute(_documented_sql(heading)).fetchall()) == rows
+
+
+@pytest.mark.parametrize("d", ["1960-01-01", "1995-06-01", "2019-12-31"])
+def test_parquet_as_of_recipe_equals_default_macro(con, d):
+    sql = _documented_sql("Members on a past date from Parquet")
+    sql = sql.replace("'data/datasets/", f"'{DUCKDB_PATH.parent}/").replace("DATE '1990-01-01'", f"DATE '{d}'")
+    sql = sql.replace("m.intblock_id = 'NATO' AND m.status IN ('member', 'founding_member')\n  AND ", "")
+    assert "NATO" not in sql
+    recipe = set(con.execute(sql).fetchall())
+    assert recipe == set(con.execute("SELECT intblock_id, country_code FROM memberships_as_of(?)", [d]).fetchall())
+
+
+def test_partial_date_recipe_values(con):
+    rows = {r[0]: r[1:] for r in con.execute(_documented_sql("Partial dates without casts")).fetchall()}
+    assert rows["PIGS"][0] == "1990/1999" and rows["PIGS"][3] == "range"
+    assert str(rows["PIGS"][1]) == "1990-01-01" and str(rows["PIGS"][2]) == "1999-12-31"
+
+
+def test_eu_roster_lacks_gb_on_2019_12_31(con):
+    """docs/query-examples.md names this gap; update the docs when GB is added as a former member."""
+    assert con.execute("SELECT count(*) FROM memberships_as_of('2019-12-31') WHERE intblock_id = 'EU'").fetchone()[0] == 27
+
+
 def test_authority_level_recipe(con):
     rows = dict(
         (row[0], row[2]) for row in con.execute(_documented_sql("Authority level from institutional design")).fetchall()

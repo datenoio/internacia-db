@@ -2,7 +2,7 @@
 
 ### Requirement: Partial date grammar
 
-Every partial-date source field SHALL be `YYYY`, `YYYY-MM` or `YYYY-MM-DD` and SHALL name a real calendar date. This covers intblock `founded`, `dissolved`, `active_period.start`, `active_period.end`, `includes[].joined` and `includes[].left`; trade agreement `signed`, `in_force`, `provisional_application` and `ended`, party `signed`, `in_force`, `provisional_application` and `left`, and instrument `signed`, `in_force` and `ended`; and `border_status` `since` and `until`. Intblock `founded` MAY also be an ISO 8601 interval `<partial>/<partial>` whose start is not after its end; it is the only way to record a founding known only to a span such as a decade. The decade form `YYYYs` SHALL be rejected. An intblock whose `founded` is an interval SHALL NOT be the `intblock_id` of a trade agreement record. One parser SHALL implement the grammar for the validators, the quality analyzer and the builder. Violations SHALL be reported as `PARTIAL_DATE_FORMAT` and SHALL fail validation. A value that fails the grammar SHALL be reported under this code only; the ordering and future-date rules skip it.
+Every partial-date source field SHALL be `YYYY`, `YYYY-MM` or `YYYY-MM-DD` and SHALL name a real calendar date. This covers intblock `founded`, `dissolved`, `active_period.start`, `active_period.end`, `includes[].joined` and `includes[].left`; trade agreement `signed`, `in_force`, `provisional_application` and `ended`, party `signed`, `in_force`, `provisional_application` and `left`, and instrument `signed`, `in_force` and `ended`; and `border_status` `since` and `until`. Intblock `founded` MAY also be an ISO 8601 interval `<partial>/<partial>` whose start is not after its end; it is the only way to record a founding known only to a span such as a decade. The decade form `YYYYs` SHALL be rejected. An intblock whose `founded` is an interval SHALL NOT be the `intblock` of a trade agreement record. One parser SHALL implement the grammar for the validators, the quality analyzer and the builder. Violations SHALL be reported as `PARTIAL_DATE_FORMAT` and SHALL fail validation. A value that fails the grammar SHALL be reported under this code only; the ordering and future-date rules skip it.
 
 #### Scenario: Decade string rejected
 
@@ -31,8 +31,8 @@ Every partial-date source field SHALL be `YYYY`, `YYYY-MM` or `YYYY-MM-DD` and S
 
 #### Scenario: Interval on a linked intblock rejected
 
-- **WHEN** a trade agreement has `intblock_id: PIGS` and `PIGS` has `founded: '1990/1999'`
-- **THEN** validation reports `PARTIAL_DATE_FORMAT` on the intblock's `founded`
+- **WHEN** a trade agreement has `intblock: PIGS` and `PIGS` has `founded: '1990/1999'`
+- **THEN** validation reports `PARTIAL_DATE_FORMAT` on the trade agreement's `intblock` field, naming the interval `founded`
 
 ## MODIFIED Requirements
 

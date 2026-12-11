@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that internacia.duckdb opens and that every table and view reads on this DuckDB.
+"""Check that internacia.duckdb opens and that every table, view and macro works on this DuckDB.
 
 The builder pins a newer DuckDB than contract.json's ``min_duckdb``, so a view can build
 and pass every other test yet fail to bind on the oldest DuckDB the release supports.
@@ -20,7 +20,7 @@ import duckdb
 
 
 def check(datasets: Path) -> list[str]:
-    """Return one problem for each contract table or view that this DuckDB cannot read."""
+    """Return one problem for each contract table, view or macro that this DuckDB cannot use."""
     contract = json.loads((datasets / "contract.json").read_text(encoding="utf-8"))
     problems = []
     con = duckdb.connect(str(datasets / "internacia.duckdb"), read_only=True)
@@ -32,6 +32,20 @@ def check(datasets: Path) -> list[str]:
                 con.execute(f'SELECT * FROM "{table["name"]}"').fetchall()
             except duckdb.Error as exc:
                 problems.append(f"{table.get('kind', 'table')} {table['name']}: {str(exc).splitlines()[0]}")
+        for macro in contract.get("macros") or []:
+            name = macro["name"]
+            sql = (
+                f"SELECT count(*) FROM {name}('2000-01-01')"
+                if macro["kind"] == "table"
+                else f"SELECT {name}('2000-02'), {name}('1990/1999'), {name}(NULL)"
+            )
+            try:
+                con.execute(sql).fetchall()
+                if macro["kind"] == "table" and any(p.get("default") is not None for p in macro["parameters"]):
+                    named = ", ".join(f"{p['name']} := {str(p['default']).lower()}" for p in macro["parameters"] if "default" in p)
+                    con.execute(f"SELECT count(*) FROM {name}('2000-01-01', {named})").fetchall()
+            except duckdb.Error as exc:
+                problems.append(f"macro {name}: {str(exc).splitlines()[0]}")
     finally:
         con.close()
     return problems
@@ -49,7 +63,7 @@ def main() -> int:
         for problem in problems:
             print(f"  {problem}")
         return 1
-    print("Every table and view reads")
+    print("Every table, view and macro works")
     return 0
 
 

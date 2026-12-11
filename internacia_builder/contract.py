@@ -12,6 +12,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from internacia_builder.partial_dates import DATE_BOUND_FIELDS, PRECISIONS, bound_columns
 from internacia_builder.paths import project_root
 from internacia_builder.schemas import (
     TYPE_GRAMMAR,
@@ -27,6 +28,8 @@ from internacia_builder.schemas import (
     get_country_timezones_schema,
     get_country_trade_agreements_schema,
     get_intblocks_schema,
+    get_membership_periods_schema,
+    get_memberships_as_of_schema,
     get_memberships_schema,
     get_meta_schema,
     get_trade_agreement_instruments_schema,
@@ -192,6 +195,34 @@ VIEWS: list[dict[str, Any]] = [
         ),
     },
     {
+        "name": "membership_periods",
+        "schema": get_membership_periods_schema,
+        "primary_key": ["intblock_id", "country_code"],
+        "description": (
+            "One row per membership edge with its effective start and end bounds. start_basis is joined, "
+            "founding (a founding_member with no joined date starts at the intblock's founded date) or unknown; "
+            "end_basis is left, dissolved (the intblock's dissolved date), open, or unknown (a former_member with "
+            "no left date). A membership is half-open: a member on its start date, not on its end date. Use it "
+            "for point-in-time queries on an attached database, where memberships_as_of cannot bind."
+        ),
+        "sql": (
+            "SELECT m.*, "
+            "CASE WHEN m.joined IS NOT NULL THEN 'joined' "
+            "WHEN m.status = 'founding_member' AND i.founded IS NOT NULL THEN 'founding' "
+            "ELSE 'unknown' END AS start_basis, "
+            "CASE WHEN m.joined IS NOT NULL THEN m.joined_earliest ELSE i.founded_earliest END AS start_earliest, "
+            "CASE WHEN m.joined IS NOT NULL THEN m.joined_latest "
+            "WHEN m.status = 'founding_member' THEN i.founded_latest END AS start_latest, "
+            "CASE WHEN m.\"left\" IS NOT NULL THEN 'left' WHEN i.dissolved IS NOT NULL THEN 'dissolved' "
+            "WHEN m.status = 'former_member' OR i.status = 'historical' THEN 'unknown' "
+            "ELSE 'open' END AS end_basis, "
+            "coalesce(m.left_earliest, i.dissolved_earliest) AS end_earliest, "
+            "coalesce(m.left_latest, i.dissolved_latest) AS end_latest "
+            "FROM memberships m JOIN intblocks i ON i.id = m.intblock_id "
+            "ORDER BY m.intblock_id, m.country_code"
+        ),
+    },
+    {
         "name": "country_currencies",
         "schema": get_country_currencies_schema,
         "primary_key": ["country_code", "currency_code"],
@@ -283,6 +314,128 @@ VIEWS: list[dict[str, Any]] = [
     },
 ]
 
+def _single_bound(x: str, which: str) -> str:
+    """SQL for the earliest or latest day of one YYYY / YYYY-MM / YYYY-MM-DD string ``x``."""
+    day, month, year = (
+        rf"regexp_full_match({x}, '\d{{4}}-\d{{2}}-\d{{2}}')",
+        rf"regexp_full_match({x}, '\d{{4}}-\d{{2}}')",
+        rf"regexp_full_match({x}, '\d{{4}}')",
+    )
+    if which == "earliest":
+        month_value, year_value = f"TRY_CAST({x} || '-01' AS DATE)", f"TRY_CAST({x} || '-01-01' AS DATE)"
+    else:
+        month_value, year_value = f"last_day(TRY_CAST({x} || '-01' AS DATE))", f"TRY_CAST({x} || '-12-31' AS DATE)"
+    return (
+        f"CASE WHEN {x} LIKE '0000%' THEN NULL WHEN {day} THEN TRY_CAST({x} AS DATE) "
+        f"WHEN {month} THEN {month_value} WHEN {year} THEN {year_value} END"
+    )
+
+
+def _partial_date_sql(which: str) -> str:
+    """Body of a partial_date_* scalar macro over its parameter ``s``.
+
+    Mirrors ``internacia_builder.partial_dates.parse_partial_date`` with ``allow_interval``:
+    a single date gives its own bounds; ``start/end`` gives the start's earliest and the
+    end's latest day when the start is not after the end at either bound; anything else NULL.
+    """
+    s = "CAST(s AS VARCHAR)"
+    a, b = f"split_part({s}, '/', 1)", f"split_part({s}, '/', 2)"
+    valid_interval = (
+        f"(regexp_full_match({s}, '[^/]+/[^/]+') "
+        f"AND ({_single_bound(a, 'earliest')}) <= ({_single_bound(b, 'earliest')}) "
+        f"AND ({_single_bound(a, 'latest')}) <= ({_single_bound(b, 'latest')}))"
+    )
+    if which == "earliest":
+        interval, single = _single_bound(a, "earliest"), _single_bound(s, "earliest")
+    elif which == "latest":
+        interval, single = _single_bound(b, "latest"), _single_bound(s, "latest")
+    else:
+        interval = "'range'"
+        single = (
+            f"CASE WHEN ({_single_bound(s, 'earliest')}) IS NULL THEN NULL "
+            f"WHEN length({s}) = 10 THEN 'day' WHEN length({s}) = 7 THEN 'month' ELSE 'year' END"
+        )
+    return f"CASE WHEN contains({s}, '/') THEN CASE WHEN {valid_interval} THEN {interval} END ELSE {single} END"
+
+
+# Macros inside internacia.duckdb. Their names, parameters and results are part of the
+# contract (docs/versioning-policy.md). Parameters are untyped: typed macro parameters need
+# DuckDB storage v1.4.0, and the database is written for DUCKDB_STORAGE_COMPATIBILITY.
+MACROS: list[dict[str, Any]] = [
+    {
+        "name": "partial_date_earliest",
+        "kind": "scalar",
+        "parameters": [{"name": "s"}],
+        "returns": "date",
+        "description": (
+            "First day a partial date string allows (YYYY, YYYY-MM, YYYY-MM-DD, or an interval start/end); "
+            "NULL for NULL or any other string."
+        ),
+        "sql": _partial_date_sql("earliest"),
+    },
+    {
+        "name": "partial_date_latest",
+        "kind": "scalar",
+        "parameters": [{"name": "s"}],
+        "returns": "date",
+        "description": "Last day a partial date string allows; NULL for NULL or any other string.",
+        "sql": _partial_date_sql("latest"),
+    },
+    {
+        "name": "partial_date_precision",
+        "kind": "scalar",
+        "parameters": [{"name": "s"}],
+        "returns": "string",
+        "description": "Precision of a partial date string: day, month, year or range; NULL for NULL or any other string.",
+        "sql": _partial_date_sql("precision"),
+    },
+    {
+        "name": "memberships_as_of",
+        "kind": "table",
+        "parameters": [{"name": "d"}, {"name": "include_uncertain", "default": False}],
+        "schema": get_memberships_as_of_schema,
+        "description": (
+            "membership_periods rows in effect on date d (cast to DATE), with as_of_certainty: stated (the "
+            "dates put d inside the membership), inferred (a founding member dated by the intblock's founded "
+            "date), partial (a date's precision straddles d) or unknown (no start or no end date, and nothing "
+            "rules d out). Returns stated and inferred rows; include_uncertain := true adds partial and unknown. "
+            "Every participation status is kept. On a database attached under another name, query "
+            "membership_periods instead: a macro binds its view in the caller's catalog."
+        ),
+        "sql": (
+            "SELECT * FROM (SELECT p.*, CASE "
+            "WHEN p.start_basis = 'unknown' OR p.end_basis = 'unknown' THEN 'unknown' "
+            "WHEN p.start_latest > CAST(d AS DATE) "
+            "OR (p.end_basis IN ('left', 'dissolved') AND p.end_earliest <= CAST(d AS DATE)) THEN 'partial' "
+            "WHEN p.start_basis = 'founding' THEN 'inferred' "
+            "ELSE 'stated' END AS as_of_certainty "
+            "FROM membership_periods p "
+            "WHERE (p.start_earliest IS NULL OR p.start_earliest <= CAST(d AS DATE)) "
+            "AND (p.end_latest IS NULL OR p.end_latest > CAST(d AS DATE))) x "
+            "WHERE include_uncertain OR as_of_certainty IN ('stated', 'inferred') "
+            "ORDER BY intblock_id, country_code"
+        ),
+    },
+]
+
+
+def _sql_literal(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def macro_ddl(macro: dict[str, Any]) -> str:
+    """The CREATE MACRO statement the builder runs for one ``MACROS`` entry."""
+    params = ", ".join(
+        f"{p['name']} := {_sql_literal(p['default'])}" if "default" in p else p["name"] for p in macro["parameters"]
+    )
+    table = "TABLE " if macro["kind"] == "table" else ""
+    return f"CREATE MACRO {macro['name']}({params}) AS {table}{macro['sql']}"
+
+
 # Enum-like export columns that are derived from another table's enum.
 DERIVED_ENUMS = [
     ("memberships", "include_type", "intblocks", "includes[].type"),
@@ -291,6 +444,12 @@ DERIVED_ENUMS = [
     ("current_memberships", "status", "intblocks", "includes[].status"),
     ("memberships", "role", "intblocks", "includes[].role"),
     ("current_memberships", "role", "intblocks", "includes[].role"),
+    ("membership_periods", "include_type", "intblocks", "includes[].type"),
+    ("membership_periods", "status", "intblocks", "includes[].status"),
+    ("membership_periods", "role", "intblocks", "includes[].role"),
+    ("memberships_as_of", "include_type", "intblocks", "includes[].type"),
+    ("memberships_as_of", "status", "intblocks", "includes[].status"),
+    ("memberships_as_of", "role", "intblocks", "includes[].role"),
     ("country_borders", "current_status", "border_status", "status"),
     ("country_trade_agreements", "agreement_type", "trade_agreements", "agreement_type"),
     ("country_trade_agreements", "agreement_status", "trade_agreements", "status"),
@@ -353,6 +512,25 @@ def _enums(schemas_dir: Path) -> list[dict[str, Any]]:
     for table in ("trade_agreement_parties", "country_trade_agreements"):
         enums.append({"table": table, "column": "role", "values": PARTY_ROLES, "open": True})
     enums.append({"table": "trade_agreement_parties", "column": "source", "values": ["intblock", "record"], "open": True})
+    # Partial-date bounds (add-point-in-time-memberships). Memberships columns also appear in the
+    # views and the table macro that select m.*.
+    bound_tables = dict(DATE_BOUND_FIELDS)
+    for name in ("current_memberships", "membership_periods", "memberships_as_of"):
+        bound_tables[name] = DATE_BOUND_FIELDS["memberships"]
+    for table, fields in bound_tables.items():
+        for field in fields:
+            enums.append({"table": table, "column": bound_columns(field)[2], "values": list(PRECISIONS), "open": True})
+    for table in ("membership_periods", "memberships_as_of"):
+        enums.append({"table": table, "column": "start_basis", "values": ["joined", "founding", "unknown"], "open": True})
+        enums.append(
+            {"table": table, "column": "end_basis", "values": ["left", "dissolved", "open", "unknown"], "open": True}
+        )
+    enums.append({
+        "table": "memberships_as_of",
+        "column": "as_of_certainty",
+        "values": ["stated", "inferred", "partial", "unknown"],
+        "open": True,
+    })
     return sorted(enums, key=lambda e: (e["table"], e["column"]))
 
 
@@ -399,6 +577,28 @@ def _deprecated_blocktypes(path: Path) -> list[dict[str, Any]]:
         }
         if marker.get("note"):
             entry["note"] = str(marker["note"])
+        entries.append(entry)
+    return entries
+
+
+def _macros() -> list[dict[str, Any]]:
+    entries = []
+    for macro in MACROS:
+        entry: dict[str, Any] = {
+            "name": macro["name"],
+            "kind": macro["kind"],
+            "parameters": [dict(p) for p in macro["parameters"]],
+            "description": macro["description"],
+            "definition": macro["sql"],
+        }
+        if macro["kind"] == "table":
+            schema = macro["schema"]()
+            entry["schema_hash"] = schema_hash(schema)
+            entry["columns"] = [
+                {"name": name, "type": type_, "nullable": nullable} for name, type_, nullable in schema_columns(schema)
+            ]
+        else:
+            entry["returns"] = macro["returns"]
         entries.append(entry)
     return entries
 
@@ -450,6 +650,7 @@ def build_contract(dataset_version: str, root: Path | None = None) -> dict[str, 
         "type_grammar": TYPE_GRAMMAR,
         "tables": tables,
         "enums": _enums(root / "data" / "schemas"),
+        "macros": _macros(),
         "deprecated": _deprecated(root / "data" / "schemas")
         + _deprecated_blocktypes(root / "data" / "blocktypes" / "blocktypes.yaml"),
     }

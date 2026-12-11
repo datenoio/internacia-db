@@ -12,6 +12,8 @@ from typing import Any
 
 import jsonschema
 
+from internacia_builder.partial_dates import GRAMMAR_HINT, is_valid_partial_date
+
 BORDER_STATUS_FILE = "data/borders/border_status.yaml"
 
 
@@ -122,4 +124,18 @@ def check_border_status_freshness(document: Any, max_age_months: int) -> list[di
                 "STALE_BORDER_STATUS", f"entries[{index}].last_verified", str(entry.get("last_verified")),
                 f"re-check the entry: last verified more than {max_age_months} months ago",
             ))
+    return issues
+
+
+def check_border_status_partial_dates(document: Any) -> list[dict[str, Any]]:
+    """``since`` and ``until`` must be YYYY, YYYY-MM or YYYY-MM-DD and real calendar dates."""
+    issues: list[dict[str, Any]] = []
+    for index, entry in enumerate(border_status_entries(document)):
+        for key in ("since", "until"):
+            raw = entry.get(key)
+            if not is_valid_partial_date(raw):
+                issues.append(_issue(
+                    "PARTIAL_DATE_FORMAT", f"entries[{index}].{key}", str(raw),
+                    f"{key} '{raw}' is not a calendar date in the partial-date grammar ({GRAMMAR_HINT})",
+                ))
     return issues

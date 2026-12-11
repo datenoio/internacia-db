@@ -295,6 +295,105 @@ ORDER BY country_code;
 
 **Expected:** 32 rows.
 
+### Members on a past date
+
+`memberships_as_of(d)` returns the membership edges in effect on `d`. Each row carries
+`as_of_certainty`, and by default only `stated` and `inferred` rows are returned:
+
+```sql
+SELECT country_code, joined, as_of_certainty
+FROM memberships_as_of('1990-01-01')
+WHERE intblock_id = 'NATO' AND status IN ('member', 'founding_member')
+ORDER BY country_code;
+```
+
+**Expected:** 16 rows.
+
+| `as_of_certainty` | Meaning | Default |
+|-------------------|---------|---------|
+| `stated` | the stated `joined`, and `left` or `dissolved` if any, put `d` inside the membership | returned |
+| `inferred` | a founding member with no `joined` date, dated by the organization's `founded` | returned |
+| `partial` | a date is too coarse to decide: `joined: 1995` and `d` = 1995-06-01 | `include_uncertain := true` |
+| `unknown` | no `joined` date, or a former member with no `left` date | `include_uncertain := true` |
+
+About half of all edges have no `joined` date, so the default answer is a lower bound and
+`include_uncertain := true` an upper bound:
+
+```sql
+SELECT as_of_certainty, count(*) AS edges
+FROM memberships_as_of('2000-01-01', include_uncertain := true)
+GROUP BY ALL ORDER BY 1;
+```
+
+A membership counts from its `joined` date up to, not including, its `left` date. The macro
+does not cut a membership off at the organization's `founded` date, because several rosters
+count membership of a predecessor (`AFUNION` from the OAU, `EU` from the EEC). Clip it
+yourself with `start_earliest >= i.founded_earliest` on `membership_periods` if you need that.
+
+Limits: a country that left and rejoined keeps one entry (`AFUNION`/`MA` starts 2017-01-31;
+the Commonwealth's `GM` and `MV` show no gap), and `status` is the current status for
+every date. Some rosters omit former members: `EU` has no entry for `GB`, so
+`memberships_as_of('2019-12-31')` returns 27 EU members, not 28.
+
+### Members on a past date, database attached under another name
+
+A table macro looks up its view in the calling database, so after
+`ATTACH 'internacia.duckdb' AS i` the call `i.memberships_as_of(...)` fails with a catalog
+error. Query the `membership_periods` view instead; this returns the same rows as the
+default macro call:
+
+```sql
+SELECT intblock_id, country_code
+FROM membership_periods
+WHERE intblock_id = 'NATO' AND status IN ('member', 'founding_member')
+  AND start_basis <> 'unknown' AND end_basis <> 'unknown'
+  AND start_latest <= DATE '1990-01-01'
+  AND (end_earliest IS NULL OR end_earliest > DATE '1990-01-01');
+```
+
+**Expected:** 16 rows. On an attached database, write `i.membership_periods`.
+
+### Members on a past date from Parquet
+
+Without `internacia.duckdb`, the bounds columns in `memberships.parquet` and
+`intblocks.parquet` give the same rows as the default macro call:
+
+```sql
+SELECT m.intblock_id, m.country_code
+FROM 'data/datasets/memberships.parquet' m
+JOIN 'data/datasets/intblocks.parquet' i ON i.id = m.intblock_id
+WHERE m.intblock_id = 'NATO' AND m.status IN ('member', 'founding_member')
+  AND coalesce(m.joined_latest,
+               CASE WHEN m.status = 'founding_member' THEN i.founded_latest END) <= DATE '1990-01-01'
+  AND (m."left" IS NOT NULL OR i.dissolved IS NOT NULL
+       OR (m.status IS DISTINCT FROM 'former_member' AND i.status IS DISTINCT FROM 'historical'))
+  AND coalesce(m.left_earliest, i.dissolved_earliest, DATE '9999-12-31') > DATE '1990-01-01';
+```
+
+**Expected:** 16 rows.
+
+### Partial dates without casts
+
+Dates keep the precision of their source (`1995`, `1995-06`, `1995-06-01`). Each date of
+`memberships`, `intblocks` (`founded`, `dissolved`), `trade_agreements` and
+`trade_agreement_parties` has `<field>_earliest` and `<field>_latest` DATE columns (the
+first and last day the value allows) and `<field>_precision` (`day`, `month`, `year`,
+`range`). They are in Parquet too:
+
+```sql
+SELECT id, founded, founded_earliest, founded_latest, founded_precision
+FROM intblocks
+WHERE id IN ('PIGS', 'NINEEYES', 'ISESCO')
+ORDER BY id;
+```
+
+**Expected:** 3 rows; `PIGS` is `1990/1999`, from 1990-01-01 to 1999-12-31, precision `range`.
+
+For any other date column, the macros `partial_date_earliest(s)`,
+`partial_date_latest(s)` and `partial_date_precision(s)` give the same bounds:
+`SELECT partial_date_latest(since) FROM border_status`. `last_verified` is always a full
+date, so `CAST(last_verified AS DATE)` works.
+
 ### Countries using a currency
 
 ```sql

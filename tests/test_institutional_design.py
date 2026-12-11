@@ -10,6 +10,7 @@ import pytest
 
 from internacia_builder import contract
 from internacia_builder.export import flatten_intblock, save_parquet
+from internacia_builder.partial_dates import derived_columns
 from internacia_builder.paths import project_root
 from internacia_builder.schemas import get_intblocks_schema
 from internacia_builder.validate import intblock_rules
@@ -237,9 +238,11 @@ def _arrow_rows():
     return [BASE_RECORD, absent, partial]
 
 
-def test_struct_is_last_export_column():
+def test_struct_is_last_source_export_column():
     schema = get_intblocks_schema()
-    assert schema.names[-1] == "institutional_design"
+    derived = derived_columns("intblocks")
+    assert schema.names[-len(derived):] == derived
+    assert schema.names[-len(derived) - 1] == "institutional_design"
     struct = schema.field("institutional_design").type
     assert pa.types.is_struct(struct)
     assert [struct.field(i).name for i in range(struct.num_fields)] == list(DESIGN_SCHEMA["properties"])
