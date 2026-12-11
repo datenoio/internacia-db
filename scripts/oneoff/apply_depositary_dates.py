@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to ninth batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 and 2026-12-11, second to tenth batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -65,8 +65,19 @@ this script with ``python -I``):
 - ``au_<n>.txt``: text of an African Union status list (``https://au.int/sites/default/files/
   treaties/<n>-sl-<title>.pdf``, plain curl; text extracted with macOS PDFKit): No, country,
   signature, ratification and deposit. On one page of the AFREC list the rows come out with
-  their signature only and the other two dates as pairs after them; they are paired in order.
-  The date is the deposit, or the treaty's entry into force for a state that deposited earlier.
+  their signature only and the other two dates as pairs after them; on the second page of the
+  Pan-African Parliament list the names come out on one line and the deposit dates one per line
+  (checked against the rendered page). Both are paired in order. The date is the deposit, or
+  the treaty's entry into force for a state that deposited earlier.
+- ``copuos.html``: UNOOSA's "Committee on the Peaceful Uses of Outer Space: Membership
+  Evolution" (https://www.unoosa.org/oosa/en/ourwork/copuos/members/evolution.html, plain
+  curl). Each row lists the members after an enlargement by a General Assembly resolution or
+  decision; the date is the year of the first row that lists the state. The seats of the USSR
+  and the United Arab Republic are counted for the Russian Federation and Egypt; the Czech
+  Republic, which took Czechoslovakia's seat in 1993, is held without a year.
+- ``pfp.html``: NATO's page on the Partnership for Peace Framework Document
+  (https://www.nato.int/cps/en/natohq/topics_82584.htm, plain curl), signatory and date of
+  signature of each state. Malta, which suspended its participation from 1996 to 2008, is held.
 - The rosters of ``RESCUEAGREEMENT`` and ``LIABILITYCONVENTION`` were reviewed against UNOOSA's
   "Status of International Agreements relating to activities in outer space as at 1 January
   2026" (A/AC.105/C.2/2026/CRP.9/Rev.1, plain curl). Its table is rotated and its text loses
@@ -96,10 +107,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh to ninth batches, read a day later.
+# Records of the seventh to tenth batches, read a day later.
 SEVENTH = {
     "ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION",
     "ESM", "ACS", "CEB", "CIEC", "IALA", "IHO", "OIV", "EPPO", "EBRD", "IDEA", "IDLO", "IIR", "ICSG",
+    "PAP", "COPUOS", "PFP",
 }
 RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
@@ -158,6 +170,7 @@ ALIASES = {
     "iran islamic republic of iran": "IR",
     "korea": "KR",
     "kyrgyz republic kyrgyzstan": "KG",
+    "kyrghyz republic": "KG",
     "lao people s democratic republic": "LA",
     "macedonia former yugoslav republic of": "MK",
     "naoero": "NR",
@@ -289,6 +302,23 @@ NL_GAPS = {
     "ICSG": ["AU", "CD", "IR", "IT", "KZ", "MN", "GR", "ZM"],
 }
 REVIEWED.update({(bloc, code): "skip" for bloc, codes in NL_GAPS.items() for code in codes})
+REVIEWED.update({
+    # The Democratic Republic of the Congo, Eritrea, Guinea and Somalia have not ratified the 2001
+    # Protocol on the Pan-African Parliament (African Union status list of 16 May 2019).
+    ("PAP", "CD"): "skip",
+    ("PAP", "ER"): "skip",
+    ("PAP", "GN"): "skip",
+    ("PAP", "SO"): "skip",
+    # The Czech Republic took Czechoslovakia's seat in 1993; the table gives no year for that.
+    ("COPUOS", "CZ"): "skip",
+    # Malta signed in 1995, suspended its participation in 1996 and returned in 2008; the page
+    # gives only the first signature.
+    ("PFP", "MT"): "skip",
+    ("PFP", "FI"): "date_former",
+    ("PFP", "SE"): "date_former",
+})
+# Signatories that left the Partnership for Peace when they joined NATO and are not in the record.
+REVIEWED.update({("PFP", code): "skip" for code in ["AL", "BG", "CZ", "EE", "HR", "HU", "LT", "LV", "ME", "MK", "PL", "RO", "SI", "SK"]})
 
 # Reviewed roster corrections, applied to the YAML files with --write. Space treaties: the parties
 # are those marked R in UNOOSA's status table of 1 January 2026 (A/AC.105/C.2/2026/CRP.9/Rev.1),
@@ -601,11 +631,22 @@ def au_parties(path, names, in_force):
     The date is the deposit of the instrument, or the treaty's entry into force (``in_force``)
     for a state that deposited before it. On one page the rows come out with their signature
     only and the ratification and deposit dates as pairs after them; they are paired in order.
+    On another the names come out on one line ("No COUNTRY/PAYS 49 Eswatini 50 Tanzania ...") and
+    the deposit dates one per line after the column heading; they are paired in order too.
     """
-    rows, short, pairs = {}, [], []
+    rows, short, pairs, column, deposits, in_column = {}, [], [], [], [], False
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         match = re.fullmatch(rf"\d+\s+(.+?)\s+{AU_DATE}\s+{AU_DATE}\s+{AU_DATE}", line)
+        if line.startswith("No COUNTRY/PAYS ") and " Total countries" in line:
+            head = line[len("No COUNTRY/PAYS "): line.index(" Total countries")]
+            column = [lookup(names, m.group(1)) for m in re.finditer(r"\d+\s+(\D+?)(?=\s+\d+\s|$)", head)]
+        elif column and line == "DATE DE DEPOT":
+            in_column = True
+        elif in_column and re.fullmatch(AU_DATE, line):
+            deposits.append(line)
+        elif in_column and line.startswith("of deposit"):
+            in_column = False
         if match:
             rows[lookup(names, match.group(1))] = match.group(4)
         elif re.fullmatch(rf"{AU_DATE}\s+{AU_DATE}", line):
@@ -615,8 +656,52 @@ def au_parties(path, names, in_force):
             short += [lookup(names, m.group(1)) for m in re.finditer(rf"\d+\s+(\D+?)\s+{AU_DATE}", head)]
     if len(short) != len(pairs):
         raise SystemExit(f"{path.name}: {len(short)} rows without dates but {len(pairs)} date pairs")
+    if len(column) != len(deposits):
+        raise SystemExit(f"{path.name}: {len(column)} names in a column but {len(deposits)} deposit dates")
     rows.update(zip(short, pairs, strict=True))
+    rows.update(zip(column, deposits, strict=True))
     return {code: max(au_date(cell), in_force) for code, cell in rows.items() if cell != "-"}
+
+
+# Former names on UNOOSA's COPUOS membership page, with the state that holds the seat now.
+COPUOS_NAMES = {
+    "union of soviet socialist republics": "RU",
+    "united arab republic": "EG",
+    "united republic of cameroon": "CM",
+    "upper volta": "BF",
+    "libyan arab jamahiriya": "LY",
+}
+# Seats of states that no longer exist and whose successors joined under their own names.
+COPUOS_DISSOLVED = {"czechoslovakia", "german democratic republic", "yugoslavia"}
+
+
+def copuos_members(path, names):
+    """First year a state is listed on UNOOSA's "Committee on the Peaceful Uses of Outer Space:
+    Membership Evolution" table, whose rows give the members after each enlargement."""
+    page = path.read_text(encoding="utf-8", errors="replace")
+    out = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = [text_of(cell).strip() for cell in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)]
+        if len(cells) < 4 or not cells[0].isdigit():
+            continue
+        members = re.sub(r"\(\s*now [^)]*\)", "", cells[3])
+        for raw in re.split(r",\s*|\s&\s|\.\s|\sand (?=Zimbabwe)", members):
+            name = re.sub(r"^(and|the)\s+", "", re.sub(r"\s+\d+\s*$", "", raw.strip(" .&"))).strip()
+            if not name or norm(name) in COPUOS_DISSOLVED:
+                continue
+            code = COPUOS_NAMES.get(norm(name)) or lookup(names, name)
+            out.setdefault(code, cells[0])
+    return out
+
+
+def pfp_signatories(path, names):
+    """Date each state signed the Partnership for Peace Framework Document (nato.int page)."""
+    page = html.unescape(re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", path.read_text(encoding="utf-8", errors="replace"))))
+    page = re.sub(r'</p>\\r\\n"}}" id="text-[0-9a-f]+" class="cmp-text">', "|", page)
+    out = {}
+    for name, _signer, day, month, year in re.findall(r"([A-Z][^|]*?)\| \1 ([^|]+?)\| \2 (\d\d)\.(\d\d)\.(\d{4})\|", page):
+        out[lookup(names, name.rstrip("*").strip())] = f"{year}-{month}-{day}"
+    return out
 
 
 def imf_members(path, names):
@@ -854,6 +939,19 @@ SOURCES = {
         "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
     "ICSG": ("nl:003759:deposit", [(NL_SOURCE.format(title="Terms of reference of the International Copper Study Group"), NL_URL.format(id="003759"))], None,
         "Date the state's notification of acceptance of the Terms of Reference was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "PAP": ("au:36301:2003-12-14", AU_URL.format(file="36301-sl-Protocol%20to%20the%20Treaty%20Establishing%20the%20African%20Economic%20Community%20Relating%20to%20the%20Pan-African%20Parliament.pdf"),
+            "African Union - List of countries which have signed, ratified/acceded to the Protocol to the Treaty "
+            "establishing the African Economic Community relating to the Pan-African Parliament (16 May 2019)",
+            "Date the state deposited its instrument of ratification of the 2001 Protocol on the Pan-African "
+            "Parliament with the African Union Commission, or the Protocol's entry into force (14 December 2003) for "
+            "the states that deposited earlier."),
+    "COPUOS": ("copuos", "https://www.unoosa.org/oosa/en/ourwork/copuos/members/evolution.html",
+               "UNOOSA - Committee on the Peaceful Uses of Outer Space: Membership Evolution",
+               "Year of the General Assembly resolution or decision that first made the state a member of the "
+               "Committee (the Russian Federation and Egypt from the seats of the USSR and the United Arab Republic)."),
+    "PFP": ("pfp", "https://www.nato.int/cps/en/natohq/topics_82584.htm",
+            "NATO - Partnership for Peace Framework Document, signatories",
+            "Date the state signed the Partnership for Peace Framework Document."),
     "AFREC": ("au:37310:2006-12-13", AU_URL.format(file="37310-sl-convention_of_the_african_energy_commission.pdf"),
               "African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy Commission",
               "Date the state deposited its instrument of ratification of the Convention of the African Energy "
@@ -884,6 +982,10 @@ def load_source(kind, sources, names, alpha3):
         return unwto_members(sources / "unwto.html", names)
     if kind == "wco":
         return wco_members(sources / "wco.txt", names)
+    if kind == "copuos":
+        return copuos_members(sources / "copuos.html", names)
+    if kind == "pfp":
+        return pfp_signatories(sources / "pfp.html", names)
     if kind == "hcch":
         return hcch_members(sources / "hcch.html", names)
     if kind.startswith("au:"):

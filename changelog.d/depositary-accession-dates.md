@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 5,876 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 6,055 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -50,7 +50,16 @@
     force of its Convention for the state (22 August 2024 for the first parties); all from the
     Treaty Database of the Netherlands. Its tables lag behind several organizations' lists, so
     many members stay without a date: 42 on `EBRD`, 19 on `IHO`, 17 on `EPPO`, 23 on `IIR`, 14
-    on `IDLO`, 13 on `IDEA`, 6 on `ICSG`, 5 on `OIV` and 3 on `CEB`.
+    on `IDLO`, 13 on `IDEA`, 6 on `ICSG`, 5 on `OIV` and 3 on `CEB`;
+  - `PAP`: the deposit of the instrument of ratification of the 2001 Protocol on the Pan-African
+    Parliament, or its entry into force (14 December 2003) for the states that deposited earlier,
+    from the African Union status list (the Democratic Republic of the Congo, Eritrea, Guinea and
+    Somalia have not ratified it and stay without a date);
+  - `COPUOS`: the year the state first appears on UNOOSA's table of the Committee's membership
+    (year only; the Czech Republic, which took Czechoslovakia's seat, stays without one);
+  - `PFP`: the date the state signed the Partnership for Peace Framework Document, from NATO's
+    list of signatories, also on the former members Finland and Sweden (Malta, which suspended its
+    participation from 1996 to 2008, stays without a date).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).

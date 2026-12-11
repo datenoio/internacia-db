@@ -155,7 +155,11 @@ These steps add no records. They are cheap and raise the value of every country 
    parties added) and the UNTC table of `IVI` (28): 61.7% overall, 44.6% for blocs of 26–60
    members; 720 blocs have none. Those tables lag behind the members of `EBRD`, `IHO`, `EPPO`,
    `IIR`, `IDLO` and `IDEA`, whose own sites give no dates or block automated clients; the
-   missing members need another source. Still open in this
+   missing members need another source. A tenth batch added `PAP` (African Union status list,
+   51), `COPUOS` (UNOOSA's membership table, years only, 109) and `PFP` (NATO's list of
+   signatories, 19): 61.9% overall, 44.9% for blocs of 26–60 members; 717 blocs have none. The
+   AU lists of `AFCAC` (revised Constitution only), `AFRICACDC` and `AFRIPOL` (statutes with no
+   deposits) give no membership dates. Still open in this
    group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
