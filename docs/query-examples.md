@@ -369,7 +369,7 @@ ORDER BY m.id;
 ```sql
 SELECT m.id AS code, m.name, m.status
 FROM intblocks i, UNNEST(i.includes) AS t(m)
-WHERE i.id = 'EU' AND m.type = 'country'
+WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
 ORDER BY m.id;
 ```
 
@@ -441,7 +441,7 @@ WHERE c.un_member = true
   AND c.code NOT IN (
     SELECT m.id
     FROM intblocks i, UNNEST(i.includes) AS t(m)
-    WHERE i.id = 'EU' AND m.type = 'country'
+    WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
   )
 ORDER BY c.name;
 ```
@@ -459,7 +459,7 @@ WITH nato AS (
 eu AS (
   SELECT m.id
   FROM intblocks i, UNNEST(i.includes) AS t(m)
-  WHERE i.id = 'EU' AND m.type = 'country'
+  WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
 )
 SELECT c.code, c.name
 FROM countries c
@@ -677,7 +677,7 @@ WHERE c.code IN (
   AND c.code NOT IN (
     SELECT m.id
     FROM intblocks i, UNNEST(i.includes) AS t(m)
-    WHERE i.id = 'EU' AND m.type = 'country'
+    WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
   )
 ORDER BY c.name;
 ```
@@ -695,7 +695,7 @@ FROM countries c
 WHERE c.code IN (
     SELECT m.id
     FROM intblocks i, UNNEST(i.includes) AS t(m)
-    WHERE i.id = 'EU' AND m.type = 'country'
+    WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
   )
   AND c.code NOT IN (
     SELECT m.id
@@ -721,7 +721,7 @@ WITH a AS (
 b AS (
   SELECT m.id
   FROM intblocks i, UNNEST(i.includes) AS t(m)
-  WHERE i.id = 'EU' AND m.type = 'country'
+  WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
 )
 SELECT ROUND(
   (SELECT COUNT(*) FROM (SELECT id FROM a INTERSECT SELECT id FROM b)) * 1.0
@@ -742,7 +742,7 @@ FROM countries c
 WHERE c.code IN (
     SELECT m.id
     FROM intblocks i, UNNEST(i.includes) AS t(m)
-    WHERE i.id = 'EU' AND m.type = 'country'
+    WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
   )
   AND c.code IN (
     SELECT m.id
@@ -906,7 +906,7 @@ WHERE len(c.borders) > 0
     WHERE n.code NOT IN (
       SELECT m.id
       FROM intblocks i, UNNEST(i.includes) AS t(m)
-      WHERE i.id = 'EU' AND m.type = 'country'
+      WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
     )
   )
 ORDER BY c.name;
@@ -972,7 +972,7 @@ WHERE m.status = 'former_member'
 ORDER BY i.id, country_code;
 ```
 
-**Expected:** 339 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
+**Expected:** 341 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
 (joined 1996-02-28, left 2022-03-16), `WESTERNBLOC` /
 `US` (joined 1947, left 1991).
 
@@ -1028,7 +1028,7 @@ ORDER BY ABS(membership_count - len(includes)) DESC, id
 LIMIT 20;
 ```
 
-**Expected:** 20 displayed rows out of 281 mismatches total; largest positive deltas are non-country memberships
+**Expected:** 20 displayed rows out of 283 mismatches total; largest positive deltas are non-country memberships
 counted in `membership_count` (e.g. `IGA`, `GEIDCO`). Records where the count measures
 institutions, companies, or individuals rather than countries declare it via
 `membership_count_type` and are exempt from the roster-comparison validation rule.

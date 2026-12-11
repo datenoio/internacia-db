@@ -108,7 +108,7 @@ def test_nato_eu_memberships(pl, memberships):
     nato = memberships.filter(
         (pl.col("intblock_id") == "NATO") & (pl.col("status") == "member")
     )
-    eu = memberships.filter(pl.col("intblock_id") == "EU")
+    eu = memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member"))
     assert nato.height == 32
     assert eu.height == 27
     overlap = nato.select("country_code").join(eu.select("country_code"), on="country_code")
@@ -157,7 +157,7 @@ def test_ru_former_and_march_2022(pl, intblocks):
 
 def test_jaccard_nato_eu(pl, memberships):
     nato = set(memberships.filter(pl.col("intblock_id") == "NATO")["country_code"].to_list())
-    eu = set(memberships.filter(pl.col("intblock_id") == "EU")["country_code"].to_list())
+    eu = set(memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member"))["country_code"].to_list())
     assert round(len(nato & eu) / len(nato | eu), 2) == 0.64
 
 

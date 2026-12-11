@@ -163,6 +163,14 @@ includes:
   type: country
   status: member
   joined: '2004-05-01'
+- id: GB
+  name: United Kingdom
+  type: country
+  status: former_member
+  joined: '1973-01-01'
+  left: '2020-02-01'
+  note: Joined the European Communities when the 1972 accession treaty entered into force. Withdrew under Article 50
+    TEU; the Withdrawal Agreement entered into force on 1 February 2020, so the UK was a member until 31 January 2020.
 founded: '1993'
 headquarters:
   city: Brussels
@@ -257,8 +265,16 @@ other_names:
   name: Европейский союз
 - id: zh
   name: 歐洲聯盟
-last_verified: '2026-11-21'
+last_verified: '2026-12-11'
 provenance:
+- field: includes
+  source: "EUR-Lex, Documents concerning the accession of Denmark, Ireland, Norway and the United Kingdom to the European Communities (CELEX 11972B/TXT; entry into force 1 January 1973)"
+  retrieved_at: "2026-12-11"
+  url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:11972B/TXT"
+- field: includes
+  source: "EUR-Lex, Agreement on the withdrawal of the United Kingdom from the European Union and the European Atomic Energy Community (CELEX 12020W/TXT; entry into force 1 February 2020)"
+  retrieved_at: "2026-12-11"
+  url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12020W/TXT"
 - field: institutional_design
   source: "Treaty on European Union (consolidated), Art 16 (legislation.gov.uk copy of EUR-Lex text)"
   retrieved_at: "2026-11-20"
