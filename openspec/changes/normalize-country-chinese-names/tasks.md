@@ -7,7 +7,7 @@
 
 ## 2. Data
 
-- [x] 2.1 Set the `zh` entry of the 114 records to the Wikidata `zh-hans` label (or `zh-cn` without one)
+- [x] 2.1 Set the `zh` entry of 112 records to the Wikidata `zh-hans` label (or `zh-cn` without one)
 - [x] 2.2 Set `KR`, `KP` and `TW` to the Wikidata short name (P1813) in Simplified characters
 - [x] 2.3 Confirm each vocabulary change against the UN M49 Chinese name
 
