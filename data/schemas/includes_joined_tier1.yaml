@@ -6,16 +6,33 @@ verified_on: '2026-11-21'
 description: Reviewed membership start dates (includes[].joined) for tier-1 organizations (data/watch/rosters.yaml),
   read on 2026-11-21 from each organization's official roster, or from a government treaty register where the official
   roster was unreachable. Dates keep the precision the source gives. Apply with scripts/backfill_includes_joined.py
-  (dry run by default). Entries under deferred are left undated on purpose.
+  (dry run by default). Entries under deferred are left undated on purpose. The deferred Kenya, Angola, Azerbaijan and Moldova
+  entries were dated on 2026-12-11 from the sources added to their records.
 records:
   AFUNION:
     definition: 'Date the state joined the African Union or its predecessor, the OAU, as given in the ''Date of
-      joining the OAU or AU'' column of the AU''s official member-states list (OAU founders: 25 May 1963).'
+      joining the OAU or AU'' column of the AU''s official member-states list (OAU founders: 25 May 1963). That
+      list dates Kenya and Angola before their independence: Kenya''s date is from the AU Handbook 2023, and Angola''s
+      is the month the OAU accepted the People''s Republic of Angola as a member (February 1976; the AU list and Handbook
+      give 11 February 1975, and OAU Council resolution CM/Res. 454 (XXVI) of 23 February to 1 March 1976 calls Angola a
+      Member State).'
     evidence:
     - source: African Union - Member States (date of joining the OAU or AU)
       url: https://au.int/en/member_states/countryprofiles2
       retrieved_at: '2026-11-21'
+    - source: African Union Handbook 2023 (member states and date of joining the OAU or AU)
+      url: https://au.int/sites/default/files/documents/31829-doc-African_Union_Handbook_2023_ENGLISH.pdf
+      retrieved_at: '2026-12-11'
+    - source: OAU Council of Ministers, Twenty-Sixth Ordinary Session (Addis Ababa, 23 February to 1 March 1976),
+        CM/Res. 454 (XXVI) Resolution on Angola
+      url: https://au.int/sites/default/files/decisions/9591-council_en_23_february_1_march_1976_council_ministers_twenty_sixth_ordinary_session.pdf
+      retrieved_at: '2026-12-11'
+    - source: UK House of Commons, written answers on Angola, 19 February 1976 (OAU acceptance of the Luanda government
+        for full membership; UK recognition on 18 February)
+      url: https://api.parliament.uk/historic-hansard/written-answers/1976/feb/19/angola
+      retrieved_at: '2026-12-11'
     joined:
+      AO: '1976-02'
       BF: '1963-05-25'
       BI: '1963-05-25'
       BJ: '1963-05-25'
@@ -37,6 +54,7 @@ records:
       GN: '1963-05-25'
       GQ: '1968-10-12'
       GW: '1973-11-19'
+      KE: '1963-12-13'
       KM: '1975-07-18'
       LR: '1963-05-25'
       LS: '1966-10-31'
@@ -67,9 +85,6 @@ records:
       ZA: '1994-06-06'
       ZM: '1964-12-16'
       ZW: '1980-06-18'
-    deferred:
-      KE: AU list gives 1963-05-25, before Kenya's independence (December 1963); needs a second source.
-      AO: AU list gives 1975-02-11, before Angola's independence (November 1975); needs a second source.
   APEC:
     definition: Month and year the economy joined APEC, from the "Date of Joining" column of the APEC Secretariat's
       "Our members" page; the source gives the multi-day ministerial meeting range (e.g. "6-7 Nov 1989"), so no
@@ -190,7 +205,9 @@ records:
   CIS:
     definition: 'Date the state became a CIS participant: signature of the Agreement on the creation of the CIS
       (Minsk/Viskuli, 8 Dec 1991) or of the Alma-Ata Protocol to it (21 Dec 1991), as stated by the CIS Executive
-      Committee; for Georgia, its later accession.'
+      Committee; for Georgia, its later accession. Azerbaijan and Moldova are dated by their signature of the Alma-Ata
+      Protocol, because the CIS Executive Committee lists them among the eleven states that formed the Commonwealth on
+      21 Dec 1991; their later ratifications are in the include notes.'
     evidence:
     - source: CIS Executive Committee - Historical note (e-cis.info)
       url: https://e-cis.info/page/3509/80648/
@@ -200,18 +217,17 @@ records:
       retrieved_at: '2026-11-21'
     joined:
       AM: '1991-12-21'
+      AZ: '1991-12-21'
       BY: '1991-12-08'
       GE: 1993-12
       KG: '1991-12-21'
       KZ: '1991-12-21'
+      MD: '1991-12-21'
       RU: '1991-12-08'
       TJ: '1991-12-21'
       TM: '1991-12-21'
       UA: '1991-12-08'
       UZ: '1991-12-21'
-    deferred:
-      AZ: CIS portal dates founding participation to 1991-12-21; Azerbaijan dates its accession to 1993-09-24.
-      MD: CIS portal dates founding participation to 1991-12-21; Moldova dates membership to its 1994 ratification.
   COE:
     definition: For member states, the date the state joined the Council of Europe as stated on its coe.int portal
       page ('joined the Council of Europe on ...'), which equals the accession date in the Treaty Office chart for
