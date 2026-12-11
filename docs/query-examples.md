@@ -332,8 +332,8 @@ yourself with `start_earliest >= i.founded_earliest` on `membership_periods` if 
 
 Limits: a country that left and rejoined keeps one entry (`AFUNION`/`MA` starts 2017-01-31;
 the Commonwealth's `GM` and `MV` show no gap), and `status` is the current status for
-every date. Some rosters omit former members: `EU` has no entry for `GB`, so
-`memberships_as_of('2019-12-31')` returns 27 EU members, not 28.
+every date. A roster that omits former members gives too few members for past dates;
+the organization's `former_member` rows show which departures it records.
 
 ### Members on a past date, database attached under another name
 

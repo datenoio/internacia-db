@@ -794,11 +794,6 @@ def test_partial_date_recipe_values(con):
     assert str(rows["PIGS"][1]) == "1990-01-01" and str(rows["PIGS"][2]) == "1999-12-31"
 
 
-def test_eu_roster_lacks_gb_on_2019_12_31(con):
-    """docs/query-examples.md names this gap; update the docs when GB is added as a former member."""
-    assert con.execute("SELECT count(*) FROM memberships_as_of('2019-12-31') WHERE intblock_id = 'EU'").fetchone()[0] == 27
-
-
 def test_authority_level_recipe(con):
     rows = dict(
         (row[0], row[2]) for row in con.execute(_documented_sql("Authority level from institutional design")).fetchall()
