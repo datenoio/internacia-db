@@ -144,7 +144,9 @@ includes:
 - id: BT
   name: Bhutan
   type: country
-  status: member
+  status: former_member
+  joined: '1971'
+  left: '2023-12-13'
 - id: KH
   name: Cambodia
   type: country
@@ -152,7 +154,9 @@ includes:
 - id: LA
   name: Lao PDR
   type: country
-  status: member
+  status: former_member
+  joined: '1971'
+  left: '2026-11-24'
 - id: MM
   name: Myanmar
   type: country
@@ -161,6 +165,11 @@ includes:
   name: Nepal
   type: country
   status: member
+- id: TL
+  name: Timor-Leste
+  type: country
+  status: member
+  joined: '2003'
 - id: YE
   name: Yemen, Rep.
   type: country
@@ -181,7 +190,7 @@ includes:
   name: Haiti
   type: country
   status: member
-membership_count: 44
+membership_count: 43
 description: List of countries that exhibits the lowest indicators of socioeconomic
   development.
 tags:
@@ -223,19 +232,60 @@ provenance:
   url: https://www.wikidata.org/
   license: CC0
 - field: includes
-  source: UN DESA (CDP Secretariat)
-  retrieved_at: '2026-07-13'
-  url: https://www.un.org/development/desa/dpad/least-developed-country-category/ldcs-ata-glance.html
+  source: UN DESA (CDP Secretariat) — List of LDCs and country fact sheets
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/list-of-ldcs-and-country-fact-sheets
+  note: 43 current LDCs, Timor-Leste and Tuvalu included; Bhutan, Lao PDR and Sao Tome and Principe
+    listed as graduated
+- field: includes
+  source: UN DESA (CDP Secretariat) — Bhutan LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-bhutan-profile
+  note: Bhutan included 1971 (A/RES/2768(XXVI)), graduated 13 December 2023 (A/RES/73/133,
+    A/RES/78/125)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Lao People's Democratic Republic LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-lao-peoples-democratic-republic
+  note: Lao PDR included 1971 (A/RES/2768(XXVI)), graduated 24 November 2026 (A/RES/76/8)
+- field: includes
+  source: UN-OHRLLS — A new chapter for Lao PDR as it graduates from the LDC category
+  retrieved_at: '2026-12-11'
+  url: https://www.un.org/ohrlls/news/new-chapter-lao-pdr-it-graduates-ldc-category
+  note: Confirms Lao PDR graduated from the LDC category on 24 November 2026
+- field: includes
+  source: UN DESA (CDP Secretariat) — Timor-Leste LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-timor-leste-profile
+  note: Timor-Leste included 2003 (E/DEC/2003/280, A/RES/58/112); no graduation scheduled
+- field: includes
+  source: UN DESA (CDP Secretariat) — Sao Tome and Principe LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-sao-tome-and-principe-profile
+  note: Sao Tome and Principe graduated 13 December 2024 (A/RES/73/133); not in includes
+- field: includes
+  source: UN DESA (CDP Secretariat) — Bangladesh LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-bangladesh-profile
+  note: Bangladesh scheduled to graduate on 24 November 2029, moved from 24 November 2026
+    (A/RES/76/8, A/RES/81/8); remains an LDC
+- field: includes
+  source: UN DESA (CDP Secretariat) — Nepal LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-nepal-profile
+  note: Nepal scheduled to graduate on 24 November 2029, moved from 24 November 2026
+    (A/RES/76/8, A/RES/81/8); remains an LDC
 - field: membership_count
-  source: UN DESA (CDP Secretariat)
-  retrieved_at: '2026-07-13'
-  url: https://www.un.org/development/desa/dpad/least-developed-country-category/ldcs-ata-glance.html
+  source: UN DESA (CDP Secretariat) — The least developed countries (LDC) category
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/least-developed-countries
+  note: '"There are currently 43 countries on the list of LDCs"'
 - field: scope_category
   source: World Bank — Country and Lending Groups
   url: https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups
   retrieved_at: '2026-10-22'
 links:
-- url: https://www.un.org/development/desa/dpad/least-developed-country-category/ldcs-ata-glance.html
+- url: https://policy.desa.un.org/least-developed-countries
   type: website
 - url: https://www.wikidata.org/wiki/Q752401
   type: wikidata
@@ -273,4 +323,4 @@ acronyms:
   value: LDC
 - lang: de
   value: LDC
-last_verified: '2026-10-22'
+last_verified: '2026-12-11'
