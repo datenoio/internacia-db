@@ -773,7 +773,9 @@ def _documented_sql(heading: str) -> str:
     ],
 )
 def test_point_in_time_recipes(con, heading, rows):
-    assert len(con.execute(_documented_sql(heading)).fetchall()) == rows
+    # The Parquet recipe names the default output folder; CI builds elsewhere.
+    sql = _documented_sql(heading).replace("'data/datasets/", f"'{DUCKDB_PATH.parent}/")
+    assert len(con.execute(sql).fetchall()) == rows
 
 
 @pytest.mark.parametrize("d", ["1960-01-01", "1995-06-01", "2019-12-31"])
