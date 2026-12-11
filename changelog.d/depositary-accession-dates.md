@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 6,055 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 6,216 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -59,7 +59,12 @@
     (year only; the Czech Republic, which took Czechoslovakia's seat, stays without one);
   - `PFP`: the date the state signed the Partnership for Peace Framework Document, from NATO's
     list of signatories, also on the former members Finland and Sweden (Malta, which suspended its
-    participation from 1996 to 2008, stays without a date).
+    participation from 1996 to 2008, stays without a date);
+  - `AIIB`: the date of membership on the Bank's list of members (its five prospective members
+    and Benin stay without a date);
+  - `OSCE`: the "Participating since" year on the OSCE's page of each participating State
+    (Serbia, given 1973 although the Federal Republic of Yugoslavia was suspended from 1992 to
+    2000, stays without a year).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -77,6 +82,10 @@
 
 ### Fixed
 
+- `AIIB` gave 16 January 2016, the day the Bank opened, as the `joined` date of 33 founding
+  members, including those that ratified later (Brazil in 2020, Spain in 2017), and Canada the
+  date its membership was approved. They now carry the Bank's own dates of membership: 25 December
+  2015 for the founding members that had ratified by then.
 - The space treaty rosters follow UNOOSA's status table as at 1 January 2026
   (A/AC.105/C.2/2026/CRP.9/Rev.1). `LIABILITYCONVENTION` lacked 20 parties, among them Italy,
   Spain, Norway, the Republic of Korea and Kazakhstan (`membership_count` 100). `RESCUEAGREEMENT`

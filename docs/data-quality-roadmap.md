@@ -159,7 +159,10 @@ These steps add no records. They are cheap and raise the value of every country 
    51), `COPUOS` (UNOOSA's membership table, years only, 109) and `PFP` (NATO's list of
    signatories, 19): 61.9% overall, 44.9% for blocs of 26–60 members; 717 blocs have none. The
    AU lists of `AFCAC` (revised Constitution only), `AFRICACDC` and `AFRIPOL` (statutes with no
-   deposits) give no membership dates. Still open in this
+   deposits) give no membership dates. An eleventh batch took `AIIB` from the Bank's own list
+   (105 dates, 34 of them correcting the opening day recorded for founding members) and `OSCE`
+   from its country pages (56 years): 62.1% overall, 64.0% for blocs of 61–120 members. Still
+   open in this
    group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,

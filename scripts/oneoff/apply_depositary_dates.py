@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to tenth batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 and 2026-12-11, second to eleventh batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -78,6 +78,14 @@ this script with ``python -I``):
 - ``pfp.html``: NATO's page on the Partnership for Peace Framework Document
   (https://www.nato.int/cps/en/natohq/topics_82584.htm, plain curl), signatory and date of
   signature of each state. Malta, which suspended its participation from 1996 to 2008, is held.
+- ``aiib_voting_power.js``: the data of AIIB's "Members and Prospective Members of the Bank"
+  page (https://www.aiib.org/en/about-aiib/governance/members-of-bank/.content/voting-power.js,
+  plain curl): regional and non-regional members with their date of membership, and the
+  prospective members without one. The record's earlier dates for 34 members are replaced
+  (JOINED_FIXES).
+- ``osce/<slug>.html``: the OSCE's page of each participating State
+  (https://www.osce.org/country/<slug>, plain curl, linked from
+  https://www.osce.org/participating-states), "Participating since" year.
 - The rosters of ``RESCUEAGREEMENT`` and ``LIABILITYCONVENTION`` were reviewed against UNOOSA's
   "Status of International Agreements relating to activities in outer space as at 1 January
   2026" (A/AC.105/C.2/2026/CRP.9/Rev.1, plain curl). Its table is rotated and its text loses
@@ -107,11 +115,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh to tenth batches, read a day later.
+# Records of the seventh to eleventh batches, read a day later.
 SEVENTH = {
     "ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION",
     "ESM", "ACS", "CEB", "CIEC", "IALA", "IHO", "OIV", "EPPO", "EBRD", "IDEA", "IDLO", "IIR", "ICSG",
-    "PAP", "COPUOS", "PFP",
+    "PAP", "COPUOS", "PFP", "AIIB", "OSCE",
 }
 RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
@@ -317,6 +325,23 @@ REVIEWED.update({
     ("PFP", "FI"): "date_former",
     ("PFP", "SE"): "date_former",
 })
+REVIEWED.update({
+    # AIIB: the five prospective members on the Bank's list, and Benin, which is on neither list.
+    ("AIIB", "BJ"): "skip",
+    ("AIIB", "BO"): "skip",
+    ("AIIB", "CO"): "skip",
+    ("AIIB", "LB"): "skip",
+    ("AIIB", "NG"): "skip",
+    ("AIIB", "VE"): "skip",
+    # OSCE: the page gives 1973 for Serbia, whose participation as the Federal Republic of
+    # Yugoslavia was suspended from 1992 until its admission on 10 November 2000.
+    ("OSCE", "RS"): "skip",
+})
+
+# Recorded ``joined`` values that the source corrects, applied to the YAML files with --write: the
+# AIIB record gave 16 January 2016, the day the Bank opened, to its founding members, including
+# those that ratified later (Brazil in 2020), and Canada the date its membership was approved.
+JOINED_FIXES = {"AIIB": {"2016-01-16", "2017-03-19"}}
 # Signatories that left the Partnership for Peace when they joined NATO and are not in the record.
 REVIEWED.update({("PFP", code): "skip" for code in ["AL", "BG", "CZ", "EE", "HR", "HU", "LT", "LV", "ME", "MK", "PL", "RO", "SI", "SK"]})
 
@@ -372,6 +397,20 @@ def edit_roster(text, bloc):
     body = "".join("".join(e) for e in kept)
     out = "".join(lines[:start + 1]) + body + "".join(lines[end:])
     return re.sub(r"^membership_count: (\d+)$", lambda m: f"membership_count: {int(m.group(1)) + delta}", out, flags=re.M)
+
+
+def fix_joined(text, bloc, dates):
+    """Replace the recorded ``joined`` values listed in JOINED_FIXES with the source's dates."""
+    out, code = [], None
+    for line in text.splitlines(keepends=True):
+        match = re.match(r"- id: ['\"]?([^'\"\n]+)", line)
+        if match:
+            code = match.group(1)
+        old = re.fullmatch(r"  joined: '?(\d{4}-\d\d-\d\d)'?\n", line)
+        if old and old.group(1) in JOINED_FIXES[bloc] and code in dates:
+            line = f"  joined: '{dates[code]}'\n"
+        out.append(line)
+    return "".join(out)
 
 
 def norm(text):
@@ -704,6 +743,29 @@ def pfp_signatories(path, names):
     return out
 
 
+def aiib_members(path, names):
+    """Date of membership of each member on AIIB's "Members of the Bank" page (its voting-power.js,
+    rows "Name| Mon D, YYYY| subscription |...")."""
+    out = {}
+    for name, month, day, year in re.findall(r'"([^"|]+)\|\s*([A-Z][a-z]+)\.? (\d{1,2}), (\d{4})\|', path.read_text(encoding="utf-8")):
+        date = datetime.strptime(f"{month[:3]} {day} {year}", "%b %d %Y").date().isoformat()
+        out[lookup(names, name.strip())] = date
+    return out
+
+
+def osce_states(directory, names):
+    """"Participating since" year on the OSCE's page of each participating State."""
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        page = path.read_text(encoding="utf-8", errors="replace")
+        name = re.search(r"<title>(.*?) \| Organization for Security", page).group(1)
+        year = re.search(r"Participating since (\d{4})", text_of(page))
+        if not year:
+            raise SystemExit(f"no year in {path.name}")
+        out[lookup(names, html.unescape(name).removeprefix("The "))] = year.group(1)
+    return out
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -952,6 +1014,14 @@ SOURCES = {
     "PFP": ("pfp", "https://www.nato.int/cps/en/natohq/topics_82584.htm",
             "NATO - Partnership for Peace Framework Document, signatories",
             "Date the state signed the Partnership for Peace Framework Document."),
+    "AIIB": ("aiib", "https://www.aiib.org/en/about-aiib/governance/members-of-bank/index.html",
+             "AIIB - Members and Prospective Members of the Bank",
+             "Date of membership on AIIB's list of members (25 December 2015, when the Articles of Agreement "
+             "entered into force, for the founding members that had ratified by then)."),
+    "OSCE": ("osce", "https://www.osce.org/participating-states",
+             "OSCE - Participating States, country pages",
+             "Year the state has participated in the CSCE/OSCE since, as given on the OSCE's page of each "
+             "participating State."),
     "AFREC": ("au:37310:2006-12-13", AU_URL.format(file="37310-sl-convention_of_the_african_energy_commission.pdf"),
               "African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy Commission",
               "Date the state deposited its instrument of ratification of the Convention of the African Energy "
@@ -982,6 +1052,10 @@ def load_source(kind, sources, names, alpha3):
         return unwto_members(sources / "unwto.html", names)
     if kind == "wco":
         return wco_members(sources / "wco.txt", names)
+    if kind == "aiib":
+        return aiib_members(sources / "aiib_voting_power.js", names)
+    if kind == "osce":
+        return osce_states(sources / "osce", names)
     if kind == "copuos":
         return copuos_members(sources / "copuos.html", names)
     if kind == "pfp":
@@ -1015,6 +1089,7 @@ def main(argv):
         dates = cache[kind]
         text = paths[bloc].read_text(encoding="utf-8")
         new_text = edit_roster(text, bloc) if bloc in ROSTER_ADD or bloc in ROSTER_REMOVE else text
+        new_text = fix_joined(new_text, bloc, dates) if bloc in JOINED_FIXES else new_text
         if write and new_text != text:
             paths[bloc].write_text(new_text, encoding="utf-8")
         record = yaml.safe_load(new_text)
