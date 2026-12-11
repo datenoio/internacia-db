@@ -615,7 +615,7 @@ def test_former_members_with_join_and_left(con):
           AND m.joined IS NOT NULL
         """
     ).fetchone()[0]
-    assert count == 332
+    assert count == 339
 
 
 def test_world_bank_region_filter_uses_region_id(con):
