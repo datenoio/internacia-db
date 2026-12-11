@@ -137,6 +137,7 @@ Each build writes to `data/datasets/`:
 | `trade_agreements.parquet` / `trade_agreements.jsonl` | Trade agreements registry: one row per trade, investment or trade relations agreement |
 | `trade_agreement_parties.parquet` / `trade_agreement_parties.jsonl` | One row per agreement and party (`party_type`, `role`, `status`, dates) |
 | `trade_agreement_instruments.parquet` / `trade_agreement_instruments.jsonl` | Protocols and other instruments that amend or add to an agreement |
+| `entity_names.parquet` | Every name of every country, intblock and trade agreement, one row per name (`entity_kind`, `entity_id`, `name`, `lang`, `name_type`, `source_field`), for entity linking |
 | `border_status.json` / `border_status.parquet` | Closed or restricted land borders |
 | `countries_aliases.parquet` / `attribute_intblock_migrations.parquet` | Alias and migration maps (Parquet) |
 | `SHA256SUMS` | Checksums of every other file |

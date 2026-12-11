@@ -48,6 +48,7 @@ Downstream consumers should enrich from separate datasets. See
 | `trade_agreements` | one per agreement | `id` | none (versioned by `contract.json`) |
 | `trade_agreement_parties` | one per agreement and party | `agreement_id`, `party_id` | none |
 | `trade_agreement_instruments` | one per amending instrument | `agreement_id`, `instrument_id` | none |
+| `entity_names` | one per name of an entity and source field | `entity_kind`, `entity_id`, `source_field`, `lang`, `name` | none |
 
 All are bundled in `data/datasets/internacia.duckdb`, with the alias tables, `border_status`,
 `_meta` and the views listed in the [data contract](data-contract.md#canonical-views-and-reference-tables).
@@ -616,8 +617,22 @@ not alpha-2. Island nations may have empty borders.
 | `other_names` | Translations `{id, name}` |
 | `native_names` | Names in the entity's own `languages[]`: lang code → `{official, common}`, either may be absent (DE has only `de`) |
 
-For entity linking, search across `name`, `common_names`, `other_names`, `native_names`, and codes.
-Exonyms ("Allemagne", "Германия") are in `other_names`; `native_names` holds only endonyms.
+For entity linking, look names up in `entity_names` instead of unnesting these columns. It has one
+row per name of every country, intblock and trade agreement: the names above, `demonyms`,
+intblock and agreement `name`, `other_names` and `acronyms`, and retired ids from the alias files
+(`name_type = 'former_id'`). Codes (`iso3code` and the like) are not in it: match them on their
+columns. Exonyms ("Allemagne", "Германия") are in `other_names`; `native_names` holds only endonyms.
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Côte d''Ivoire'));
+```
+
+`lang` is the value's own language code in BCP 47 case (`zh-Hant`), or `und` when the source
+field has none (primary and official names, `common_names`, demonyms, former ids). One name
+can belong to several entities: `Congo` is CD and CG, and an intblock and its linked trade
+agreement record share names. Return every candidate, then disambiguate by context.
 
 ### Provenance
 

@@ -140,6 +140,22 @@ ORDER BY c.agreement_id;
 Field semantics: [ai-consumers.md](../ai-consumers.md#trade-agreements-registry);
 more SQL: [llm-scenarios.md](../llm-scenarios.md#29-trade-agreements-of-a-country).
 
+## Entity linking
+
+`entity_names` has one row per name of every country, intblock and trade agreement: primary,
+official, translated, common, native and acronym forms, demonyms and retired ids. Normalize
+both sides with the same function and return every candidate:
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Mercosul'))
+ORDER BY ALL;
+```
+
+One name can match several entities (`Congo`: CD and CG; `Mercosul`: the MERCOSUR intblock
+and trade agreement). `lang = 'und'` means the source field has no language code.
+
 ## Common mistakes
 
 | Mistake | Correct approach |
@@ -150,6 +166,7 @@ more SQL: [llm-scenarios.md](../llm-scenarios.md#29-trade-agreements-of-a-countr
 | Read plain number from `population` | Use struct field `.value` (pandas: `dtype_backend="pyarrow"`; Polars: `.struct.field("value")`) |
 | Expect HDI/GDP in this dataset | Out of scope; enrich downstream |
 | Ignore alias remaps | Load `intblocks_aliases.json` before joining on intblock `id` |
+| Match a name against `name` only, or unnest each name column | Look it up in `entity_names` |
 | Look for a two-party FTA in `intblocks` | Query `trade_agreements` / `country_trade_agreements`; aliases with `reason = 'moved'` point there |
 
 ## DuckDB struct lists

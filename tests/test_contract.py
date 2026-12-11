@@ -69,6 +69,23 @@ def test_contract_tables_keys_and_open_enums():
     assert enums[("memberships", "status")]["values"] == enums[("intblocks", "includes[].status")]["values"]
 
 
+def test_contract_lists_entity_names():
+    contract = build_contract("5.4.0")
+    table = next(t for t in contract["tables"] if t["name"] == "entity_names")
+    assert table["kind"] == "table"
+    assert table["in_duckdb"] is True
+    assert table["primary_key"] == ["entity_kind", "entity_id", "source_field", "lang", "name"]
+    assert [c["name"] for c in table["columns"]] == [
+        "entity_kind", "entity_id", "name", "lang", "name_type", "source_field",
+    ]
+    assert not any(c["nullable"] for c in table["columns"])
+    enums = {e["column"]: e for e in contract["enums"] if e["table"] == "entity_names"}
+    assert set(enums) == {"entity_kind", "name_type", "source_field"}
+    assert all(e["open"] for e in enums.values())
+    assert enums["entity_kind"]["values"] == ["country", "intblock", "trade_agreement"]
+    assert "former_id" in enums["name_type"]["values"]
+
+
 def test_contract_version_is_major_minor():
     assert contract_version("3.0.0") == "3.0"
     assert contract_version("unknown") == "unknown"
