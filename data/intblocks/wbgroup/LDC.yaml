@@ -13,6 +13,12 @@ includes:
   name: Benin
   type: country
   status: member
+- id: BW
+  name: Botswana
+  type: country
+  status: former_member
+  joined: '1971'
+  left: '1994-12-19'
 - id: BF
   name: Burkina Faso
   type: country
@@ -21,6 +27,12 @@ includes:
   name: Burundi
   type: country
   status: member
+- id: CV
+  name: Cabo Verde
+  type: country
+  status: former_member
+  joined: '1977'
+  left: '2007-12-20'
 - id: CF
   name: Central African Republic
   type: country
@@ -41,6 +53,12 @@ includes:
   name: Djibouti
   type: country
   status: member
+- id: GQ
+  name: Equatorial Guinea
+  type: country
+  status: former_member
+  joined: '1982'
+  left: '2017-06-04'
 - id: ER
   name: Eritrea
   type: country
@@ -97,6 +115,12 @@ includes:
   name: Rwanda
   type: country
   status: member
+- id: ST
+  name: Sao Tome and Principe
+  type: country
+  status: former_member
+  joined: '1982'
+  left: '2024-12-13'
 - id: SN
   name: Senegal
   type: country
@@ -157,6 +181,12 @@ includes:
   status: former_member
   joined: '1971'
   left: '2026-11-24'
+- id: MV
+  name: Maldives
+  type: country
+  status: former_member
+  joined: '1971'
+  left: '2011-01-01'
 - id: MM
   name: Myanmar
   type: country
@@ -178,6 +208,12 @@ includes:
   name: Kiribati
   type: country
   status: member
+- id: WS
+  name: Samoa
+  type: country
+  status: former_member
+  joined: '1971'
+  left: '2014-01-01'
 - id: SB
   name: Solomon Islands
   type: country
@@ -186,6 +222,12 @@ includes:
   name: Tuvalu
   type: country
   status: member
+- id: VU
+  name: Vanuatu
+  type: country
+  status: former_member
+  joined: '1985'
+  left: '2020-12-04'
 - id: HT
   name: Haiti
   type: country
@@ -262,7 +304,41 @@ provenance:
   source: UN DESA (CDP Secretariat) — Sao Tome and Principe LDC profile
   retrieved_at: '2026-12-11'
   url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-sao-tome-and-principe-profile
-  note: Sao Tome and Principe graduated 13 December 2024 (A/RES/73/133); not in includes
+  note: Sao Tome and Principe included 1982 (A/RES/37/133), graduated 13 December 2024
+    (A/RES/73/133)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Botswana LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-botswana-profile
+  note: Botswana included 1971 (A/RES/2768(XXVI)), graduated 19 December 1994 (A/RES/46/206,
+    A/RES/49/133)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Cabo Verde LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-cabo-verde-profile
+  note: Cabo Verde included 1977 (A/RES/32/99), graduated 20 December 2007 (A/RES/59/210)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Maldives LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-maldives-profile
+  note: Maldives included 1971 (A/RES/2768(XXVI)), graduated 1 January 2011 (A/RES/59/210,
+    A/RES/60/33)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Samoa LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-samoa-profile
+  note: Samoa included 1971 (A/RES/2768(XXVI)), graduated 1 January 2014 (A/RES/62/97, A/RES/64/295)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Equatorial Guinea LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-equatorial-guinea-profile
+  note: Equatorial Guinea included 1982 (A/RES/37/133), graduated 4 June 2017 (A/RES/68/18)
+- field: includes
+  source: UN DESA (CDP Secretariat) — Vanuatu LDC profile
+  retrieved_at: '2026-12-11'
+  url: https://policy.desa.un.org/themes/least-developed-countries-category/least-developed-country-category-vanuatu-profile
+  note: Vanuatu included 1985 (A/RES/40/233), graduated 4 December 2020 (A/RES/68/18, A/RES/70/78,
+    A/RES/75/128)
 - field: includes
   source: UN DESA (CDP Secretariat) — Bangladesh LDC profile
   retrieved_at: '2026-12-11'
