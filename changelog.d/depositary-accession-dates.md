@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 5,430 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 5,876 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -44,7 +44,13 @@
   - `RESCUEAGREEMENT` and `LIABILITYCONVENTION`: the deposit of the instrument of ratification or
     accession, from the Treaty Database of the Netherlands (Georgia, Panama and Slovakia on the
     Rescue Agreement, and Bahrain, Colombia, Lithuania and Portugal on the Liability Convention,
-    have no row there and stay without a date).
+    have no row there and stay without a date);
+  - `ESM`, `ACS`, `CEB`, `CIEC`, `IHO`, `OIV`, `EPPO`, `EBRD`, `IDEA`, `IDLO`, `IIR` and `ICSG`:
+    the deposit of the instrument of ratification, acceptance or accession; `IALA`: the entry into
+    force of its Convention for the state (22 August 2024 for the first parties); all from the
+    Treaty Database of the Netherlands. Its tables lag behind several organizations' lists, so
+    many members stay without a date: 42 on `EBRD`, 19 on `IHO`, 17 on `EPPO`, 23 on `IIR`, 14
+    on `IDLO`, 13 on `IDEA`, 6 on `ICSG`, 5 on `OIV` and 3 on `CEB`.
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -56,6 +62,9 @@
   2026), Türkiye on `IWC` (adherence of 30 December 2025), Indonesia and Qatar on `HCCN` (members
   since 11 August and 17 September 2026), Moldova on `OTIF` (accession in effect on 1 September
   2024).
+- Roster entries on `IALA`: Azerbaijan, Brunei, Cameroon, Ecuador, Estonia, Kuwait, Libya and
+  Vanuatu, parties to the Convention on the International Organization for Marine Aids to
+  Navigation since January to June 2026 (`membership_count` 50).
 
 ### Fixed
 

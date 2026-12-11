@@ -149,7 +149,13 @@ These steps add no records. They are cheap and raise the value of every country 
    whose membership follows the AU's. An eighth batch reviewed the space treaty rosters against
    UNOOSA's status table as at 1 January 2026: `LIABILITYCONVENTION` gained 20 parties and
    `RESCUEAGREEMENT` ten, eight it listed in error were removed, and both got their deposit dates
-   from the Netherlands tables (195 dates): 61.1% overall; 732 blocs have none. Still open in this
+   from the Netherlands tables (195 dates): 61.1% overall; 732 blocs have none. A ninth batch
+   took the Netherlands party tables of 13 more treaty-based bodies (`ESM`, `ACS`, `CEB`, `CIEC`,
+   `IALA`, `IHO`, `OIV`, `EPPO`, `EBRD`, `IDEA`, `IDLO`, `IIR`, `ICSG`; 444 dates, eight IALA
+   parties added) and the UNTC table of `IVI` (28): 61.7% overall, 44.6% for blocs of 26–60
+   members; 720 blocs have none. Those tables lag behind the members of `EBRD`, `IHO`, `EPPO`,
+   `IIR`, `IDLO` and `IDEA`, whose own sites give no dates or block automated clients; the
+   missing members need another source. Still open in this
    group: the withdrawals of the United States and Argentina
    from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
    amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,

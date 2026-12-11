@@ -12,6 +12,8 @@ ratification, acceptance, approval, accession, formal confirmation or succession
 A date in square brackets marks a party that has since withdrawn. The fifth batch of the walk
 added TPNW and five commodity agreements (chapter XIX); under four of them (PROVISIONAL) a
 party may apply the agreement before it ratifies, and the date is the earlier of the two. The
+seventh and ninth batches added the Agreements establishing four development banks, the South
+Centre, the AIBD and the International Vaccine Institute. The
 script:
 
 1. compares the parties with the record's ``includes`` and stops unless the difference is the
@@ -80,8 +82,10 @@ BATCH = {
     "CDB": ("X-6", 10, "the Agreement establishing the Caribbean Development Bank"),
     "SOUTHCENTRE": ("X-14", 10, "the Agreement to establish the South Centre"),
     "AIBD": ("XXV-3", 25, "the Agreement establishing the Asia-Pacific Institute for Broadcasting Development"),
+    # Ninth batch (read on 2026-12-11).
+    "IVI": ("IX-3", 9, "the Agreement on the establishment of the International Vaccine Institute"),
 }
-SEVENTH = {"AFDB", "ADB", "CDB", "SOUTHCENTRE", "AIBD"}
+SEVENTH = {"AFDB", "ADB", "CDB", "SOUTHCENTRE", "AIBD", "IVI"}
 RETRIEVED_SEVENTH = "2026-12-11"
 
 # Commodity agreements that a party may apply provisionally before it ratifies: the party is a
@@ -129,9 +133,14 @@ HOLD = {
     # The South Centre lists as Members the states that signed the Agreement but have not ratified
     # it; they have no date of deposit.
     "SOUTHCENTRE": ["AO", "BI", "BO", "CI", "CV", "FM", "GH", "HN", "KH", "MZ", "NA", "SD", "SL", "SR"],
+    # The record lists the signatories of the Agreement as well as its parties; the signatories
+    # have no date of deposit, nor has the World Health Organization.
+    "IVI": ["WHO", "BT", "EG", "ID", "IL", "JM", "KG", "KZ", "LB", "MM", "MT", "NP", "PG", "RO", "SN", "TJ", "TR"],
 }
-# Participants with no record: the Eurasian Economic Community was dissolved in 2015.
-NO_RECORD = {"eurasian economic community"}
+# Participants with no country code: the Eurasian Economic Community was dissolved in 2015, and the
+# World Health Organization is a member of the International Vaccine Institute listed as an
+# organization.
+NO_RECORD = {"eurasian economic community", "world health organization"}
 
 # Reviewed roster corrections. ADD: parties in the status table that the record lacked.
 ADD = {

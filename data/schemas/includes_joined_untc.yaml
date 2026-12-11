@@ -1,7 +1,7 @@
 # Generated from reviewed research; edit by hand only to correct a reviewed value.
 version: 1
 cohort_id: untc_joined
-expected_count: 32
+expected_count: 33
 verified_on: '2026-12-11'
 description: Reviewed deposit dates (includes[].joined) for treaties deposited with the UN Secretary-General, read on 2026-12-10
   and 2026-12-11 from the participant tables of the United Nations Treaty Collection status pages by scripts/oneoff/apply_untc_status_dates.py.
@@ -4458,3 +4458,41 @@ records:
       TH: '1986-09-11'
       VN: '1981-02-23'
       WS: '1999-11-25'
+  IVI:
+    definition: Date the instrument of ratification, acceptance, approval, accession, formal confirmation or succession to
+      the Agreement on the establishment of the International Vaccine Institute was deposited with the Secretary-General,
+      from the participant table of the United Nations Treaty Collection status page (for a party that withdrew and came back,
+      the latest instrument).
+    evidence:
+    - source: United Nations Treaty Collection, status of treaties deposited with the Secretary-General
+      url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IX-3&chapter=9&clang=_en
+      retrieved_at: '2026-12-11'
+    joined:
+      AE: '2022-02-09'
+      AT: '2024-06-13'
+      BD: '2021-04-05'
+      BR: '1999-10-04'
+      CA: '2026-03-25'
+      CN: '1997-08-18'
+      EC: '1999-01-05'
+      ES: '2022-04-22'
+      FI: '2020-07-07'
+      IN: '2012-05-01'
+      KE: '2024-05-29'
+      KR: '1996-12-17'
+      LK: '2000-02-24'
+      LR: '2005-10-12'
+      MN: '1997-06-19'
+      MY: '2026-08-20'
+      NL: '1998-06-23'
+      OM: '2009-10-30'
+      PA: '2022-12-27'
+      PE: '2000-07-05'
+      PH: '2004-02-27'
+      PK: '2000-07-13'
+      RW: '2022-03-22'
+      SE: '1997-04-02'
+      SV: '2024-04-12'
+      TH: '2022-07-25'
+      UZ: '1997-05-29'
+      VN: '1997-06-03'

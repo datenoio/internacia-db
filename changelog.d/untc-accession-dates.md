@@ -20,6 +20,9 @@
   and Taipei,China, Anguilla on `CDB`, and the 14 states that the South Centre lists as Members
   although they only signed its Agreement. On `ADB`, the recorded years of Israel and Niue became
   full dates.
+- `joined` dates on the 28 parties to the Agreement on the establishment of the International
+  Vaccine Institute (`IVI`, IX-3), read on 2026-12-11. The 16 states that only signed it, and the
+  World Health Organization, stay without a date.
 - Parties that the status tables list and the records lacked: 22 on `BBNJ` (new ratifications in
   2026), 7 on `CBD`, 5 on `PARISAGREEMENT`, 4 on `KYOTOPROTOCOL`, 2 on `NAGOYAPROTOCOL`, and 1 each
   on `MONTREALPROTOCOL`, `CARTAGENAPROTOCOL` and `PIC`. They include the Cook Islands, Niue,

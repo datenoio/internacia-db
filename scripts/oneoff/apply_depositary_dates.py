@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to eighth batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 and 2026-12-11, second to ninth batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -49,7 +49,9 @@ this script with ``python -I``):
   Kingdom, the United States), except for the 1899 and 1907 Hague Conventions, which the
   Netherlands keeps. The table does not show every return after a withdrawal: for UNESCO it
   gives the United States' 2003 return, not its 2023 one, so that date is held. A party for
-  which the treaty is not yet in force is left out of the entry-into-force tables.
+  which the treaty is not yet in force is left out of the entry-into-force tables. Several tables
+  lag well behind the organizations' own lists of members (IHO, OIV, EPPO, EBRD, IDEA, IDLO,
+  IIR): the members with no row are listed in NL_GAPS and stay without a date.
 - ``who_untc.html``: the UN Treaty Collection status of the Constitution of the World Health
   Organization (IX-1, plain curl). The date is the acceptance or the definitive signature.
 - ``unwto.html``: https://www.unwto.org/member-states (plain curl), the "Admission" year of each
@@ -94,8 +96,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh and eighth batches, read a day later.
-SEVENTH = {"ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION"}
+# Records of the seventh to ninth batches, read a day later.
+SEVENTH = {
+    "ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION",
+    "ESM", "ACS", "CEB", "CIEC", "IALA", "IHO", "OIV", "EPPO", "EBRD", "IDEA", "IDLO", "IIR", "ICSG",
+}
 RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
 
@@ -127,7 +132,7 @@ UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
 # Intergovernmental organizations in the Netherlands tables of the space treaties: they declared
 # acceptance of the rights and obligations and are not listed in the records.
-NL_ORGANIZATIONS = ("ESA (", "EUMETSAT (", "EUTELSAT IGO (")
+NL_ORGANIZATIONS = ("ESA (", "EUMETSAT (", "EUTELSAT IGO (", "EIB (")
 
 ALIASES = {
     "afghanistan islamic rep of afghanistan": "AF",
@@ -256,6 +261,35 @@ REVIEWED = {
     ("LIABILITYCONVENTION", "PT"): "skip",
 }
 
+# Ninth batch: members of the record with no row in the Netherlands table (these tables lag behind
+# the organizations' own lists of members), and parties in the table that the record does not list
+# as members. The second group is left for a roster review against the organization's own list:
+# the lists of the IIR, IDLO and ICSG could not be read (404 or a bot check, 2026-12-11).
+NL_GAPS = {
+    "CEB": ["AD", "UA", "XK"],
+    # The Netherlands (an associate member for Aruba, Curaçao and Sint
+    # Maarten) is not a country member.
+    "ACS": ["NL"],
+    "EBRD": [
+        "AE", "AL", "AM", "AZ", "BA", "BJ", "BY", "CI", "CN", "CZ", "DZ", "EE", "GE", "GH", "GI",
+        "HR", "IN", "IQ", "JO", "KE", "KG", "KZ", "LB", "LT", "LV", "MA", "MD", "ME", "MK", "MN",
+        "NG", "NZ", "RS", "SI", "SK", "SM", "SN", "TJ", "TM", "UA", "UZ", "XK", "EU",
+    ],
+    "IHO": ["AL", "AO", "BG", "BS", "CV", "GH", "GM", "GY", "IQ", "KE", "KI", "LB", "LT", "MT", "PA", "SB", "SC", "VU", "WS"],
+    "OIV": ["AL", "GB", "ME", "MX", "TR"],
+    "EPPO": ["AZ", "BA", "BY", "CZ", "GE", "GG", "JE", "KG", "KZ", "LT", "MD", "ME", "MT", "RS", "SK", "TN", "UZ"],
+    "IDEA": ["BB", "BE", "BJ", "BW", "DO", "EE", "FR", "ID", "LU", "PA", "PH", "PT", "TN"],
+    # IDLO: the OPEC Fund for International Development is a member organization; Norway is a party
+    # in the table but not in the record.
+    "IDLO": ["BS", "CY", "HN", "LR", "ML", "MN", "MR", "NE", "PK", "QA", "SE", "TR", "UG", "VN", "OFID", "NO"],
+    "IIR": [
+        "AE", "BF", "BJ", "CG", "CZ", "HR", "IN", "JP", "LB", "MG", "MK", "PL", "QA", "RS", "SA",
+        "SD", "SI", "SK", "TN", "TR", "US", "UZ", "VN", "BE", "CF", "CL", "PT", "SN", "ZA",
+    ],
+    "ICSG": ["AU", "CD", "IR", "IT", "KZ", "MN", "GR", "ZM"],
+}
+REVIEWED.update({(bloc, code): "skip" for bloc, codes in NL_GAPS.items() for code in codes})
+
 # Reviewed roster corrections, applied to the YAML files with --write. Space treaties: the parties
 # are those marked R in UNOOSA's status table of 1 January 2026 (A/AC.105/C.2/2026/CRP.9/Rev.1),
 # and on the Rescue Agreement also Oman and Paraguay, whose accessions of 4 February 2022 and 26
@@ -268,11 +302,17 @@ ROSTER_ADD = {
         "KR", "KZ", "LT", "MA", "NI", "NO", "PE", "RS", "SY", "TT",
     ],
 }
+# IALA: the parties to the Convention on the International Organization for Marine Aids to Navigation
+# that the Treaty Database of the Netherlands records and the record lacked (in force for them from
+# 9 January to 21 June 2026; Vanuatu's ratification is of 23 April 2026).
+ROSTER_ADD["IALA"] = ["AZ", "BN", "CM", "EC", "EE", "KW", "LY", "VU"]
 ROSTER_REMOVE = {"RESCUEAGREEMENT": ["BD", "BH", "BN", "DM", "DZ", "EE", "GD", "SB"]}
 
 
 def edit_roster(text, bloc):
-    """Apply ROSTER_ADD and ROSTER_REMOVE to a record sorted by id; move ``membership_count``.
+    """Apply ROSTER_ADD and ROSTER_REMOVE; move ``membership_count``.
+
+    A roster sorted by id stays sorted; new entries go at the end of an unsorted one.
 
     Corrections already in the file are skipped, so the script can be run again.
     """
@@ -295,7 +335,9 @@ def edit_roster(text, bloc):
         label = yaml.safe_load((ROOT / "data" / "countries" / f"{code}.yaml").read_text(encoding="utf-8"))["name"]
         quoted = code if isinstance(yaml.safe_load(code), str) else f"'{code}'"  # 'NO' would load as False
         kept.append([f"- id: {quoted}\n", f"  name: {label}\n", "  type: country\n", "  status: member\n"])
-    kept.sort(key=lambda e: re.match(r"- id: ['\"]?([^'\"\n]+)", e[0]).group(1))
+    ids = [ident[i] for i in range(len(entries))]
+    if ids == sorted(ids):
+        kept.sort(key=lambda e: re.match(r"- id: ['\"]?([^'\"\n]+)", e[0]).group(1))
     delta = len(kept) - len(entries)
     body = "".join("".join(e) for e in kept)
     out = "".join(lines[:start + 1]) + body + "".join(lines[end:])
@@ -786,6 +828,32 @@ SOURCES = {
         "Date the state's instrument of ratification or accession was deposited (with the first of the three "
         "depositary governments), from the party table of the Treaty Database of the Netherlands; the roster "
         "follows UNOOSA's status table."),
+    "ESM": ("nl:012706:deposit", [(NL_SOURCE.format(title="Treaty establishing the European Stability Mechanism"), NL_URL.format(id="012706"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "ACS": ("nl:005913:deposit", [(NL_SOURCE.format(title="Convention establishing the Association of Caribbean States"), NL_URL.format(id="005913"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "CEB": ("nl:005357:deposit", [(NL_SOURCE.format(title="Articles of Agreement of the Council of Europe Development Bank"), NL_URL.format(id="005357"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "CIEC": ("nl:007620:deposit", [(NL_SOURCE.format(title="Protocol relating to the International Commission on Civil Status"), NL_URL.format(id="007620"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "IALA": ("nl:013796:eif", [(NL_SOURCE.format(title="Convention on the International Organization for Marine Aids to Navigation"), NL_URL.format(id="013796"))], None,
+        "Date the Convention entered into force for the state (22 August 2024 for the states that ratified before), from the party table of the Treaty Database of the Netherlands: IALA became an intergovernmental organization on that day."),
+    "IHO": ("nl:003477:deposit", [(NL_SOURCE.format(title="Convention on the International Hydrographic Organization"), NL_URL.format(id="003477"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "OIV": ("nl:009417:deposit", [(NL_SOURCE.format(title="Agreement establishing the International Organisation of Vine and Wine"), NL_URL.format(id="009417"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "EPPO": ("nl:007683:deposit", [(NL_SOURCE.format(title="Convention for the establishment of the European and Mediterranean Plant Protection Organization"), NL_URL.format(id="007683"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "EBRD": ("nl:004020:deposit", [(NL_SOURCE.format(title="Agreement establishing the European Bank for Reconstruction and Development"), NL_URL.format(id="004020"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "IDEA": ("nl:006040:deposit", [(NL_SOURCE.format(title="Agreement Establishing the International Institute for Democracy and Electoral Assistance"), NL_URL.format(id="006040"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "IDLO": ("nl:002227:deposit", [(NL_SOURCE.format(title="Agreement regarding the International Development Law Organization"), NL_URL.format(id="002227"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "IIR": ("nl:008253:deposit", [(NL_SOURCE.format(title="Agreement concerning the International Institute of Refrigeration"), NL_URL.format(id="008253"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "ICSG": ("nl:003759:deposit", [(NL_SOURCE.format(title="Terms of reference of the International Copper Study Group"), NL_URL.format(id="003759"))], None,
+        "Date the state's notification of acceptance of the Terms of Reference was deposited, from the party table of the Treaty Database of the Netherlands."),
     "AFREC": ("au:37310:2006-12-13", AU_URL.format(file="37310-sl-convention_of_the_african_energy_commission.pdf"),
               "African Union - List of countries which have signed, ratified/acceded to the Convention of the African Energy Commission",
               "Date the state deposited its instrument of ratification of the Convention of the African Energy "
