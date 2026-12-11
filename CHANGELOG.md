@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.1] - 2026-12-08
+
+### Added
+
+- `validate_countries.py` and `validate_intblocks.py` fail on a mapping key that a YAML source
+  file repeats, at any depth, in countries, intblocks and trade agreements
+  (`DUPLICATE_YAML_KEY`, CRITICAL in `analyze-quality`). YAML keeps only the last value, so the
+  first was lost without an error. A `git merge` can produce such a file without a conflict
+  marker, for example when two branches each add a `links:` block. The new
+  `internacia_builder.yaml_io.load_with_duplicate_keys` loads like `safe_load` and also returns
+  the repeated keys with their line numbers.
+
+### Data changes since the previous release
+
+- Countries: 256 → 256 records
+- Intblocks: 1775 → 1775 records
+- Blocktypes: 83 → 83 records
+- Trade agreements: 5309 → 5309 records
+- Membership edges: 74237 → 74237; 0 added, 0 removed, 0 changed
+
 ## [5.3.0] - 2026-11-28
 
 ### Added
