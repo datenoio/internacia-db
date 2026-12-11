@@ -23,27 +23,27 @@
 - Plain JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl
 - Compressed JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl.zst (decompress with zstd -d)
 - Lite Parquet: data/datasets/{countries,intblocks}-lite.parquet (identifier + classification columns)
-- Python SDK: https://github.com/datenoio/internacia-python（PyPI 上的 internacia 0.5.0 只读数据契约 3.x–4.x，不读当前的 5.x；见下方 SDK 状态）
+- Python SDK: https://github.com/datenoio/internacia-python（PyPI 上的 internacia 0.7.0 读取数据契约 3.x–5.x；见下方 SDK 状态）
+- 智能体插件、技能与 MCP 服务器：https://github.com/datenoio/internacia-python/tree/main/plugins/internacia（Claude Code：/plugin install internacia --marketplace datenoio/internacia-python；MCP：pip install internacia[mcp]，然后运行 internacia-mcp）
 - REST API: https://github.com/datenoio/internacia-api（开发中；仅自托管；无公开托管实例；尚无可安装版本）
 
 ## Python SDK 状态
 
-internacia 0.5.0（当前 PyPI 版本）只读数据契约 3.x 和 4.x；当前数据发布为 5.x。
-不传 db_path 的 InternaciaClient() 会下载最新的 4.x 发布，不是当前数据。打开 5.x 数据库会抛出
-ContractError，除非传入 check_contract=False。SDK 没有贸易协定访问器；get_by_member 默认也返回
-已退出的成员身份，需传 current_only=True。SDK 0.6.0（契约 5，client.trade_agreements）尚未发布到
-PyPI，因此优先使用 DuckDB SQL。每个 SDK 调用的 SQL 等价写法：docs/llm-scenarios.md（"SDK status" 一节，英文）。
-
-从 GitHub Release 下载 internacia.duckdb 后，基本查找可用：
+internacia 0.7.0（当前 PyPI 版本）读取数据契约 3.x 到 5.x，包括贸易协定注册表（client.trade_agreements）。
+client.countries.normalize(value) 把杂乱的国家名称和代码映射为 ISO 代码，并给出匹配类型（partial、
+ambiguous、none 需人工复核）。get_by_member 默认也返回已退出的成员身份，需传 current_only=True。
+0.5.0 及更早版本无法读取当前的 5.x 数据。每个 SDK 调用的 SQL 等价写法：docs/llm-scenarios.md
+（"SDK status" 一节，英文）。
 
 ```python
-from pathlib import Path
-from internacia import InternaciaClient
+from internacia import InternaciaClient, download_database
 
-client = InternaciaClient(db_path=Path("internacia.duckdb"), check_contract=False)
+download_database()  # 只需一次；缓存在 ~/.internacia/
+client = InternaciaClient()
 
 country = client.countries.get_by_code("US")
 print(country["name"])
+print(client.countries.normalize("Korea, Republic of")["code"])  # KR
 ```
 
 ## Schema 与元数据
