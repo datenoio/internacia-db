@@ -146,13 +146,9 @@ parties:
 - id: NE
   type: country
   role: beneficiary
-  in_force: '2015-01-01'
-  note: Also a beneficiary from 2000-01-01 to 2012-01-01.
-- id: NG
-  type: country
-  role: beneficiary
-  in_force: '2012-01-01'
-  left: '2015-01-01'
+  in_force: '2000-01-01'
+  note: Annex 1 lists 니제르 (Niger), and never Nigeria, in the versions in force from 2009, 2012, 2013 and 2014. The PTA Database
+    version as of 2012-01-01 lists Nigeria instead of Niger, a coding error that this record no longer repeats.
 - id: NP
   type: country
   role: beneficiary
@@ -245,7 +241,8 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-0
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 5 former beneficiaries are included. Graduates of the UN LDC category were checked against
   the versions of Annex 1 to the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries (Presidential
-  Decree) and their revision reasons on 2026-12-11. Their left dates come from those decrees, not the PTA Database.'
+  Decree) and their revision reasons on 2026-12-11. Their left dates come from those decrees, not the PTA Database. Nigeria
+  was removed and Niger''s dates joined on 2026-12-11, from the Annex 1 files of 2009 to 2014.'
 verification: catalogue
 last_verified: '2026-12-11'
 provenance:
@@ -265,4 +262,9 @@ provenance:
   source: Korea Law Information Center, Regulation on the Grant of Preferential Tariffs to the Least Developed Countries (최빈개발도상국에
     대한 특혜관세 공여 규정), version history and Annex 1
   url: https://www.law.go.kr/LSW/lsHstListR.do?lsiSeq=280905&lsId=005246
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Korea Law Information Center, Annex 1 to the Regulation on the Grant of Preferential Tariffs to the Least Developed
+    Countries, version in force from 2012 (lists 니제르, Niger)
+  url: https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=8245210&bylClsCd=110201
   retrieved_at: '2026-12-11'
