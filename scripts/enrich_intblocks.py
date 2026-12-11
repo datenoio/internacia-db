@@ -38,6 +38,13 @@ USER_AGENT = "Internacia-DB Intblocks Enricher/1.0"
 # Languages backfilled into other_names (UN official languages + common extras).
 UN_LANGS = ["en", "ar", "zh", "fr", "ru", "es", "de", "pt"]
 
+# The other_names `zh` entry is Simplified Chinese. The Wikidata `zh` label mixes scripts and
+# Taiwan vocabulary, so it is never used: the Simplified labels are tried in this order.
+SIMPLIFIED_CHINESE_LABELS = ("zh-hans", "zh-cn")
+
+# Label languages fetched from Wikidata.
+FETCH_LANGS = UN_LANGS + list(SIMPLIFIED_CHINESE_LABELS)
+
 # Boilerplate descriptions produced by earlier automated imports.
 TEMPLATED_DESC = re.compile(
     r"^\s*(international (entity|organization) focused on|an? international (organization|entity)|"
@@ -247,6 +254,16 @@ def enrich_descriptions(record: dict[str, Any], entity: dict[str, Any], *, force
     return True
 
 
+def other_name_label(labels: dict[str, Any], lang: str) -> str | None:
+    """The Wikidata label for an other_names id; `zh` takes the Simplified label only."""
+    sources = SIMPLIFIED_CHINESE_LABELS if lang == "zh" else (lang,)
+    for source in sources:
+        label = (labels.get(source) or {}).get("value")
+        if label:
+            return str(label)
+    return None
+
+
 def enrich_other_names(record: dict[str, Any], entity: dict[str, Any]) -> bool:
     labels = entity.get("labels") or {}
     existing = record.get("other_names") or []
@@ -255,7 +272,7 @@ def enrich_other_names(record: dict[str, Any], entity: dict[str, Any]) -> bool:
     for lang in UN_LANGS:
         if lang in have:
             continue
-        label = (labels.get(lang) or {}).get("value")
+        label = other_name_label(labels, lang)
         if not label:
             continue
         existing.append({"id": lang, "name": label})
@@ -553,7 +570,7 @@ def enrich(
         qids = sorted({str(d["wikidata_id"]) for _, d in records if d.get("wikidata_id")})
         typer.echo(f"Fetching {len(qids)} Wikidata entities...")
         for i in range(0, len(qids), 50):
-            entities.update(wikidata_entities(qids[i : i + 50], UN_LANGS))
+            entities.update(wikidata_entities(qids[i : i + 50], FETCH_LANGS))
             time.sleep(REQUEST_DELAY)
 
     updated = 0
