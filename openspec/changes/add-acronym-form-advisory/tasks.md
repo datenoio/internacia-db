@@ -1,6 +1,6 @@
 ## 0. Approval gate
 
-- [ ] 0.1 Obtain maintainer approval for `add-acronym-form-advisory` (requested as an optional part of the acronym cleanup task on 2026-12-11; implemented in the same pull request, in its own commit)
+- [x] 0.1 Obtain maintainer approval for `add-acronym-form-advisory` (requested as an optional part of the acronym cleanup task on 2026-12-11; implemented in the same pull request, in its own commit; approved on 2026-12-11)
 
 ## 1. Rule
 
