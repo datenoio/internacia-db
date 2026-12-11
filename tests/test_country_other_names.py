@@ -1,10 +1,12 @@
-"""Every ISO 3166-1 country has a common name in each UN official language.
+"""Every country record has a common name in each UN official language.
 
 ``other_names`` holds one entry per UN official language, in the order ``ar``, ``zh``, ``en``,
 ``fr``, ``ru``, ``es``. ``client.countries.normalize`` in the internacia SDK and the fuzzy SQL in
 the docs match names against these entries. The December 2025 import took them from Wikidata
 labels through ``wikidata_id``, so it skipped CO, NI and PT, which had no ``wikidata_id`` yet.
-They stayed without names until 2026-12-11.
+It skipped AN (obsolete), JG (grouping) and KV (now XK) for the same reason. XA, XN, XS and
+XT came in June 2026 without names. All of them got names on 2026-12-11, so the rule covers
+every record, whatever its ``code_status``.
 """
 
 import duckdb
@@ -24,20 +26,22 @@ RESTORED_NAMES = {
     "Colombie": "CO",
     "البرتغال": "PT",
     "Португалия": "PT",
+    "Antillas Neerlandesas": "AN",
+    "海峡群岛": "JG",
+    "Abjasia": "XA",
+    "Косово": "XK",
+    "Республика Арцах": "XN",
+    "Ossétie du Sud": "XS",
+    "Приднестровье": "XT",
 }
 
 
-def _official_iso_records() -> list[dict]:
-    records = []
-    for path in sorted(COUNTRIES_DIR.glob("*.yaml")):
-        record = safe_load(path.read_text(encoding="utf-8")) or {}
-        if record.get("code_status") == "official_iso3166_1":
-            records.append(record)
-    return records
+def _country_records() -> list[dict]:
+    return [safe_load(path.read_text(encoding="utf-8")) or {} for path in sorted(COUNTRIES_DIR.glob("*.yaml"))]
 
 
-def test_official_iso_countries_have_un_language_names():
-    records = _official_iso_records()
+def test_countries_have_un_language_names():
+    records = _country_records()
     assert records
     wrong = {}
     for record in records:
