@@ -18,8 +18,8 @@
     which were already there (NATO 北大西洋公约组织, `Warsaw Pact`, `Paris Club`,
     `Convention on Wetlands`, RAMSAR `Ramsar`, QSD `Quad`, the Nordic Council names); 372 of them are Chinese or
     Japanese. Chinese ones follow the Simplified rule (`normalize-intblock-chinese-names`):
-    11 Traditional names take the Simplified form Wikidata gives under `zh-hans` or `zh-cn`,
-    and 118 with no Simplified source are dropped;
+    18 Traditional names take a Simplified form found in Wikidata (`zh-hans`, `zh-cn`) or
+    as a zh.wikipedia title, and 111 with no Simplified source are dropped;
   - 95 record ids copied into `acronyms` (`REFUGEECONVENTION`, `UN1958AGREEMENT`)
     removed, with the `acronyms` provenance entry of records left without acronyms;
   - 115 aliases of Wikidata's "nonprofit organization" item (`NGO`, `NPO`, `OSBL`,
