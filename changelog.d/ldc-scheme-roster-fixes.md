@@ -18,4 +18,5 @@
   - `TR-GSP-LDC`: Mongolia is added from no later than 2026-01-01, because the 2026 list C of
     the Import Regime Decision has it.
   - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
-    Tariff No. 81 of 2006 (was 2016-10-10).
+    Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
+    into force (was 2006-03-29, the date it was adopted).
