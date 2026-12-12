@@ -40,6 +40,9 @@ parties:
   type: country
   role: beneficiary
   left: '2018-06-29'
+  note: In list A (developing countries), not the list of least developed countries, of Ek-4 as replaced by Presidential Decision
+    No. 20 of 9 August 2018 (in force 10 August 2018). The decision that took it off the list of least developed countries
+    was not reached, so left is the PTA Database no-later-than date.
 - id: DJ
   type: country
   role: beneficiary
@@ -130,6 +133,8 @@ parties:
   type: country
   role: beneficiary
   left: '2018-06-29'
+  note: In no list of Ek-4 as replaced by Presidential Decision No. 20 of 9 August 2018 (in force 10 August 2018). The decision
+    that took it off the list of least developed countries was not reached, so left is the PTA Database no-later-than date.
 - id: MW
   type: country
   role: beneficiary
@@ -198,7 +203,11 @@ parties:
 - id: WS
   type: country
   role: beneficiary
-  left: '2019-09-16'
+  left: '2019-05-10'
+  note: Moved from the list of least developed countries to list A (developing countries) of Ek-4 to the Import Regime Decision
+    by Presidential Decision No. 1049 of 9 May 2019 (Resmî Gazete No. 30770, 10 May 2019), in force on publication. Goods
+    shipped before that date and declared within 45 days kept the old treatment (provisional Article 1). Was 2019-09-16, a
+    PTA Database date.
 - id: YE
   type: country
   role: beneficiary
@@ -213,10 +222,11 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   first lists a beneficiary (none for those already listed on 2009-01-01, the earliest list) and left the date of the first
   version that no longer lists it. They are no-later-than dates, not designation dates. 3 former beneficiaries are included.
   Graduates of the UN LDC category were checked against list C of EK-1 to the Import Regime Decision (Decision No. 3350) in
-  force from 1 January 2026 on 2026-12-11. The earlier decisions behind the left dates of Cabo Verde, Maldives and Samoa could
-  not be reached, so those remain PTA Database dates. Mongolia, which is not a UN least developed country, is included from
-  Presidential Decision No. 20 of 9 August 2018, whose list of least developed countries also dates the return of Cambodia,
-  Kiribati and Comoros earlier than the PTA Database does.'
+  force from 1 January 2026 on 2026-12-11. Samoa''s left date comes from Presidential Decision No. 1049 of 9 May 2019. The
+  decisions behind the left dates of Cabo Verde and Maldives could not be reached, so those remain PTA Database dates; neither
+  country is in the list of least developed countries as of 10 August 2018. Mongolia, which is not a UN least developed country,
+  is included from Presidential Decision No. 20 of 9 August 2018, whose list of least developed countries also dates the return
+  of Cambodia, Kiribati and Comoros earlier than the PTA Database does.'
 verification: catalogue
 last_verified: '2026-12-11'
 provenance:
@@ -242,4 +252,9 @@ provenance:
     Resmî Gazete No. 30505 of 10 August 2018, pp. 7-8 (copy attached to KPMG Türkiye bulletin "GTS Ülkelerinde Değişiklik",
     13 August 2018)
   url: https://kpmgvergi.com/Content//FinancialBulletins/GTS%C3%9ClkelerindeDegisiklik_06012020_0519582536381.pdf
+  retrieved_at: '2026-12-12'
+- field: parties
+  source: Presidential Decision No. 1049 of 9 May 2019 replacing Ek-4 (GSP beneficiary countries) to the Import Regime Decision,
+    Resmî Gazete No. 30770 of 10 May 2019 (page images reproduced by Muhasebe News)
+  url: https://www.muhasebenews.com/ithalat-rejimi-kararina-ek-karar-karar-sayisi-1049/
   retrieved_at: '2026-12-12'

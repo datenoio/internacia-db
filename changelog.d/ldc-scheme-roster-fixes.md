@@ -18,7 +18,8 @@
   - `TR-GSP-LDC`: Mongolia is added from 2018-08-10, when Presidential Decision No. 20 of 2018
     moved it to the list of least developed countries; the 2026 list C still has it. The same
     decision dates Cambodia, Kiribati and Comoros back in that list no later than 2018-08-10
-    (was 2019-09-16).
+    (was 2019-09-16). Samoa left on 2019-05-10, when Presidential Decision No. 1049 of 2019 moved
+    it to the list of developing countries (was 2019-09-16).
   - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
     Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
     into force (was 2006-03-29, the date it was adopted).
