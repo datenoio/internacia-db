@@ -15,14 +15,16 @@
   - `KR-LDC`: Nigeria is removed. Korea's annexes for 2009 to 2014 list Niger, not Nigeria, so
     Niger is a beneficiary from 2000-01-01 without a gap.
   - `EAEU-GSP-LDC`: Syria is added from 2020-03-11 (EEC Council Decision No. 122 of 2019).
-  - `TR-GSP-LDC`: Mongolia is added from 2018-08-10, when Presidential Decision No. 20 of 2018
-    moved it to the list of least developed countries; the 2026 list C still has it. Cambodia,
-    Kiribati and Comoros have no gap: the lists of 2017-09-16 (Decision No. 2017/10725),
-    2018-01-01 (Decision No. 2017/11168) and 2018-08-10 all have them, which the PTA Database
-    version as of 2018-06-29 omits. Samoa left on 2019-05-10, when Presidential Decision
-    No. 1049 of 2019 moved it to the list of developing countries (was 2019-09-16). Cabo Verde
-    and Maldives left no later than 2017-09-16 (was 2018-06-29), and Myanmar, South Sudan and
-    Timor-Leste are beneficiaries no later than 2017-09-16 (was 2018-06-29).
+  - `TR-GSP-LDC`: beneficiary dates now come from Türkiye's own GSP lists (the annual annexes
+    to the Import Regime Decision from 2009 to 2026 and the decisions of 2017, 2018 and 2019
+    that replaced them during the year). The open roster equals list C (least developed
+    countries) on every list date checked, except Myanmar in 2009-2013, when a footnote
+    suspended its concessions. Mongolia is added from 2019-05-10, with an earlier
+    stint from 2018-08-10 to 2019-01-01. Cambodia, Kiribati, Comoros and Timor-Leste have no
+    gap or late start; the PTA Database versions omitted them. Myanmar and South Sudan start on
+    2014-01-01 (was 2018-06-29). Cabo Verde left on 2013-01-01 and Maldives on 2014-01-01 (both
+    were 2018-06-29), Samoa on 2019-01-01 (was 2019-09-16) and Vanuatu on 2025-01-01 (was
+    2026-01-01).
   - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
     Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
     into force (was 2006-03-29, the date it was adopted).
