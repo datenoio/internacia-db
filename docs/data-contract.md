@@ -20,6 +20,7 @@ generated one.
 | `enum_policy` | Always `open`: see [Open enums](#open-enums). |
 | `type_grammar` | Version of the logical type grammar below. |
 | `tables[]` | One entry per table: `name`, `in_duckdb`, `primary_key`, `foreign_keys`, `schema_hash`, `columns[]` (`name`, `type`, `nullable`). |
+| `macros[]` | One entry per macro in `internacia.duckdb`: `name`, `kind` (`table` or `scalar`), `parameters` (`name`, and `default` when there is one), `description`, `definition` (the SQL body). A table macro also lists `columns` and `schema_hash`; a scalar macro lists `returns`. See [Macros](#macros). |
 | `enums[]` | Enum-like columns: `table`, `column` (nested paths use `field[].sub`), `values`, `open`. |
 | `deprecated[]` | Columns, resources or enum values scheduled for removal in the next MAJOR release. An enum value entry is `{kind: "enum_value", table, column, value, replacements, removal}`, with an optional `note`. Today: `associate` and `associated_observer` on `memberships.status` and `intblocks.includes[].status`, from the `deprecated` markers in `data/schemas/includes_status.yaml`; and blocktypes `intorg`, `eccurr` and `cuscurr` on `intblocks.blocktype`, from the `deprecated` markers in `data/blocktypes/blocktypes.yaml` (use `scope_category = 'igo'` for entity form; `[economic, currency]` for `eccurr`; `[customs, currency]` for `cuscurr`). |
 
@@ -49,11 +50,47 @@ FROM read_json('contract.json') AS c, UNNEST(c.tables) AS u(t);
 | `trade_agreement_parties` | table | One row per agreement and party: `party_type` (`country`, `territory`, `historical-country`, `intblock`), `role` (`grantor` or `beneficiary` on a non-reciprocal preference scheme, `party` on every other agreement), `status` (`party`, `former_party`), `signed`, `in_force`, `joined` (the earlier of provisional application and entry into force for the party, else signature), `left`, `source` (`record`, or `intblock` when read from the linked intblock's `includes`), `provisional_application` |
 | `trade_agreement_instruments` | table | One row per agreement and instrument that amends or adds to it (upgrade and amending protocols, CEPA Supplements, supplementary agreements, early harvest arrangements, Joint Committee decisions): `agreement_id`, `instrument_id` (stable within the agreement), `kind` (`amending_protocol`, `supplementary_agreement`, `early_harvest`, `joint_committee_decision`, `exchange_of_letters`, `other`), `name`, `status` (`negotiating`, `signed`, `in_force`, `terminated`, `abandoned`), `signed`, `in_force`, `ended`, `coverage` (`goods`, `services`, `investment`), `other_names`, `notes`, `provenance`. Source: the `instruments` list of `data/trade_agreements/*.yaml`. An instrument never changes the agreement's own `status` or dates. No rows for an agreement means none recorded, not none exist |
 | `current_memberships` | view | Membership edges that are current: not `former_member`, no `left` date, and the intblock is neither `historical` nor dissolved. All participation statuses are kept; filter `status` for full members. |
+| `membership_periods` | view | One row per `memberships` row, plus its effective start and end: `start_basis` (`joined`; `founding` for a `founding_member` with no `joined`, dated by the intblock's `founded`; `unknown`), `start_earliest`, `start_latest`, `end_basis` (`left`; `dissolved`, the intblock's date; `open`; `unknown` for a `former_member` with no `left`), `end_earliest`, `end_latest`. A membership counts from its start up to, not including, its end. The start is not clipped to `founded`. Works on an attached database, unlike `memberships_as_of` |
 | `country_currencies` | view | `country_code`, `currency_code`, `currency_name`, `currency_symbol` |
 | `country_languages` | view | `country_code`, `language_code`, `language_name`, `official` |
 | `country_timezones` | view | `country_code`, `timezone` |
 | `country_borders` | view | `country_code`, `iso3code`, `neighbor_iso3`, `current_status`: one row per entry of `countries.borders`, with the pair's current `border_status` (`closed`, `restricted`) or NULL |
 | `country_trade_agreements` | view | `country_code`, `agreement_id`, `via`, `role`, `agreement_type`, `agreement_status`, `in_force`, `provisional_application`: one row per country and agreement it is a current party to. A bloc party (the EU) expands to its **current** members from `current_memberships`, with `via` set to the bloc id, so coverage is current, not historical |
+
+## Partial dates
+
+Source dates keep the precision of their source: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, always a
+real calendar date. `intblocks.founded` may also be an ISO 8601 interval such as `1990/1999`,
+for a founding known only to a decade. The string columns are unchanged. These dates also
+have three derived columns, after the table's other columns, in Parquet, DuckDB and
+`memberships.csv` (not in JSONL, YAML or JSON):
+
+| Table | Dates |
+|-------|-------|
+| `memberships` (and `current_memberships`, `membership_periods`) | `joined`, `left` |
+| `intblocks` | `founded`, `dissolved` |
+| `trade_agreements` | `signed`, `in_force`, `provisional_application`, `ended` |
+| `trade_agreement_parties` | `joined`, `left` |
+
+`<field>_earliest` and `<field>_latest` (`date`) are the first and last day the value allows,
+inclusive; `<field>_precision` is `day`, `month`, `year` or `range` (an open enum). All three
+are NULL when the date is NULL. `1995-06` gives 1995-06-01, 1995-06-30, `month`.
+
+## Macros
+
+| Macro | Kind | Returns |
+|-------|------|---------|
+| `memberships_as_of(d, include_uncertain := false)` | table | The `membership_periods` rows in effect on `d` (cast to DATE), plus `as_of_certainty`: `stated` (the dates put `d` inside the membership), `inferred` (a founding member dated by `founded`), `partial` (a date's precision straddles `d`), `unknown` (no start or no end date, and nothing rules `d` out). By default only `stated` and `inferred` rows; `include_uncertain := true` adds the others. Rows the dates rule out are never returned. Every status is kept |
+| `partial_date_earliest(s)`, `partial_date_latest(s)` | scalar | First or last day of a partial date string (including the interval form); NULL for NULL or any other string |
+| `partial_date_precision(s)` | scalar | `day`, `month`, `year` or `range`; NULL for NULL or any other string |
+
+Macro parameters are untyped: DuckDB stores typed macro parameters only from storage
+version `v1.4.0`, and `internacia.duckdb` is written for `v1.0.0`. A table macro looks up
+its tables in the calling database, so after `ATTACH 'internacia.duckdb' AS i`,
+`i.memberships_as_of(...)` fails with a catalog error; query `i.membership_periods` instead
+([recipe](query-examples.md#members-on-a-past-date-database-attached-under-another-name)).
+Scalar macros work qualified: `i.partial_date_earliest('1990')`. The SQL of every macro is
+in `contract.json` (`definition`).
 
 `memberships` and `current_memberships` carry `role`, the country's function on an
 infrastructure route (`origin`, `transit`, `destination` on pipelines; `terminal`, `transit` on
@@ -72,16 +109,20 @@ code that existed in that release must still exist or have an entry in
 
 ## Logical types
 
-`internacia-logical-types/1`:
+`internacia-logical-types/2`:
 
 | Type | Meaning |
 |------|---------|
 | `string`, `boolean`, `int32`, `int64`, `float64` | Scalars |
+| `date` | Calendar date (Arrow `date32`, DuckDB `DATE`, Frictionless `date`); added in `/2` |
 | `list<T>` | List of `T` |
 | `struct<a:T,b:U>` | Struct; fields in declared order |
 | `map<K,V>` | Map from `K` to `V` |
 
 Example: `countries.native_names` is `map<string,struct<official:string,common:string>>`.
+
+`/2` is `/1` plus `date`. Every `/1` type string is a valid `/2` string, so the
+`schema_hash` of a table without a `date` column did not change.
 
 ## `schema_hash`
 

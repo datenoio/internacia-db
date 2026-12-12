@@ -42,7 +42,7 @@ English: [../contribute.md](../contribute.md)
 - `includes[].status` 必须是 `data/schemas/includes_status.yaml` 中的键
 - 无 `includes` 且确实无成员制：设 `membership_applicability: not_applicable`
 - 完整度优先级见 `data/schemas/intblocks_completeness.yaml`（高：includes；中：wikidata_id、非模板化 description；低：languages、headquarters、regions、other_names、provenance、links）。`provenance` 应至少列出 4 条字段级条目（`min_count: 4`；不足时报 `INSUFFICIENT_PROVENANCE`）
-- 已解散组织：`status: historical` + `dissolved` 日期；不要编造成员列表。`founded`/`dissolved` 必须是真实日期（`YYYY`、`YYYY-MM`、`YYYY-MM-DD` 或 `YYYYs`）— **禁止 `YYYY-00-00`** — 且 `dissolved` 不得早于 `founded`
+- 已解散组织：`status: historical` + `dissolved` 日期；不要编造成员列表。所有日期（`founded`、`dissolved`、`active_period`、`includes[].joined`/`left`、贸易协定日期）必须是真实的日历日期，并保留来源给出的精度（`YYYY`、`YYYY-MM`、`YYYY-MM-DD`）— **禁止 `YYYY-00-00` 和 `1990s`**；只知道年代的成立日期写成区间 `founded: 1990/1999`（仅 `founded` 接受区间）；`dissolved` 不得早于 `founded`（`PARTIAL_DATE_FORMAT` 会使校验失败）
 - `partof` / `predecessor` / `successor` / `suborganizations[].id` 必须能解析到已有 intblock `id` 或别名；没有独立记录的附属机构写入 `intblocks_completeness.yaml` 的 `references.org_ref_allowlist`
 - `headquarters.country` 必须对应 `data/countries/{code}.yaml`
 - `wikidata_id` 全局唯一；有意共用的概念 Q 号写入 `references.wikidata_duplicate_allowlist`，并附注释说明原因

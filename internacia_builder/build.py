@@ -64,6 +64,7 @@ from internacia_builder.manifest import (
     write_manifest,
     write_meta_sidecar,
 )
+from internacia_builder.partial_dates import add_date_bounds
 from internacia_builder.paths import project_root as package_project_root
 from internacia_builder.quality_report import (
     extract_country_codes,
@@ -301,7 +302,9 @@ def build(
 
     if "parquet" in requested_formats:
         save_parquet(countries_data, output_dir / "countries.parquet", schema=countries_schema)
-        save_parquet(intblocks_data, output_dir / "intblocks.parquet", schema=intblocks_schema)
+        save_parquet(
+            add_date_bounds("intblocks", intblocks_data), output_dir / "intblocks.parquet", schema=intblocks_schema
+        )
         save_parquet(blocktypes_data, output_dir / "blocktypes.parquet", schema=blocktypes_schema)
         save_parquet(memberships_data, output_dir / "memberships.parquet", schema=get_memberships_schema())
         save_parquet(countries_lite_rows, output_dir / "countries-lite.parquet")

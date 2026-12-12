@@ -444,13 +444,48 @@ def test_future_founded_reported():
     assert _types(issues) == ["CHRONOLOGY_ERROR"]
 
 
-def test_unparseable_founded_reported():
-    issues = intblock_rules.check_intblock_chronology({"founded": "1998-00-00"})
+def test_unparseable_founded_reported_as_partial_date_format():
+    record = {"founded": "1998-00-00"}
+    assert intblock_rules.check_intblock_chronology(record) == []
+    assert _types(intblock_rules.check_intblock_partial_dates(record)) == ["PARTIAL_DATE_FORMAT"]
+
+
+def test_decade_founded_rejected_with_interval_hint():
+    issues = intblock_rules.check_intblock_partial_dates({"founded": "1950s"})
+    assert _types(issues) == ["PARTIAL_DATE_FORMAT"]
+    assert "1950/1959" in issues[0]["suggested_action"]
+
+
+def test_interval_founded_accepted():
+    record = {"founded": "1950/1959", "dissolved": "1955"}
+    assert intblock_rules.check_intblock_partial_dates(record) == []
+    assert intblock_rules.check_intblock_chronology(record) == []
+
+
+def test_reversed_interval_founded_rejected():
+    assert _types(intblock_rules.check_intblock_partial_dates({"founded": "1999/1990"})) == ["PARTIAL_DATE_FORMAT"]
+
+
+def test_interval_outside_founded_rejected():
+    record = {
+        "dissolved": "1990/1995",
+        "active_period": {"start": "1990/1991"},
+        "includes": [{"id": "FR", "type": "country", "joined": "1990/1995", "left": "2023-02-30"}],
+    }
+    issues = intblock_rules.check_intblock_partial_dates(record)
+    assert [i["field"] for i in issues] == [
+        "dissolved", "active_period.start", "includes[0].joined", "includes[0].left",
+    ]
+    assert set(_types(issues)) == {"PARTIAL_DATE_FORMAT"}
+
+
+def test_same_year_dates_at_different_precision_pass():
+    assert intblock_rules.check_intblock_chronology({"founded": "1990-05", "dissolved": "1990"}) == []
+
+
+def test_dissolved_before_founding_interval_reported():
+    issues = intblock_rules.check_intblock_chronology({"founded": "1990/1999", "dissolved": "1985"})
     assert _types(issues) == ["CHRONOLOGY_ERROR"]
-
-
-def test_decade_founded_accepted():
-    assert intblock_rules.check_intblock_chronology({"founded": "1950s"}) == []
 
 
 def test_ordered_dates_pass():
@@ -857,10 +892,16 @@ def test_joined_after_dissolved_reported():
     assert _types(issues) == ["INCLUDE_DATE_INCONSISTENCY"]
 
 
-def test_unparseable_joined_reported():
+def test_unparseable_joined_reported_as_partial_date_format():
     record = {"id": "X", "includes": [{"id": "FR", "type": "country", "joined": "1991-00-00"}]}
-    issues = intblock_rules.check_intblock_include_dates(record)
-    assert _types(issues) == ["INCLUDE_DATE_INCONSISTENCY"]
+    assert intblock_rules.check_intblock_include_dates(record) == []
+    assert _types(intblock_rules.check_intblock_partial_dates(record)) == ["PARTIAL_DATE_FORMAT"]
+
+
+def test_decade_joined_reported_once():
+    record = {"id": "X", "includes": [{"id": "FR", "type": "country", "joined": "1960s"}]}
+    assert intblock_rules.check_intblock_include_dates(record) == []
+    assert _types(intblock_rules.check_intblock_partial_dates(record)) == ["PARTIAL_DATE_FORMAT"]
 
 
 def test_future_joined_reported():

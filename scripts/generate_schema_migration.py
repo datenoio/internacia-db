@@ -105,7 +105,7 @@ def _split_top_level(text: str) -> list[str]:
 
 
 def logical_contract(type_: str) -> dict:
-    """Parse an ``internacia-logical-types/1`` string into the ``arrow_contract`` shape.
+    """Parse an ``internacia-logical-types/2`` string into the ``arrow_contract`` shape.
     Nested struct fields are nullable, as in every export schema."""
     if type_.startswith("list<"):
         return {"type": "array", "items": logical_contract(type_[5:-1])}
