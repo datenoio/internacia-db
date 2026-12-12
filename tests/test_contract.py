@@ -46,7 +46,12 @@ def test_contract_lists_macros_with_definitions():
     assert as_of["kind"] == "table"
     assert as_of["parameters"] == [{"name": "d"}, {"name": "include_uncertain", "default": False}]
     assert as_of["definition"] == next(m["sql"] for m in MACROS if m["name"] == "memberships_as_of")
-    assert as_of["columns"][-1] == {"name": "as_of_certainty", "type": "string", "nullable": True}
+    assert as_of["columns"][-3:] == [
+        {"name": "as_of_certainty", "type": "string", "nullable": True},
+        {"name": "period", "type": "int64", "nullable": False},
+        {"name": "is_latest", "type": "boolean", "nullable": False},
+    ]
+    assert "FROM membership_history" in as_of["definition"]
     for name in ("partial_date_earliest", "partial_date_latest"):
         assert macros[name]["kind"] == "scalar" and macros[name]["returns"] == "date"
     assert macros["partial_date_precision"]["returns"] == "string"
@@ -90,11 +95,15 @@ def test_contract_tables_keys_and_open_enums():
     tables = {t["name"]: t for t in contract["tables"]}
     assert all(t["in_duckdb"] for t in tables.values())
     assert {name for name, t in tables.items() if t["kind"] == "view"} == {
-        "current_memberships", "membership_periods", "country_currencies", "country_languages",
+        "current_memberships", "membership_periods", "membership_history", "country_currencies", "country_languages",
         "country_timezones", "country_borders", "country_trade_agreements",
     }
     assert "FROM memberships" in tables["current_memberships"]["definition"]
     assert tables["memberships"]["primary_key"] == ["intblock_id", "country_code"]
+    assert tables["membership_history"]["primary_key"] == ["intblock_id", "country_code", "period"]
+    assert tables["membership_prior_periods"]["foreign_keys"][0]["references"] == {
+        "table": "memberships", "columns": ["intblock_id", "country_code"]
+    }
     assert tables["countries"]["schema_hash"] == schema_hash(get_countries_schema())
     for table in tables.values():
         columns = {c["name"]: c for c in table["columns"]}

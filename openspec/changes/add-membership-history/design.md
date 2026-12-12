@@ -76,7 +76,8 @@ partial date:
 1. Every prior period has `left`.
 2. Within a period, `joined_earliest` is on or before `left_latest`.
 3. Period k+1 does not start before period k ends: `left_earliest(k)` is on or before
-   `joined_latest(k+1)`, and the last prior period ends on or before the include's `joined`.
+   `joined_latest(k+1)` (`left_latest(k+1)` when period k+1 has no `joined`), and the last prior
+   period ends on or before the include's `joined`.
 4. An include with prior periods has `joined`.
 
 Coarse dates that only overlap within their precision pass. For example, a period that ends

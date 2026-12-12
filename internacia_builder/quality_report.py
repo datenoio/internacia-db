@@ -29,6 +29,7 @@ ISSUE_PRIORITY_MAP = {
     ],
     "IMPORTANT": [
         "PARTIAL_DATE_FORMAT",
+        "PRIOR_PERIOD_ORDER",
         "INVALID_BORDER_REFERENCE",
         "UNRESOLVED_BORDER_REFERENCE",
         "UNRESOLVED_ORG_REF",
@@ -225,6 +226,7 @@ RULE_DESCRIPTIONS = {
     "DEPRECATED_PRIMARY_BLOCKTYPE": "A deprecated blocktype is an intblock's primary blocktype.",
     "DEPRECATED_BLOCKTYPE_RATCHET": "Records carrying a deprecated blocktype differ from its reviewed baseline.",
     "PARTIAL_DATE_FORMAT": "A date is not a calendar date written as YYYY, YYYY-MM or YYYY-MM-DD (only intblock founded may be an interval such as 1990/1999); decade strings and zero months or days are rejected.",
+    "PRIOR_PERIOD_ORDER": "includes[].prior_periods are out of order, overlap, lack a left date, or end after the include's joined date; an include with prior periods needs joined. Compared on date bounds.",
     "CHRONOLOGY_ERROR": "founded/dissolved dates are out of order or in the future, compared on their earliest and latest bounds.",
     "DUPLICATE_INCLUDE_ENTRY": "The same country id appears more than once in an intblock's includes list.",
     "MEMBERSHIP_COUNT_MISMATCH": "membership_count matches neither the total, the member-class nor the current (no left date) includes count.",
