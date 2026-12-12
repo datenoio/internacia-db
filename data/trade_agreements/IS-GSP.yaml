@@ -35,11 +35,17 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
-- id: CF
+  left: '2023-12-13'
+  note: Since Act No. 76/2018 (in force 26 June 2018), Article 7 of the Customs Act No. 88/2005 gives the preference to the
+    least developed countries as defined by the UN Economic and Social Council, so it ended when the country left the UN LDC
+    category. Regulation No. 119/2002 still names it.
+- id: CD
   type: country
   role: beneficiary
   in_force: '2002-01-29'
-- id: CG
+  note: Regulation No. 119/2002 names "Kongó". The Democratic Republic of the Congo was on the UN LDC list in 2002; the Republic
+    of the Congo never was.
+- id: CF
   type: country
   role: beneficiary
   in_force: '2002-01-29'
@@ -47,6 +53,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  note: Left the UN LDC category on 2007-12-20, before Act No. 76/2018 tied the preference to the UN list. Regulation No.
+    119/2002 still names it, and no Icelandic act dates its removal.
 - id: DJ
   type: country
   role: beneficiary
@@ -71,6 +79,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  note: Left the UN LDC category on 2017-06-04, before Act No. 76/2018 tied the preference to the UN list. Regulation No.
+    119/2002 still names it, and no Icelandic act dates its removal.
 - id: GW
   type: country
   role: beneficiary
@@ -95,6 +105,10 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  left: '2026-11-24'
+  note: Since Act No. 76/2018 (in force 26 June 2018), Article 7 of the Customs Act No. 88/2005 gives the preference to the
+    least developed countries as defined by the UN Economic and Social Council, so it ended when the country left the UN LDC
+    category. Regulation No. 119/2002 still names it.
 - id: LR
   type: country
   role: beneficiary
@@ -123,6 +137,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  note: Left the UN LDC category on 2011-01-01, before Act No. 76/2018 tied the preference to the UN list. Regulation No.
+    119/2002 still names it, and no Icelandic act dates its removal.
 - id: MW
   type: country
   role: beneficiary
@@ -155,14 +171,30 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+- id: SN
+  type: country
+  role: beneficiary
+  in_force: '2018-06-26'
+  note: Covered by Article 7 of the Customs Act No. 88/2005 as amended by Act No. 76/2018 (in force 26 June 2018), which refers
+    to the UN list of least developed countries. Regulation No. 119/2002 does not name it.
 - id: SO
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+- id: SS
+  type: country
+  role: beneficiary
+  in_force: '2018-06-26'
+  note: Covered by Article 7 of the Customs Act No. 88/2005 as amended by Act No. 76/2018 (in force 26 June 2018), which refers
+    to the UN list of least developed countries. Regulation No. 119/2002 does not name it.
 - id: ST
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  left: '2024-12-13'
+  note: Since Act No. 76/2018 (in force 26 June 2018), Article 7 of the Customs Act No. 88/2005 gives the preference to the
+    least developed countries as defined by the UN Economic and Social Council, so it ended when the country left the UN LDC
+    category. Regulation No. 119/2002 still names it.
 - id: TD
   type: country
   role: beneficiary
@@ -171,6 +203,12 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+- id: TL
+  type: country
+  role: beneficiary
+  in_force: '2018-06-26'
+  note: Covered by Article 7 of the Customs Act No. 88/2005 as amended by Act No. 76/2018 (in force 26 June 2018), which refers
+    to the UN list of least developed countries. Regulation No. 119/2002 does not name it.
 - id: TV
   type: country
   role: beneficiary
@@ -187,10 +225,16 @@ parties:
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  left: '2020-12-04'
+  note: Since Act No. 76/2018 (in force 26 June 2018), Article 7 of the Customs Act No. 88/2005 gives the preference to the
+    least developed countries as defined by the UN Economic and Social Council, so it ended when the country left the UN LDC
+    category. Regulation No. 119/2002 still names it.
 - id: WS
   type: country
   role: beneficiary
   in_force: '2002-01-29'
+  note: Left the UN LDC category on 2014-01-01, before Act No. 76/2018 tied the preference to the UN list. Regulation No.
+    119/2002 still names it, and no Icelandic act dates its removal.
 - id: YE
   type: country
   role: beneficiary
@@ -206,9 +250,12 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2014-0
   against the grantor''s own list. Beneficiary dates come from the 2 PTA Database versions with a beneficiary list, as of
   2002-01-29 to 2014-01-01: in_force is the date of the version that first lists a beneficiary (those listed on 2002-01-29,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
-  dates, not designation dates.'
+  dates, not designation dates. Iceland''s scheme covers least developed countries only. Regulation No. 119/2002 names 48
+  of them. Since Act No. 76/2018 amended Article 7 of the Customs Act No. 88/2005, the duty-free treatment applies to the
+  countries on the UN list of least developed countries, without a transition period. Beneficiaries were checked against both
+  acts on 2026-12-11.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2002-01-29 to 2014-01-01
@@ -222,3 +269,12 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Act No. 76/2018 amending the Customs Act No. 88/2005 (least developed countries), Stjórnartíðindi A-deild, 26 June
+    2018
+  url: https://island.is/stjornartidindi/nr/17559f62-a0fc-479f-a5de-dcad48cb5d04
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Regulation No. 119/2002 on tariff preferences for goods originating in the world's poorest developing countries
+  url: https://island.is/reglugerdir/nr/0119-2002
+  retrieved_at: '2026-12-11'

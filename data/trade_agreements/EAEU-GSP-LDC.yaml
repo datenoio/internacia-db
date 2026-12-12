@@ -35,6 +35,10 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-10-10'
+  left: '2026-05-14'
+  note: Moved from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) to the list of developing countries by EEC Council Decision No. 24 of 14 May 2025, whose provisions on these lists
+    took effect 12 months after its publication on 14 May 2025.
 - id: CD
   type: country
   role: beneficiary
@@ -67,6 +71,10 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-10-10'
+  left: '2021-10-12'
+  note: Deleted from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) by EEC Council Decision No. 17 of 5 March 2021, in force on 12 October 2021, six months after publication. It was
+    not added to the list of developing countries.
 - id: GW
   type: country
   role: beneficiary
@@ -91,6 +99,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-10-10'
+  note: Left the UN LDC category on 2026-11-24. Still in the EEC list of least developed countries as amended by EEC Council
+    Decision No. 8 of 28 January 2026, the current list on 2026-12-11.
 - id: LR
   type: country
   role: beneficiary
@@ -167,6 +177,18 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-10-10'
+  left: '2026-05-14'
+  note: Moved from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) to the list of developing countries by EEC Council Decision No. 24 of 14 May 2025, whose provisions on these lists
+    took effect 12 months after its publication on 14 May 2025.
+- id: SY
+  type: country
+  role: beneficiary
+  in_force: '2020-03-11'
+  note: Added as item 35.1 of the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130)
+    by EEC Council Decision No. 122 of 19 December 2019, which also deleted it from the list of developing countries. Published
+    on 10 February 2020 and in force 30 days later, on 11 March 2020. Syria is not a UN least developed country; the EAEU
+    list also takes in countries the World Bank classes as low-income.
 - id: TD
   type: country
   role: beneficiary
@@ -195,6 +217,10 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-10-10'
+  left: '2021-10-12'
+  note: Deleted from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) and added to the list of developing countries by EEC Council Decision No. 17 of 5 March 2021, in force on 12 October
+    2021, six months after publication.
 - id: YE
   type: country
   role: beneficiary
@@ -205,13 +231,15 @@ parties:
   in_force: '2016-10-10'
 parent: EAEU-GSP
 notes: 'Kazakhstan''s notification (PTA 87) also lists SY; the list here is the one Armenia, the Kyrgyz Republic and Russia
-  notify. Current beneficiaries are those of the PTA Database version as of 2025-12-27 (49 countries and territories), not
-  checked against the grantor''s own list. Beneficiary dates come from the 5 PTA Database versions with a beneficiary list,
-  as of 2016-10-10 to 2025-12-27: in_force is the date of the version that first lists a beneficiary (those listed on 2016-10-10,
-  the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
-  dates, not designation dates.'
+  notify, with SY added from the EEC Council decision that put it on the list. Current beneficiaries are those of the PTA
+  Database version as of 2025-12-27 (49 countries and territories), not checked against the grantor''s own list. Beneficiary
+  dates come from the 5 PTA Database versions with a beneficiary list, as of 2016-10-10 to 2025-12-27: in_force is the date
+  of the version that first lists a beneficiary (those listed on 2016-10-10, the scheme''s first version, have that date)
+  and left the date of the first version that no longer lists it. They are no-later-than dates, not designation dates. Graduates
+  of the UN LDC category were checked against the EEC Council decisions that amend Annex 3 to Customs Union Commission Decision
+  No. 130 and the current EEC list on 2026-12-11. Their left dates come from those decisions, not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2016-10-10 to 2025-12-27
@@ -225,3 +253,23 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2016-10-10
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: EEC Council Decision No. 17 of 5 March 2021 (Vanuatu and Equatorial Guinea deleted from the list of least developed
+    countries), EAEU legal portal
+  url: https://docs.eaeunion.org/upload/iblock/0dd/yy86u46ytw2rvk5gqjhg69isw7ykmuml/err_12042021_17_doc.docx
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EEC Council Decision No. 24 of 14 May 2025 (Bhutan and Sao Tome and Principe moved to the list of developing countries),
+    EAEU legal portal
+  url: https://docs.eaeunion.org/upload/iblock/a8d/y82m6cqngemwi4vrr26vn3k2fa4m23kx/Reshenie-Soveta-EEK-_24.docx
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Eurasian Economic Commission, list of least developed countries – users of the system of tariff preferences (version
+    of 15 May 2026)
+  url: https://eec.eaeunion.org/comission/department/dotp/list_of_beneficiary_countries.php
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: EEC Council Decision No. 122 of 19 December 2019 (Syria added to the list of least developed countries), Alta-Soft
+    legal database
+  url: https://www.alta.ru/tamdoc/19sr0122/
+  retrieved_at: '2026-12-11'
