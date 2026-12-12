@@ -47,5 +47,5 @@
 ## 6. Backfill (separate data pull requests, optional)
 
 - [ ] 6.1 Date the 9 undated tier-1 edges (`PIF`, `CIS`, `AFUNION`, `OAS`, `SAARC`, `MERCOSUR`) in `data/schemas/includes_joined_tier1.yaml` (PR 294: 7 of 9 dated; SAARC/MU and MERCOSUR/CL have no source)
-- [ ] 6.2 Add omitted tier-1 former members with `left` (starting with `EU`/`GB`) and fill `left` on `former_member` edges without one, tier-1 first (PR 295: `EU`/`GB`, `COMMONWEALTH`/`ZW`; every tier-1 `former_member` already has `left`; PR 304: `left` for 10 former members of `G5SAHEL`, `WARSAWPACT`, `MNNA`, `IBEC` and `ISTC`)
+- [ ] 6.2 Add omitted tier-1 former members with `left` (starting with `EU`/`GB`) and fill `left` on `former_member` edges without one, tier-1 first (PR 295: `EU`/`GB`, `COMMONWEALTH`/`ZW`; every tier-1 `former_member` already has `left`; PR 304: `left` for 12 former members of `G5SAHEL`, `WARSAWPACT`, `MNNA`, `IBEC`, `ISTC`, `G-77` and `JINR`)
 - [ ] 6.3 Date the 4,295 undated edges of the 197 partly dated blocks where sources allow
