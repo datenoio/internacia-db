@@ -28,3 +28,16 @@
   - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
     Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
     into force (was 2006-03-29, the date it was adopted).
+- `TR-GSP` and `TR-GSP-SIA`: beneficiary dates now come from the same Turkish lists (lists A,
+  B and C of the GSP annex, 2009-2026), so the open parent roster equals the countries in the
+  lists on every list date checked. 127 `TR-GSP` beneficiaries change: most former
+  beneficiaries left on 2014-01-01 or 2015-2019, not 2018-06-29 or 2019-09-16. Nauru, Tonga
+  and Samoa left on 2023-01-01 and Vanuatu on 2025-01-01. Kenya, Botswana, Cameroon, Côte
+  d'Ivoire, Fiji, Ghana, Namibia and Eswatini were out in 2014 and back from 2015-01-01;
+  Venezuela is out in 2010. Azerbaijan and Iran left on 2014-02-22 under a footnote, and
+  Belarus (suspended in every list from 2009) on 2009-01-01. Armenia, Bosnia and Herzegovina,
+  Hong Kong, Kosovo, Montenegro, North Macedonia and Serbia are in no list from 2009, so they
+  get `left` 2009-01-01 as a no-later-than date. In `TR-GSP-SIA`, Azerbaijan is added; the
+  special incentive list is absent from 2017-09-16 to 2018-12-31 and empty from 2019-05-10, so
+  Bolivia, Cabo Verde and Mongolia left on 2019-05-10 and the sub-scheme has no current
+  beneficiaries.
