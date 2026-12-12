@@ -515,9 +515,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the YAML authoring guide, validation 
 ## Related projects
 
 - [internacia-api](https://github.com/datenoio/internacia-api) — REST API (**in development**; self-host only, no public hosted instance, no installable release yet)
-- [internacia-python](https://github.com/datenoio/internacia-python) — Python SDK (`internacia` 0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x; see [SDK status](docs/llm-scenarios.md#sdk-status))
+- [internacia-python](https://github.com/datenoio/internacia-python) — Python SDK (`internacia` 0.7.0 on PyPI reads data contracts 3.x–5.x; see [SDK status](docs/llm-scenarios.md#sdk-status)), MCP server `internacia-mcp`, and an [agent plugin and skill](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) for normalizing country data and looking up countries, organizations and trade agreements
 
 ## Roadmap
 
-- [x] Python SDK — [internacia-python](https://github.com/datenoio/internacia-python) (0.5.0 on PyPI reads data contracts 3.x–4.x; 0.6.0 with contract 5 support is not yet released)
+- [x] Python SDK — [internacia-python](https://github.com/datenoio/internacia-python) (0.7.0 on PyPI reads data contracts 3.x–5.x)
+- [x] AI agent plugin, skill and MCP server — [plugins/internacia](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) in internacia-python
 - [ ] REST API — [internacia-api](https://github.com/datenoio/internacia-api) (in development; self-host only, not a hosted service)
