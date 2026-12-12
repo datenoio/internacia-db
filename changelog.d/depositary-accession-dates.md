@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 6,216 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 6,571 roster entries, read on 2026-12-10 and 2026-12-11:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -64,7 +64,12 @@
     and Benin stay without a date);
   - `OSCE`: the "Participating since" year on the OSCE's page of each participating State
     (Serbia, given 1973 although the Federal Republic of Yugoslavia was suspended from 1992 to
-    2000, stays without a year).
+    2000, stays without a year);
+  - from the party tables of the Treaty Database of the Netherlands: `IPPC` (172, the territories
+    on the record and the states the table lacks stay without a date), `OIML` (55 Member States),
+    `AFDF` (25 State Participants) and, as the date the agreement entered into force for the
+    member, `EULACFOUNDATION` (50 members that have ratified), `RECAAP` (19 parties) and `ACWL`
+    (the 31 members the record gave no accession month, original Members from 15 July 2001).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -79,6 +84,8 @@
 - Roster entries on `IALA`: Azerbaijan, Brunei, Cameroon, Ecuador, Estonia, Kuwait, Libya and
   Vanuatu, parties to the Convention on the International Organization for Marine Aids to
   Navigation since January to June 2026 (`membership_count` 50).
+- Roster entries on `ACWL`: Fiji and Tonga, which acceded on 31 August and 21 October 2026
+  (`membership_count` 61).
 
 ### Fixed
 

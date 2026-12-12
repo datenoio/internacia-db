@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to eleventh batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 and 2026-12-11, second to twelfth batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -115,11 +115,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh to eleventh batches, read a day later.
+# Records of the seventh to twelfth batches, read a day later.
 SEVENTH = {
     "ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION",
     "ESM", "ACS", "CEB", "CIEC", "IALA", "IHO", "OIV", "EPPO", "EBRD", "IDEA", "IDLO", "IIR", "ICSG",
-    "PAP", "COPUOS", "PFP", "AIIB", "OSCE",
+    "PAP", "COPUOS", "PFP", "AIIB", "OSCE", "IPPC", "OIML", "EULACFOUNDATION", "AFDF", "ACWL", "RECAAP",
 }
 RETRIEVED_SEVENTH = "2026-12-11"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
@@ -152,7 +152,7 @@ UNTC_GRID = "ctl00_ctl00_ContentPlaceHolder1_ContentPlaceHolderInnerPage_tblgrid
 NL_HISTORICAL = ("Austria/Hungary", "Kingdom of Sweden and Norway")
 # Intergovernmental organizations in the Netherlands tables of the space treaties: they declared
 # acceptance of the rights and obligations and are not listed in the records.
-NL_ORGANIZATIONS = ("ESA (", "EUMETSAT (", "EUTELSAT IGO (", "EIB (")
+NL_ORGANIZATIONS = ("ESA (", "EUMETSAT (", "EUTELSAT IGO (", "EIB (", "AfDB (")
 
 ALIASES = {
     "afghanistan islamic rep of afghanistan": "AF",
@@ -179,6 +179,7 @@ ALIASES = {
     "korea": "KR",
     "kyrgyz republic kyrgyzstan": "KG",
     "kyrghyz republic": "KG",
+    "hong kong special administrative region": "HK",
     "lao people s democratic republic": "LA",
     "macedonia former yugoslav republic of": "MK",
     "naoero": "NR",
@@ -308,6 +309,23 @@ NL_GAPS = {
         "SD", "SI", "SK", "TN", "TR", "US", "UZ", "VN", "BE", "CF", "CL", "PT", "SN", "ZA",
     ],
     "ICSG": ["AU", "CD", "IR", "IT", "KZ", "MN", "GR", "ZM"],
+    # IPPC: the record lists the countries and territories on the IPPC website; the table has 171
+    # states and the EU. The territories and the states it lacks (recent parties, or not parties)
+    # are held.
+    "IPPC": [
+        "AD", "AF", "AI", "AO", "AS", "BJ", "BM", "BN", "CD", "GF", "GG", "GM", "GP", "GU", "JE",
+        "KI", "KY", "KZ", "LI", "LS", "MC", "MH", "MP", "MQ", "MS", "NC", "NR", "PF", "PR", "RE",
+        "SG", "SM", "SO", "SS", "TC", "TJ", "TK", "TL", "TM", "UZ", "VG", "VI", "VU", "WF", "YT",
+        "ZW",
+    ],
+    # OIML: Member States the table lacks, and parties the record does not list as Member States
+    # (Venezuela is a Corresponding Member; the others are on neither OIML list).
+    "OIML": ["CA", "HR", "KE", "KH", "ME", "RS", "TN", "UA", "CM", "CU", "GN", "KP", "LB", "VE"],
+    # EU-LAC Foundation: members on the Foundation's list that the table shows without ratification.
+    "EULACFOUNDATION": ["BB", "BS", "CO", "CR", "GT", "GY", "HN", "HT", "SR", "TT", "VE"],
+    # African Development Fund: State Participants the table lacks.
+    "AFDF": ["AO", "IE", "LU", "TR"],
+    "RECAAP": ["DE", "NO", "US"],
 }
 REVIEWED.update({(bloc, code): "skip" for bloc, codes in NL_GAPS.items() for code in codes})
 REVIEWED.update({
@@ -338,6 +356,10 @@ REVIEWED.update({
     ("OSCE", "RS"): "skip",
 })
 
+# Blocs whose recorded ``joined`` values are kept where they differ from the source, which then dates
+# only the members without one. ACWL: the record gives the accession month from the ACWL's list of members.
+KEEP_RECORDED = {"ACWL"}
+
 # Recorded ``joined`` values that the source corrects, applied to the YAML files with --write: the
 # AIIB record gave 16 January 2016, the day the Bank opened, to its founding members, including
 # those that ratified later (Brazil in 2020), and Canada the date its membership was approved.
@@ -361,6 +383,9 @@ ROSTER_ADD = {
 # that the Treaty Database of the Netherlands records and the record lacked (in force for them from
 # 9 January to 21 June 2026; Vanuatu's ratification is of 23 April 2026).
 ROSTER_ADD["IALA"] = ["AZ", "BN", "CM", "EC", "EE", "KW", "LY", "VU"]
+# ACWL: Fiji and Tonga acceded on 31 August and 21 October 2026 (the Treaty Database of the
+# Netherlands); the Agreement entered into force for them 30 days later.
+ROSTER_ADD["ACWL"] = ["FJ", "TO"]
 ROSTER_REMOVE = {"RESCUEAGREEMENT": ["BD", "BH", "BN", "DM", "DZ", "EE", "GD", "SB"]}
 
 
@@ -1001,6 +1026,18 @@ SOURCES = {
         "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
     "ICSG": ("nl:003759:deposit", [(NL_SOURCE.format(title="Terms of reference of the International Copper Study Group"), NL_URL.format(id="003759"))], None,
         "Date the state's notification of acceptance of the Terms of Reference was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "IPPC": ("nl:007232:deposit", [(NL_SOURCE.format(title="International Plant Protection Convention"), NL_URL.format(id="007232"))], None,
+        "Date the state's instrument of ratification or adherence to the International Plant Protection Convention (1951, as revised) was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "OIML": ("nl:007518:deposit", [(NL_SOURCE.format(title="Convention establishing an International Organisation of Legal Metrology"), NL_URL.format(id="007518"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "EULACFOUNDATION": ("nl:013359:eif", [(NL_SOURCE.format(title="Agreement establishing the EU-LAC International Foundation"), NL_URL.format(id="013359"))], None,
+        "Date the Agreement entered into force for the state (17 May 2019 for the states that ratified before), from the party table of the Treaty Database of the Netherlands: under Article 3 only the states that have consented to be bound are Members."),
+    "AFDF": ("nl:002703:deposit", [(NL_SOURCE.format(title="Agreement establishing the African Development Fund"), NL_URL.format(id="002703"))], None,
+        "Date the state's instrument of ratification, acceptance or accession was deposited, from the party table of the Treaty Database of the Netherlands."),
+    "ACWL": ("nl:009244:eif", [(NL_SOURCE.format(title="Agreement Establishing the Advisory Centre on WTO Law"), NL_URL.format(id="009244"))], None,
+        "Date the Agreement entered into force for the state (15 July 2001 for the original Members that ratified before), from the party table of the Treaty Database of the Netherlands; only members the record gave no accession month."),
+    "RECAAP": ("nl:011780:eif", [(NL_SOURCE.format(title="Regional Cooperation Agreement on Combating Piracy and Armed Robbery against Ships in Asia"), NL_URL.format(id="011780"))], None,
+        "Date the Agreement entered into force for the state (4 September 2006 for the states that ratified before), from the party table of the Treaty Database of the Netherlands."),
     "PAP": ("au:36301:2003-12-14", AU_URL.format(file="36301-sl-Protocol%20to%20the%20Treaty%20Establishing%20the%20African%20Economic%20Community%20Relating%20to%20the%20Pan-African%20Parliament.pdf"),
             "African Union - List of countries which have signed, ratified/acceded to the Protocol to the Treaty "
             "establishing the African Economic Community relating to the Pan-African Parliament (16 May 2019)",
@@ -1098,7 +1135,8 @@ def main(argv):
         joined = {}
         for code in sorted(set(dates) | current):
             action = REVIEWED.get((bloc, code))
-            if action == "skip":
+            recorded = includes[code].get("joined") if code in includes else None
+            if action == "skip" or (bloc in KEEP_RECORDED and recorded and str(recorded) != dates.get(code)):
                 continue
             if code in current and code in dates:
                 joined[code] = dates[code]
