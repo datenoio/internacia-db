@@ -54,6 +54,7 @@ English: [../contribute.md](../contribute.md)
 - 在 `provenance` 中引用官方成员名录（检索与改进方法见 [discovery.md](../../discovery.md)；已检索目录与名录来源见 [intblock-sources.md](../../intblock-sources.md)）
 - 沿革：`predecessor`/`successor` 指向的记录若反向字段为空，须补上反向引用；出现在上级 `suborganizations` 中的记录必须在 `partof` 中声明该上级
 - 同一 blocktype 下的记录共用英文缩写会报 `DUPLICATE_ACRONYM`；现实中确实重名的写入 `references.acronym_duplicate_allowlist`
+- `acronyms` 只收缩写（`NATO`、`北约`、`НАТО`），并标注其所属语言；全称和别称（`Warsaw Pact`、`北大西洋公约组织`）放入 `other_names`。`analyze-quality` 会报告文字与 `lang` 不符的缩写（`ACRONYM_SCRIPT_MISMATCH`）和形似全称的缩写（`ACRONYM_LOOKS_LIKE_NAME`）
 - `last_verified`：对照 `provenance` 中的来源核对记录的日期；新增或修改的 intblock 必须有，修改 `includes` 时必须更新（Tier-1 组织 6 个月后过期，其余 12 个月；见 CONTRIBUTING.md）
 - 新 blocktype 须先加入 `data/blocktypes/blocktypes.yaml`，并附 `description`；blocktype 表示领域，不表示实体形式
 - 不要使用已弃用的 `intorg`；实体形式请用 `scope_category`（IGO 用 `scope_category = 'igo'` 过滤；见 [blocktype semantics](../../intblock-inclusion-policy.md#blocktype-semantics)）

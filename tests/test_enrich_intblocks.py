@@ -15,6 +15,10 @@ def test_is_acronym():
     assert not ei.is_acronym("Union")
     assert not ei.is_acronym("E")  # too short
     assert not ei.is_acronym("North Atlantic")  # has space
+    assert ei.is_acronym("北约")
+    assert ei.is_acronym("ناتو")
+    assert not ei.is_acronym("北大西洋公约组织")  # caseless and long: a name
+    assert not ei.is_acronym("حلف الناتو")
 
 
 def test_is_templated():
