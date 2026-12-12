@@ -783,9 +783,19 @@ def test_parquet_as_of_recipe_equals_default_macro(con, d):
     sql = _documented_sql("Members on a past date from Parquet")
     sql = sql.replace("'data/datasets/", f"'{DUCKDB_PATH.parent}/").replace("DATE '1990-01-01'", f"DATE '{d}'")
     sql = sql.replace("m.intblock_id = 'NATO' AND m.status IN ('member', 'founding_member')\n  AND ", "")
+    sql = sql.replace("p.intblock_id = 'NATO'\n  AND ", "")
     assert "NATO" not in sql
     recipe = set(con.execute(sql).fetchall())
     assert recipe == set(con.execute("SELECT intblock_id, country_code FROM memberships_as_of(?)", [d]).fetchall())
+
+
+def test_readmitted_members_recipe(con):
+    rows = con.execute(_documented_sql("Members who left and came back")).fetchall()
+    prior, edges = con.execute(
+        "SELECT count(*), count(DISTINCT (intblock_id, country_code)) FROM membership_prior_periods"
+    ).fetchone()
+    assert len(rows) == prior + edges
+    assert sum(1 for r in rows if r[-1]) == edges
 
 
 def test_partial_date_recipe_values(con):

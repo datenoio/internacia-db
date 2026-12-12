@@ -28,6 +28,7 @@ _PARTIAL_RE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
 DATE_BOUND_FIELDS: dict[str, tuple[str, ...]] = {
     "intblocks": ("founded", "dissolved"),
     "memberships": ("joined", "left"),
+    "membership_prior_periods": ("joined", "left"),
     "trade_agreements": ("signed", "in_force", "provisional_application", "ended"),
     "trade_agreement_parties": ("joined", "left"),
 }

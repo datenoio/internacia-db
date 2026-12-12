@@ -47,6 +47,17 @@ Works with Cursor, Claude Code, Copilot, Codex, and any coding agent in this rep
 - `wikidata_id` must be unique across all records; intentionally shared concept Q-ids go in `references.wikidata_duplicate_allowlist` with a reason comment
 - `membership_count`, when set, should match the `includes` count (total or member-class entries)
 - `includes[].joined`/`left` must be real dates, `left` not before `joined`, neither after `dissolved` (joining before `founded` is fine — ratification precedes entry into force)
+- A country that left and came back keeps **one** include: `joined`, `left` and `status` describe its latest period, and each earlier period goes in `prior_periods` (oldest first, `left` required, `joined` and `note` optional). Periods must not overlap and must end before the include's `joined`, which is then required (`PRIOR_PERIOD_ORDER` fails validation). A second include for the same country fails as `DUPLICATE_INCLUDE_ENTRY`. A suspension is not a departure: keep it in `note`.
+  ```yaml
+  - id: ES
+    type: country
+    status: member
+    joined: '1956-05-28'
+    prior_periods:
+    - joined: '1919'
+      left: '1941'
+      note: Withdrew in 1941.
+  ```
 - `founding_members` entries must resolve to country codes and appear in `includes` (use `former_member` for founders that left)
 - Historical entity countries (e.g. `AN`, `SU`) must not carry active statuses in non-historical blocks — use `former_member`
 - Topic keys must exist in `data/schemas/topics.yaml`; genuinely new keys are added to that catalog in the same PR
