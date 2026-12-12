@@ -1143,6 +1143,7 @@ def test_acronym_scripts_matching_lang_or_latin_pass():
     assert _acronym_issues(
         ("ko", "나토"), ("hy", "ԵԱՀԿ"), ("zh", "NATO"), ("zh", "北约"), ("ru", "НАТО"),
         ("zh-hant", "北約"), ("ar", "ناتو"), ("ja", "ラムサール"),
+        ("os", "АЦ"), ("kk", "ەقىۇ"), ("xmf", "ეუწო"), ("yi", 'נאַט"אָ'),
     ) == []
 
 

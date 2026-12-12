@@ -920,11 +920,14 @@ def check_intblock_description_quality(record: dict[str, Any]) -> list[dict[str,
 # language borrow (NATO under zh). Languages not listed are written in Latin script.
 _CYRILLIC = frozenset({"CYRILLIC"})
 ACRONYM_LANG_SCRIPTS: dict[str, frozenset[str]] = {
-    **dict.fromkeys(("ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "tg", "tt", "ba", "uz", "tk", "az"), _CYRILLIC),
+    **dict.fromkeys(("ru", "uk", "be", "bg", "mk", "sr", "ky", "tg", "tt", "ba", "uz", "tk", "az"), _CYRILLIC),
+    # Cyrillic-script languages of Russia and the Caucasus that Wikidata short names use.
+    **dict.fromkeys(("av", "ce", "crh", "cv", "kbd", "krc", "kv", "lez", "mdf", "mhr", "mrj", "myv", "os", "sah", "udm"), _CYRILLIC),
+    "kk": _CYRILLIC | {"ARABIC"},  # Arabic script is used by Kazakhs in China
     "mn": frozenset({"CYRILLIC", "MONGOLIAN"}),
-    "el": frozenset({"GREEK"}), "hy": frozenset({"ARMENIAN"}), "ka": frozenset({"GEORGIAN"}),
+    "el": frozenset({"GREEK"}), "hy": frozenset({"ARMENIAN"}), **dict.fromkeys(("ka", "xmf"), frozenset({"GEORGIAN"})),
     "he": frozenset({"HEBREW"}), "yi": frozenset({"HEBREW"}),
-    **dict.fromkeys(("ar", "fa", "ur", "ps"), frozenset({"ARABIC"})),
+    **dict.fromkeys(("ar", "fa", "ur", "ps", "ug", "ckb", "sd", "pnb", "mzn"), frozenset({"ARABIC"})),
     "dv": frozenset({"THAANA"}),
     **dict.fromkeys(("hi", "mr", "ne"), frozenset({"DEVANAGARI"})),
     **dict.fromkeys(("bn", "as"), frozenset({"BENGALI"})),
