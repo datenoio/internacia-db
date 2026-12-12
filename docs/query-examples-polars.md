@@ -442,7 +442,7 @@ ASEAN roster:
 ```python
 (
     memberships
-    .filter(pl.col("intblock_id") == "EU")
+    .filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member"))
     .select("country_code", "status")
     .sort("country_code")
 )
@@ -560,7 +560,7 @@ blocks = (
     countries
     .filter(pl.col("un_member"))
     .join(
-        memberships.filter(pl.col("intblock_id") == "EU").select("country_code"),
+        memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member")).select("country_code"),
         left_on="code",
         right_on="country_code",
         how="anti",
@@ -578,7 +578,7 @@ blocks = (
 nato = memberships.filter(pl.col("intblock_id") == "NATO").select(
     pl.col("country_code").alias("code")
 )
-eu = memberships.filter(pl.col("intblock_id") == "EU").select("country_code")
+eu = memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member")).select("country_code")
 
 (
     countries
@@ -671,7 +671,7 @@ Without the status filter, the UN roster has 195 entries, including two observer
     .filter(pl.col("intblock_id") == "NATO")
     .select("country_code")
     .join(
-        memberships.filter(pl.col("intblock_id") == "EU").select("country_code"),
+        memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member")).select("country_code"),
         on="country_code",
         how="anti",
     )
@@ -690,7 +690,7 @@ Euro area intblock id is `EMU`:
 ```python
 (
     memberships
-    .filter(pl.col("intblock_id") == "EU")
+    .filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member"))
     .select("country_code")
     .join(
         memberships.filter(pl.col("intblock_id") == "EMU").select("country_code"),
@@ -711,7 +711,7 @@ Euro area intblock id is `EMU`:
 nato = set(
     memberships.filter(pl.col("intblock_id") == "NATO")["country_code"].to_list()
 )
-eu = set(memberships.filter(pl.col("intblock_id") == "EU")["country_code"].to_list())
+eu = set(memberships.filter((pl.col("intblock_id") == "EU") & (pl.col("status").fill_null("member") != "former_member"))["country_code"].to_list())
 jaccard = round(len(nato & eu) / len(nato | eu), 2)
 # 0.64
 ```

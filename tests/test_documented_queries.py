@@ -84,7 +84,7 @@ def con():
             JOIN (
               SELECT m.id
               FROM intblocks i, UNNEST(i.includes) AS t(m)
-              WHERE i.id = 'EU' AND m.type = 'country'
+              WHERE i.id = 'EU' AND m.type = 'country' AND COALESCE(m.status, 'member') != 'former_member'
             ) eu ON c.code = eu.id
             """,
             20,
@@ -316,7 +316,7 @@ ADDITIONAL_RECIPES = [
         """
         SELECT c.code FROM countries c
         WHERE c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='NATO' AND m.type='country')
-          AND c.code NOT IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country')
+          AND c.code NOT IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country' AND m.status != 'former_member')
         ORDER BY c.code
         """,
         9,
@@ -325,7 +325,7 @@ ADDITIONAL_RECIPES = [
     (
         """
         SELECT c.code FROM countries c
-        WHERE c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country')
+        WHERE c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country' AND m.status != 'former_member')
           AND c.code NOT IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EUROAREA' AND m.type='country')
         ORDER BY c.code
         """,
@@ -335,7 +335,7 @@ ADDITIONAL_RECIPES = [
     (
         """
         SELECT c.code FROM countries c
-        WHERE c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country')
+        WHERE c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country' AND m.status != 'former_member')
           AND c.code IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='BSEC' AND m.type='country' AND m.status='observer')
         ORDER BY c.code
         """,
@@ -416,7 +416,7 @@ ADDITIONAL_RECIPES = [
         SELECT c.code FROM countries c
         WHERE len(c.borders) > 0 AND NOT EXISTS (
           SELECT 1 FROM UNNEST(c.borders) b(iso3) JOIN countries n ON n.iso3code=b.iso3
-          WHERE n.code NOT IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU')
+          WHERE n.code NOT IN (SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.status != 'former_member')
         ) ORDER BY c.code
         """,
         13,
@@ -469,7 +469,7 @@ ADDITIONAL_RECIPES = [
         SELECT COUNT(*) FROM intblocks
         WHERE membership_count IS NOT NULL AND len(includes) > 0 AND membership_count != len(includes)
         """,
-        281,
+        283,
         set(),
     ),
     (
@@ -615,7 +615,7 @@ def test_former_members_with_join_and_left(con):
           AND m.joined IS NOT NULL
         """
     ).fetchone()[0]
-    assert count == 339
+    assert count == 341
 
 
 def test_world_bank_region_filter_uses_region_id(con):
@@ -720,7 +720,7 @@ def test_jaccard_value(con):
         WITH a AS (
           SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='NATO' AND m.type='country'
         ), b AS (
-          SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country'
+          SELECT m.id FROM intblocks i, UNNEST(i.includes) t(m) WHERE i.id='EU' AND m.type='country' AND m.status != 'former_member'
         )
         SELECT ROUND(
           (SELECT COUNT(*) FROM (SELECT id FROM a INTERSECT SELECT id FROM b)) * 1.0
