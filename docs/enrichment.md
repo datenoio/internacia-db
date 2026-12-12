@@ -156,3 +156,15 @@ backfill after a documented audit.
 **Review cadence:** re-run `python scripts/enrich_intblocks.py enrich` (or the
 monthly enrichment workflow) and remove ids from the exclusion list when a
 Q-id is found. Validation fails (`MISSING_WIKIDATA_ID`) for records missing both.
+
+## Intblock Chinese names
+
+Intblock `other_names` entries in Chinese use `id: zh` and are Simplified Chinese, as for
+countries. `enrich_intblocks.py` fills a missing `zh` entry from the Wikidata `zh-hans` label, or
+`zh-cn` when there is no `zh-hans` label. It never uses the Wikidata `zh` label, which mixes
+scripts and Taiwan vocabulary. A name added by hand comes from the same labels or a `zh-hans`/`zh-cn`
+alias, else from the zh.wikipedia article title in the `zh-cn` variant, else from a mainland or UN
+source. Character conversion alone is no source for a name with Taiwan vocabulary (威瑪三角 is
+魏玛三角 in mainland sources, not 威玛三角). A record may hold several `zh` names, but no `zh-hant`,
+`zh-hans` or other Chinese id. `tests/test_intblock_chinese_names.py` uses OpenCC (`t2s`, a dev-only
+dependency) to reject Traditional characters, other Chinese ids and repeated names.
