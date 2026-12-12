@@ -31,8 +31,10 @@
 
 Enrichment SHALL backfill multilingual `other_names` (keyed by language code) and acronym aliases
 from Wikidata labels and aliases for records with a resolved `wikidata_id`, without removing existing
-entries. An alias with no upper-case letter (Chinese, Arabic and other scripts without letter case)
-SHALL count as an acronym only when it has at most four characters.
+entries. The `zh` entry SHALL be filled from the Wikidata `zh-hans` label, or the `zh-cn` label when
+there is no `zh-hans` label, and never from the Wikidata `zh` label. An alias with no upper-case
+letter (Chinese, Arabic and other scripts without letter case) SHALL count as an acronym only when it
+has at most four characters.
 
 #### Scenario: Other-name added for a UN language
 
@@ -43,6 +45,16 @@ SHALL count as an acronym only when it has at most four characters.
 
 - **WHEN** a record already has an `other_names` entry for a language
 - **THEN** enrichment does not overwrite that entry
+
+#### Scenario: Chinese name from the Simplified label
+
+- **WHEN** a record has no `zh` entry and Wikidata has the `zh` label 拉丁美洲一體化協會 and the `zh-hans` label 拉丁美洲一体化协会
+- **THEN** enrichment adds an `other_names` entry with `id: zh` and the name 拉丁美洲一体化协会
+
+#### Scenario: No Simplified label
+
+- **WHEN** a record has no `zh` entry and Wikidata has a `zh` label but no `zh-hans` or `zh-cn` label
+- **THEN** enrichment adds no `zh` entry
 
 #### Scenario: Long caseless alias not imported as an acronym
 

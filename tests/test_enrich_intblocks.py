@@ -56,6 +56,40 @@ def test_enrich_other_names_noop_when_present():
     assert ei.enrich_other_names(record, entity) is False
 
 
+def test_enrich_other_names_zh_takes_simplified_label_not_mixed_zh_label():
+    record = {"other_names": [{"id": "en", "name": "Latin American Integration Association"}]}
+    entity = {
+        "labels": {
+            "zh": {"value": "拉丁美洲一體化協會"},
+            "zh-cn": {"value": "拉美一体化协会"},
+            "zh-hans": {"value": "拉丁美洲一体化协会"},
+        }
+    }
+    assert ei.enrich_other_names(record, entity) is True
+    assert [n for n in record["other_names"] if n["id"].startswith("zh")] == [
+        {"id": "zh", "name": "拉丁美洲一体化协会"}
+    ]
+
+
+def test_enrich_other_names_zh_falls_back_to_zh_cn_label():
+    record = {}
+    entity = {"labels": {"zh": {"value": "日內瓦道路交通公約"}, "zh-cn": {"value": "日内瓦道路交通公约"}}}
+    assert ei.enrich_other_names(record, entity) is True
+    assert record["other_names"] == [{"id": "zh", "name": "日内瓦道路交通公约"}]
+
+
+def test_enrich_other_names_skips_zh_without_simplified_label():
+    record = {}
+    entity = {"labels": {"zh": {"value": "靈貓六國"}}}
+    assert ei.enrich_other_names(record, entity) is False
+    assert "other_names" not in record
+
+
+def test_enrichment_fetches_simplified_chinese_labels():
+    assert {"zh-hans", "zh-cn"} <= set(ei.FETCH_LANGS)
+    assert not any(lang.startswith("zh-") for lang in ei.UN_LANGS)
+
+
 def test_enrich_acronyms_only_adds_acronym_like_aliases():
     record = {}
     entity = {"aliases": {"en": [{"value": "AU"}, {"value": "the African Union"}]}}
