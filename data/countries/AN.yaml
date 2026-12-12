@@ -31,6 +31,19 @@ area:
 timezones:
 - America/Curacao
 native_names: {}
+other_names:
+- id: ar
+  name: جزر الأنتيل الهولندية
+- id: zh
+  name: 荷属安的列斯
+- id: en
+  name: Netherlands Antilles
+- id: fr
+  name: Antilles néerlandaises
+- id: ru
+  name: Нидерландские Антильские острова
+- id: es
+  name: Antillas Neerlandesas
 common_names:
 - Netherlands Antilles
 - Dutch Antilles
@@ -80,6 +93,12 @@ provenance:
   url: "https://download.geonames.org/export/dump/countryInfo.txt"
   retrieved_at: "2026-09-29"
   license: "CC-BY-4.0"
+- field: other_names
+  source: 'Wikidata labels (ar, zh-hans, en, fr, ru, es), cross-checked with the UNBIS Thesaurus'
+  retrieved_at: '2026-12-11'
+  url: https://www.wikidata.org/wiki/Q25227
+  license: CC0
+  note: 'The current UN M49 overview has no row for code 530. UNBIS Thesaurus concept 1004381 has the same en, fr, ru and es names (en, fr and es in capitals); its ar (الأنتيل الهولندية) and zh (荷属安的列斯群岛) forms differ only by the word for islands.'
 centroid:
   lat: 12.1034
   lng: -68.9335

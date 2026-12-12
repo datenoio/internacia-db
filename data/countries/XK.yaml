@@ -46,6 +46,19 @@ native_names:
     common: Kosovë
   sr:
     common: Косово
+other_names:
+- id: ar
+  name: كوسوفو
+- id: zh
+  name: 科索沃
+- id: en
+  name: Kosovo
+- id: fr
+  name: Kosovo
+- id: ru
+  name: Косово
+- id: es
+  name: Kosovo
 common_names:
 - Kosovo
 borders:
@@ -138,6 +151,12 @@ provenance:
   url: "https://download.geonames.org/export/dump/countryInfo.txt"
   retrieved_at: "2026-09-29"
   license: "CC-BY-4.0"
+- field: other_names
+  source: 'Wikidata labels (ar, zh-hans, en, fr, es) and ru alias, cross-checked with Unicode CLDR territory names (XK) and World Bank API names (XKX)'
+  retrieved_at: '2026-12-11'
+  url: https://www.wikidata.org/wiki/Q1246
+  license: CC0
+  note: 'The Wikidata ru label is the formal Республика Косово; the alias Косово matches the en register. All six names equal CLDR; the World Bank names (no ru) match too. No UN M49 code.'
 centroid:
   lat: 42.6026
   lng: 20.903
