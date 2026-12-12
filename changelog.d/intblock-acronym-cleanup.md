@@ -13,10 +13,10 @@
 
 ### Fixed
 
-- Intblock `acronyms` hold abbreviations only, under the right language; 400 records changed:
-  - 514 full names and nicknames moved to `other_names` in the same language, 106 of
+- Intblock `acronyms` hold abbreviations only, under the right language; 401 records changed:
+  - 517 full names and nicknames moved to `other_names` in the same language, 108 of
     which were already there (NATO 北大西洋公约组织, `Warsaw Pact`, `Paris Club`,
-    `Convention on Wetlands`, the Nordic Council names); 372 of them are Chinese or
+    `Convention on Wetlands`, RAMSAR `Ramsar`, QSD `Quad`, the Nordic Council names); 372 of them are Chinese or
     Japanese;
   - 95 record ids copied into `acronyms` (`REFUGEECONVENTION`, `UN1958AGREEMENT`)
     removed, with the `acronyms` provenance entry of records left without acronyms;
