@@ -45,7 +45,10 @@ includes:
 - id: DE
   name: Germany
   type: country
-  status: former_member
+  status: member
+  joined: '2024-08-02'
+  note: Joined as the 18th member state on 2 August 2024. West Germany ran a field hospital for UN forces
+    from 1954 to 1959 without being a member.
 - id: GR
   name: Greece
   type: country
@@ -93,7 +96,8 @@ includes:
 - id: KR
   name: Korea, Rep.
   type: country
-  status: member
+  status: participant
+  note: Host nation of the command; not one of its 18 member states, which are the sending states.
 membership_count: 18
 legal_status: intergovernmental
 description: Multinational military command established in 1950 to support South Korea during the Korean War and to uphold
@@ -123,8 +127,12 @@ other_names:
 - id: en
   name: United Nations Command
 wikidata_id: Q482864
-last_verified: '2026-10-25'
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "U.S. Forces Korea press release, Germany joins United Nations Command (2 August 2024)"
+  retrieved_at: '2026-12-12'
+  url: "https://www.usfk.mil/Media/Press-Products/Press-Releases/Article/3859125/germany-joins-united-nations-command/"
 - field: includes
   source: United Nations Command
   retrieved_at: '2026-10-25'
