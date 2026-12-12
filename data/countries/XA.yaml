@@ -2,7 +2,7 @@ code: XA
 name: Abkhazia
 iso3code: ABH
 numeric_code: '895'
-wikidata_id: Q23334
+wikidata_id: Q31354462
 official_name: Republic of Abkhazia
 entity_type: disputed_territory
 code_status: user_assigned
@@ -26,31 +26,39 @@ provenance:
   source: country-code-policy
   retrieved_at: '2026-06-15'
   url: https://github.com/datenoio/internacia-db/blob/main/docs/country-code-policy.md
+- field: wikidata_id
+  source: Wikidata
+  retrieved_at: '2026-12-12'
+  url: https://www.wikidata.org/wiki/Q31354462
+  license: CC0
+  note: 'Q31354462 is the Republic of Abkhazia (P31 state with limited recognition; enwiki "Abkhazia"). The former id Q23334 is the historical-geographic region (enwiki "Abkhazia (region)"), which lists Q31354462 as a country (P17).'
 - field: area
   source: Wikidata
-  retrieved_at: '2026-06-15'
-  url: https://www.wikidata.org/
+  retrieved_at: '2026-12-12'
+  url: https://www.wikidata.org/wiki/Q31354462
+  license: CC0
+  note: P2046 of the state item Q31354462; the region item Q23334 has the same 8665 km².
 - field: capital_city
   source: manual
   retrieved_at: '2026-07-11'
   note: De-facto seat of government / administrative capital
 - field: population
   source: Wikidata
-  retrieved_at: '2026-08-02'
-  url: https://www.wikidata.org/wiki/Q23334
+  retrieved_at: '2026-12-12'
+  url: https://www.wikidata.org/wiki/Q31354462
   license: CC0
-  note: Preferred P1082 value with point-in-time qualifier
+  note: 'Preferred P1082 value with point-in-time qualifier (2025), on the state item Q31354462; Wikidata cites DataReportal "Digital 2025: Abkhazia". Replaces 243564 (2016) from the region item Q23334.'
 - field: other_names
-  source: 'Wikidata labels (ar, zh-hans, en, fr, ru, es), cross-checked with UN General Assembly resolution A/RES/80/264'
-  retrieved_at: '2026-12-11'
-  url: https://www.wikidata.org/wiki/Q23334
+  source: 'UN General Assembly resolution A/RES/80/264 (six language versions), cross-checked with Wikidata'
+  retrieved_at: '2026-12-12'
+  url: https://www.wikidata.org/wiki/Q31354462
   license: CC0
-  note: 'All six names match the six language versions of A/RES/80/264 (4 June 2026); ru there is in the genitive case (Абхазии). No UN M49 code.'
+  note: 'All six names match the six language versions of A/RES/80/264 (4 June 2026); ru there is in the genitive case (Абхазии). They were taken on 2026-12-11 from the labels of the region item Q23334. On the state item Q31354462 they are the arwiki sitelink title (ar), the fr label and aliases (zh-hans, en, ru, es); its labels are long forms (Republic of Abkhazia) and its ar label names the government. No UN M49 code.'
 population:
-  value: 243564
+  value: 244000
   source: Wikidata
   source_id: P1082
-  year: 2016
+  year: 2025
 area:
   value: 8665.0
   source: Wikidata
