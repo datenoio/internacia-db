@@ -61,6 +61,15 @@ are never used. Chinese follows the entity's script (Simplified for CN and SG, T
 TW, HK and MO). `enrich` refreshes the field on every run. A new code in `languages[]` needs a
 vocabulary entry first (`tests/test_native_names.py` checks coverage).
 
+`other_names` holds one common name per UN official language (`ar`, `zh`, `en`, `fr`, `ru`,
+`es`) and is edited by hand. The `zh` entry is always Simplified Chinese: the Wikidata
+`zh-hans` label, or `zh-cn` when there is no `zh-hans` label, never the Wikidata `zh` label,
+which mixes scripts and Taiwan transliterations. It uses the same register as the `en` entry:
+`KR`, `KP` and `TW` (South Korea, North Korea, Taiwan) take the Wikidata short name (P1813) in
+Simplified characters (韩国, 朝鲜, 台湾) instead of the formal label. `tests/test_country_chinese_names.py` uses
+OpenCC (`t2s`, a dev-only dependency) to reject Traditional characters and any Chinese id other
+than `zh`.
+
 Use `--code XX` on `enrich` for a single country. Use `--dry-run` to preview YAML diffs.
 
 `refresh-classifications` (and `enrich`) copy the Bank's ids and labels verbatim for every
