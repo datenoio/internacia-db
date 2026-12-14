@@ -75,6 +75,9 @@ includes:
   joined: '2007-10'
   left: '2020-01-01'
   note: Joined in 1973, suspended in December 1992, rejoined in October 2007, and withdrew effective 1 January 2020
+  prior_periods:
+  - joined: '1973'
+    left: '1992-12'
 - id: GQ
   name: Equatorial Guinea
   type: country
@@ -86,6 +89,9 @@ includes:
   status: member
   joined: '2016-07'
   note: Terminated membership in January 1995 and rejoined in July 2016
+  prior_periods:
+  - joined: '1975'
+    left: '1995-01'
 - id: IR
   name: Iran, Islamic Rep.
   type: country
@@ -100,9 +106,13 @@ includes:
   name: Indonesia
   type: country
   status: former_member
-  joined: '1962'
+  joined: '2016-01'
   left: '2016-11-30'
-  note: Suspended its membership again at the 171st Meeting of the OPEC Conference on 30 November 2016
+  note: Joined in 1962 and suspended its membership in January 2009; reactivated it in January 2016 and suspended it
+    again at the 171st Meeting of the OPEC Conference on 30 November 2016.
+  prior_periods:
+  - joined: '1962'
+    left: '2009-01'
 - id: KW
   name: Kuwait
   type: country
@@ -190,8 +200,12 @@ acronyms:
 - lang: zh
   value: 欧佩克
 notes: The official member-countries page lists 12 current members, including the United Arab Emirates (joined 1967), and does not record a UAE withdrawal. A 2026 exit was announced in the press and is not on that roster. Former members kept with end dates are Qatar (1 January 2019), Indonesia (membership suspended 30 November 2016), Ecuador (1 January 2020) and Angola (1 January 2024). OPEC+ is a separate larger framework formed in late 2016 that coordinates production policy between OPEC members and selected non-OPEC producers such as Russia and Kazakhstan. Canada, Egypt, Norway, and Oman have attended OPEC meetings as observers.
-last_verified: '2026-10-22'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "Wikipedia: OPEC, membership history (Ecuador 1973-1992 and 2007-2020; Gabon from 1975; Indonesia 1962-2008 and January-November 2016)"
+  retrieved_at: '2026-12-14'
+  url: "https://en.wikipedia.org/wiki/OPEC"
 - field: institutional_design
   source: "OPEC Statute, 2021 edition"
   retrieved_at: "2026-11-20"

@@ -76,6 +76,9 @@ includes:
   status: member
   joined: '1991-05-22'
   note: Member from 1920 until its withdrawal in 1967; readmitted in 1991.
+  prior_periods:
+  - joined: '1920'
+    left: '1967-08-05'
 - id: AM
   name: Armenia
   type: country
@@ -97,6 +100,10 @@ includes:
   status: member
   joined: '1947-06-24'
   note: Member from 1919 until removed from membership after the Anschluss in 1938; readmitted in 1947.
+  prior_periods:
+  - joined: '1919'
+    left: '1938-03-13'
+    note: Removed from membership after the Anschluss.
 - id: AU
   name: Australia
   type: country
@@ -253,6 +260,9 @@ includes:
   status: member
   joined: '1944'
   note: Member from 1920 until its withdrawal in 1927; readmitted in 1944.
+  prior_periods:
+  - joined: '1920'
+    left: '1927-01-01'
 - id: CU
   name: Cuba
   type: country
@@ -316,6 +326,10 @@ includes:
   status: member
   joined: '1992-01-13'
   note: Member from 1921 until 1940; readmitted in 1992 after independence.
+  prior_periods:
+  - joined: '1921'
+    left: '1940'
+    note: Membership ended with the Soviet annexation; the ILO removed it from its membership list in 1946.
 - id: EG
   name: Egypt, Arab Rep.
   type: country
@@ -332,6 +346,9 @@ includes:
   status: member
   joined: '1956-05-28'
   note: Member from 1919 until its withdrawal in 1941; readmitted in 1956.
+  prior_periods:
+  - joined: '1919'
+    left: '1941-05-08'
 - id: ET
   name: Ethiopia
   type: country
@@ -405,6 +422,9 @@ includes:
   status: member
   joined: '1945-10-19'
   note: Member from 1919 until its withdrawal in 1938; readmitted in 1945.
+  prior_periods:
+  - joined: '1919'
+    left: '1938-05-26'
 - id: GW
   name: Guinea-Bissau
   type: country
@@ -421,6 +441,9 @@ includes:
   status: member
   joined: '1955-01-01'
   note: Member from 1919 until its withdrawal in 1938; readmitted in 1955.
+  prior_periods:
+  - joined: '1919'
+    left: '1938-07-10'
 - id: HR
   name: Croatia
   type: country
@@ -478,6 +501,10 @@ includes:
   status: member
   joined: '1945-10-19'
   note: Member from 1919 until its withdrawal in 1940; readmitted in 1945.
+  prior_periods:
+  - joined: '1919'
+    left: '1940'
+    note: The ILO country profile gives 1940; the withdrawals table of the same list gives 1939.
 - id: JM
   name: Jamaica
   type: country
@@ -494,6 +521,9 @@ includes:
   status: member
   joined: '1951-11-26'
   note: Member from 1919 until its withdrawal in 1940; readmitted in 1951.
+  prior_periods:
+  - joined: '1919'
+    left: '1940-11'
 - id: KE
   name: Kenya
   type: country
@@ -570,12 +600,19 @@ includes:
   status: member
   joined: '1980-06-02'
   note: Member from 1966 until its withdrawal in 1971; readmitted in 1980.
+  prior_periods:
+  - joined: '1966'
+    left: '1971-07-15'
 - id: LT
   name: Lithuania
   type: country
   status: member
   joined: '1991-10-04'
   note: Member from 1921 until 1940; readmitted in 1991 after independence.
+  prior_periods:
+  - joined: '1921'
+    left: '1940'
+    note: Membership ended with the Soviet annexation; the ILO removed it from its membership list in 1946.
 - id: LU
   name: Luxembourg
   type: country
@@ -587,6 +624,10 @@ includes:
   status: member
   joined: '1991-12-03'
   note: Member from 1921 until 1940; readmitted in 1991 after independence.
+  prior_periods:
+  - joined: '1921'
+    left: '1940'
+    note: Membership ended with the Soviet annexation; the ILO removed it from its membership list in 1946.
 - id: LY
   name: Libya
   type: country
@@ -698,6 +739,9 @@ includes:
   status: member
   joined: '1957-04-09'
   note: Member from 1919 until its withdrawal in 1938; readmitted in 1957.
+  prior_periods:
+  - joined: '1919'
+    left: '1938-06-26'
 - id: NL
   name: Netherlands
   type: country
@@ -777,6 +821,9 @@ includes:
   status: member
   joined: '1956-09-05'
   note: Member from 1919 until its withdrawal in 1937; readmitted in 1956.
+  prior_periods:
+  - joined: '1919'
+    left: '1937-02-23'
 - id: QA
   name: Qatar
   type: country
@@ -788,6 +835,9 @@ includes:
   status: member
   joined: '1956-05-11'
   note: Member from 1919 until its withdrawal in 1942; readmitted in 1956.
+  prior_periods:
+  - joined: '1919'
+    left: '1942-07-10'
 - id: RS
   name: Serbia
   type: country
@@ -887,6 +937,9 @@ includes:
   status: member
   joined: '1948-06-21'
   note: Member from 1919 until its withdrawal in 1939; readmitted in 1948.
+  prior_periods:
+  - joined: '1919'
+    left: '1939'
 - id: SY
   name: Syrian Arab Republic
   type: country
@@ -975,6 +1028,9 @@ includes:
   joined: '1980-02-18'
   note: Member from 1934; its withdrawal took effect on 6 November 1977 and it was readmitted on 18 February
     1980.
+  prior_periods:
+  - joined: '1934'
+    left: '1977-11-06'
 - id: UY
   name: Uruguay
   type: country
@@ -996,6 +1052,9 @@ includes:
   status: member
   joined: 1958-03
   note: Member from 1919 until its withdrawal in 1957; readmitted in 1958.
+  prior_periods:
+  - joined: '1919'
+    left: '1957-05-03'
 - id: VN
   name: Vietnam
   type: country
@@ -1003,6 +1062,9 @@ includes:
   joined: '1992-05-20'
   note: The Republic of Vietnam was a member from 1950 to 1976. Viet Nam was admitted in 1980, withdrew
     with effect from 1985 and was readmitted in 1992.
+  prior_periods:
+  - joined: '1980'
+    left: '1985-06-01'
 - id: VU
   name: Vanuatu
   type: country
@@ -1024,6 +1086,9 @@ includes:
   status: member
   joined: '1994-05-26'
   note: Member from 1919 until its withdrawal in 1966; readmitted in 1994.
+  prior_periods:
+  - joined: '1919'
+    left: '1966-03-11'
 - id: ZM
   name: Zambia
   type: country
@@ -1166,8 +1231,12 @@ notes: 'Membership comprises 187 States: 186 of the 193 UN members and the Cook 
   1989-1999), Juan Somavia (Chile, 1999-2012), Guy Ryder (United Kingdom, 2012-2022) and Gilbert F. Houngbo
   (Togo), in office since 1 October 2022. The State of Palestine became a non-member observer State in
   June 2025.'
-last_verified: '2026-11-22'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "Wikipedia: Member states of the International Labour Organization, member withdrawals and removals tables (withdrawal and readmission dates)"
+  retrieved_at: '2026-12-14'
+  url: "https://en.wikipedia.org/wiki/Member_states_of_the_International_Labour_Organization#Member_withdrawals"
 - field: institutional_design
   source: Constitution of the International Labour Organization (text via Wikisource)
   retrieved_at: '2026-11-20'
