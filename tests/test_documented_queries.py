@@ -756,6 +756,21 @@ def test_alias_resolution_recipe(con):
     assert resolved == [("EU", "EU"), ("USAN", "UNASUR")]
 
 
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("Mercosul", [("intblock", "MERCOSUR"), ("trade_agreement", "MERCOSUR")]),
+        ("Côte d''Ivoire", [("country", "CI")]),
+        ("Congo", [("country", "CD"), ("country", "CG")]),
+        ("USAN", [("intblock", "UNASUR")]),
+    ],
+)
+def test_entity_name_lookup_recipe(con, name, expected):
+    sql = _documented_sql("Look up an entity by any name")
+    assert "'Mercosul'" in sql
+    assert con.execute(sql.replace("'Mercosul'", f"'{name}'")).fetchall() == expected
+
+
 def _documented_sql(heading: str) -> str:
     """The first fenced SQL block under a ``### heading`` in docs/query-examples.md."""
     text = (project_root() / "docs" / "query-examples.md").read_text(encoding="utf-8")

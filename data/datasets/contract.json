@@ -1193,6 +1193,65 @@
       ]
     },
     {
+      "name": "entity_names",
+      "kind": "table",
+      "in_duckdb": true,
+      "primary_key": [
+        "entity_kind",
+        "entity_id",
+        "source_field",
+        "lang",
+        "name"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "entity_id"
+          ],
+          "references": {
+            "table": "countries",
+            "columns": [
+              "code"
+            ]
+          },
+          "note": "Rows with entity_kind 'intblock' reference intblocks.id; rows with entity_kind 'trade_agreement' reference trade_agreements.id."
+        }
+      ],
+      "schema_hash": "59fce30c36342f6e9bba72e0422ca22e8be12ebf1efce332f95f3de906146a84",
+      "columns": [
+        {
+          "name": "entity_kind",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "entity_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "source_field",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    {
       "name": "current_memberships",
       "kind": "view",
       "in_duckdb": true,
@@ -1606,6 +1665,49 @@
         "partner",
         "validation",
         "extension"
+      ],
+      "open": true
+    },
+    {
+      "table": "entity_names",
+      "column": "entity_kind",
+      "values": [
+        "country",
+        "intblock",
+        "trade_agreement"
+      ],
+      "open": true
+    },
+    {
+      "table": "entity_names",
+      "column": "name_type",
+      "values": [
+        "primary",
+        "official",
+        "other",
+        "common",
+        "acronym",
+        "native_official",
+        "native_common",
+        "demonym",
+        "former_id"
+      ],
+      "open": true
+    },
+    {
+      "table": "entity_names",
+      "column": "source_field",
+      "values": [
+        "name",
+        "official_name",
+        "other_names",
+        "common_names",
+        "native_names.official",
+        "native_names.common",
+        "demonyms",
+        "acronyms",
+        "countries_aliases",
+        "intblocks_aliases"
       ],
       "open": true
     },

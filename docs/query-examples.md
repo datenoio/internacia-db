@@ -326,6 +326,24 @@ LEFT JOIN intblocks_aliases a ON a.alias = x.id AND a.reason <> 'disambiguated';
 **Expected:** `USAN` → `UNASUR`, `EU` → `EU`. Do not follow `disambiguated` aliases
 blindly: the old ID now names a different organization.
 
+### Look up an entity by any name
+
+`entity_names` is a table, not a view: one row per name of every country, intblock and
+trade agreement, with its `lang`, `name_type` and `source_field`. Normalize both sides of
+the match with the same function:
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Mercosul'))
+ORDER BY ALL;
+```
+
+**Expected:** `intblock` `MERCOSUR` and `trade_agreement` `MERCOSUR`. The same query finds
+`Côte d'Ivoire` (country `CI`, accents ignored), `Congo` (countries `CD` and `CG`) and the
+retired id `USAN` (intblock `UNASUR`, `name_type = 'former_id'`). One name can belong to
+several entities, so keep every candidate and disambiguate by context.
+
 ## Intblocks and membership
 
 Join on `includes[].id` (usually country alpha-2). **`includes[].name` is a display label

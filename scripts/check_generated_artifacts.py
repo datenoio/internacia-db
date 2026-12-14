@@ -23,6 +23,7 @@ import zstandard
 
 from internacia_builder.clean import clean_data
 from internacia_builder.contract import CONTRACT_FILE, file_digest, render_contract, verify_checksums
+from internacia_builder.entity_names import build_entity_name_rows
 from internacia_builder.export import (
     COUNTRIES_LITE_FIELDS,
     INTBLOCKS_LITE_FIELDS,
@@ -44,6 +45,7 @@ from internacia_builder.schemas import (
     get_border_status_schema,
     get_countries_schema,
     get_country_aliases_schema,
+    get_entity_names_schema,
     get_intblocks_schema,
     get_memberships_schema,
     get_trade_agreement_instruments_schema,
@@ -338,6 +340,23 @@ def check_artifacts(datasets_dir: Path, root: Path) -> list[str]:
             _compare(pq.read_table(datasets_dir / f"{name}.parquet").to_pylist(), expected, f"{name}.parquet", problems)
             duck = con.sql(f"SELECT * FROM {name}").to_arrow_table().to_pylist()
             _compare(duck, expected, f"{name}.duckdb", problems)
+        entity_names = build_entity_name_rows(
+            source["countries"],
+            source["intblocks"],
+            source["trade_agreements"],
+            load_intblock_aliases(root),
+            load_country_aliases(root),
+        )
+        expected = _arrow_rows(entity_names, get_entity_names_schema())
+        table = pq.read_table(datasets_dir / "entity_names.parquet")
+        if not table.schema.equals(get_entity_names_schema(), check_metadata=False):
+            problems.append("entity_names.parquet: schema differs from declared export schema")
+        parquet_rows = table.to_pylist()
+        _compare(parquet_rows, expected, "entity_names.parquet", problems)
+        if Counter(map(_canonical, parquet_rows)) == Counter(map(_canonical, expected)) and parquet_rows != expected:
+            problems.append("entity_names.parquet: rows are not sorted by the primary key")
+        duck = con.sql("SELECT * FROM entity_names").to_arrow_table().to_pylist()
+        _compare(duck, expected, "entity_names.duckdb", problems)
         migrations = _arrow_rows(load_attribute_intblock_migrations(root), get_attribute_migration_schema())
         duck = con.sql("SELECT * FROM attribute_intblock_migrations").to_arrow_table().to_pylist()
         _compare(duck, migrations, "attribute_intblock_migrations.duckdb", problems, "retired_id")

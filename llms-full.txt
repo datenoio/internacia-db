@@ -18,10 +18,11 @@ Do NOT expect HDI, GDP, government type, internet penetration, or similar indica
 ## Preferred access (do not parse source YAML unless editing)
 
 - DuckDB: data/datasets/internacia.duckdb (generated, not committed: run `python scripts/builder.py build` or download from the latest GitHub Release)
-  - Tables: countries, intblocks, blocktypes, memberships, _meta, intblocks_aliases, countries_aliases, attribute_intblock_migrations, border_status, trade_agreements, trade_agreement_parties, trade_agreement_instruments
+  - Tables: countries, intblocks, blocktypes, memberships, _meta, intblocks_aliases, countries_aliases, attribute_intblock_migrations, border_status, trade_agreements, trade_agreement_parties, trade_agreement_instruments, entity_names
   - Views: current_memberships, country_currencies, country_languages, country_timezones, country_borders, country_trade_agreements (see docs/data-contract.md)
-- Parquet: data/datasets/{countries,intblocks,blocktypes,memberships}.parquet; trade agreements registry: data/datasets/{trade_agreements,trade_agreement_parties,trade_agreement_instruments}.parquet
+- Parquet: data/datasets/{countries,intblocks,blocktypes,memberships}.parquet; trade agreements registry: data/datasets/{trade_agreements,trade_agreement_parties,trade_agreement_instruments}.parquet; name lookup: data/datasets/entity_names.parquet
 - Membership edges (flattened): data/datasets/memberships.parquet / memberships.csv.zst / DuckDB table memberships
+- Entity names (one row per name of every country, intblock and trade agreement: name, lang, name_type, source_field): data/datasets/entity_names.parquet / DuckDB table entity_names; match with lower(strip_accents(name))
   - Columns: intblock_id, country_code, include_type, status, joined, left, role (route role on pipelines and corridors, else NULL)
 - Plain JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl
 - Compressed JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl.zst (decompress with zstd -d)

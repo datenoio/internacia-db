@@ -13,6 +13,7 @@ from typer.testing import CliRunner
 from internacia_builder import build as builder
 from internacia_builder.clean import clean_data
 from internacia_builder.contract import write_checksums, write_contract
+from internacia_builder.entity_names import build_entity_name_rows
 from internacia_builder.manifest import get_dataset_version
 from internacia_builder.paths import datasets_dir
 
@@ -104,6 +105,8 @@ def artifact_fixture(tmp_path_factory):
         builder.save_aliases([], out, basename=name)
     builder.save_border_status([], out)
     builder.save_trade_agreements([], [], out)
+    entity_names = build_entity_name_rows(source["countries"], source["intblocks"], [], [], [])
+    builder.save_parquet(entity_names, out / "entity_names.parquet", cga.get_entity_names_schema())
     builder.create_duckdb_database(
         source["countries"], source["intblocks"], source["blocktypes"], out / "internacia.duckdb",
         cga.SCHEMAS["countries"](), cga.SCHEMAS["intblocks"](), cga.SCHEMAS["blocktypes"](), source["memberships"],
@@ -111,6 +114,7 @@ def artifact_fixture(tmp_path_factory):
             ("intblocks_aliases", [], cga.get_aliases_schema()),
             ("countries_aliases", [], cga.get_country_aliases_schema()),
             ("attribute_intblock_migrations", [], cga.get_attribute_migration_schema()),
+            ("entity_names", entity_names, cga.get_entity_names_schema()),
         ],
     )
     for name, rows in source.items():
@@ -137,6 +141,7 @@ def test_complete_content_guard_accepts_declared_projections_and_multiline_csv(a
     ("lite", "countries-lite.parquet: content"),
     ("missing_file", "Missing, unreadable"),
     ("view", "current_memberships view: content"),
+    ("entity_name", "entity_names.duckdb: content"),
 ])
 def test_content_guard_rejects_independent_corruption(artifact_fixture, tmp_path, mutation, expected):
     root = tmp_path / "copy"
@@ -148,6 +153,7 @@ def test_content_guard_rejects_independent_corruption(artifact_fixture, tmp_path
         "edge": "UPDATE memberships SET status = 'INVALID'",
         "meta_row": "DELETE FROM _meta WHERE dataset = 'blocktypes'",
         "view": "CREATE OR REPLACE VIEW current_memberships AS SELECT * FROM memberships WHERE false",
+        "entity_name": "UPDATE entity_names SET name = 'corrupt'",
     }
     if mutation in queries:
         with duckdb.connect(str(out / "internacia.duckdb")) as con:
