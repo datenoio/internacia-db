@@ -198,6 +198,14 @@ includes:
   name: Belize
   type: country
   status: member
+- id: CA
+  name: Canada
+  type: country
+  status: former_member
+  joined: '2002-12-17'
+  left: '2012-12-15'
+  note: Ratified on 17 December 2002. Withdrawal notified on 15 December 2011, effective 15 December 2012 under
+    article 27(2).
 - id: CD
   name: Congo, Dem. Rep.
   type: country
@@ -856,8 +864,12 @@ notes: The Kyoto Protocol was adopted on 11 December 1997 at COP 3 in Kyoto and 
   the Protocol's binding target framework, but Kyoto mechanisms and compliance infrastructure remain relevant.
 membership_count: 188
 wikidata_id: Q47359
-last_verified: '2026-07-13'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "UN Treaty Collection, status of treaty XXVII-7-a: participant table and end note 2 (Canada ratification and withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-a&chapter=27&clang=_en"
 - field: description
   source: UNFCCC
   retrieved_at: '2026-07-13'

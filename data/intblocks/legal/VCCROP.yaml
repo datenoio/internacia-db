@@ -374,8 +374,11 @@ includes:
 - id: US
   name: United States
   type: country
-  status: member
-  joined: '1963-04-24'
+  status: former_member
+  joined: '1969-11-24'
+  left: '2005-03-07'
+  note: Signed on 24 April 1963, ratified on 24 November 1969. Withdrawal notified on 7 March 2005. The Protocol has
+    no withdrawal clause and the depositary gives no separate date of effect, so left is the date of receipt.
 - id: UY
   name: Uruguay
   type: country
@@ -403,12 +406,16 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   Collection status table for III-8, retrieved 2026-09-09. Signature-only participants are omitted. Regional
   economic integration organizations (for example the European Union) are recorded in notes rather than
   includes. Country-member count: 71.'
-last_verified: '2026-09-09'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=III-8&chapter=3&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty III-8: participant table and end note 1 (United States ratification and withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=III-8&chapter=3&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'

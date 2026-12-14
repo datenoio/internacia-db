@@ -94,8 +94,11 @@ includes:
 - id: PS
   name: West Bank and Gaza
   type: country
-  status: member
+  status: former_member
   joined: '2018-03-22'
+  left: '2019-01-01'
+  note: Withdrawal notified on 2 September 2018. Under article 17(1) it took effect at the end of the year (the
+    depositary gives 31 December 2018), so left is the first day after it.
 - id: RU
   name: Russian Federation
   type: country
@@ -116,7 +119,7 @@ includes:
   type: country
   status: member
   joined: '2012-09-26'
-membership_count: 16
+membership_count: 15
 topics:
 - key: humanitarian
   name: Humanitarian
@@ -137,16 +140,20 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   per the UN Treaty Collection status table for XIX-48, retrieved 2026-09-09. Signature-only
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
-  16.'
-last_verified: '2026-09-09'
+  15. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XIX-48&chapter=19&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty XIX-48: end note 2 (State of Palestine withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XIX-48&chapter=19&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XIX-48&chapter=19&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

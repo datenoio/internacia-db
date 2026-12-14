@@ -27,6 +27,19 @@ timezones:
 - Europe/Guernsey
 - Europe/Jersey
 native_names: {}
+other_names:
+- id: ar
+  name: جزر القناة الإنجليزية
+- id: zh
+  name: 海峡群岛
+- id: en
+  name: Channel Islands
+- id: fr
+  name: îles Anglo-Normandes
+- id: ru
+  name: Нормандские острова
+- id: es
+  name: Islas del Canal
 common_names:
 - Channel Islands
 borders: []
@@ -70,6 +83,12 @@ provenance:
   retrieved_at: '2026-08-03'
   url: https://github.com/datenoio/internacia-db
   license: CC-BY-4.0
+- field: other_names
+  source: 'Wikidata labels (ar, zh-hans, en, fr, ru, es), cross-checked with World Bank API country names (CHI)'
+  retrieved_at: '2026-12-11'
+  url: https://www.wikidata.org/wiki/Q42314
+  license: CC0
+  note: 'The UN M49 overview no longer lists code 830. World Bank names for CHI match zh, en and es; fr differs only in case (Îles Anglo-Normandes); ar is the Wikidata alias جزر القنال. The World Bank has no ru name.'
 centroid:
   lat: 49.2144
   lng: -2.1312
