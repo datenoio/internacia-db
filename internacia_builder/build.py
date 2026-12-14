@@ -29,6 +29,7 @@ from internacia_builder.clean import (
     clean_data,
 )
 from internacia_builder.contract import write_checksums, write_contract
+from internacia_builder.entity_names import build_entity_name_rows
 from internacia_builder.export import (
     COUNTRIES_LITE_FIELDS,
     INTBLOCKS_LITE_FIELDS,
@@ -82,6 +83,7 @@ from internacia_builder.schemas import (
     get_border_status_schema,
     get_countries_schema,
     get_country_aliases_schema,
+    get_entity_names_schema,
     get_intblocks_schema,
     get_membership_prior_periods_schema,
     get_memberships_schema,
@@ -277,6 +279,12 @@ def build(
         f"   Derived {len(memberships_data)} membership edge(s) and {len(prior_periods_data)} prior period(s)"
     )
 
+    # One row per name variant of every country, intblock and trade agreement.
+    entity_names = build_entity_name_rows(
+        countries_data, intblocks_data, trade_agreements, intblock_aliases, country_aliases
+    )
+    typer.echo(f"   Derived {len(entity_names)} entity name(s)")
+
     # Generate datasets
     typer.echo("\n💾 Generating datasets...\n")
 
@@ -312,6 +320,7 @@ def build(
         )
         save_parquet(blocktypes_data, output_dir / "blocktypes.parquet", schema=blocktypes_schema)
         save_parquet(memberships_data, output_dir / "memberships.parquet", schema=get_memberships_schema())
+        save_parquet(entity_names, output_dir / "entity_names.parquet", schema=get_entity_names_schema())
         save_parquet(countries_lite_rows, output_dir / "countries-lite.parquet")
         save_parquet(intblocks_lite_rows, output_dir / "intblocks-lite.parquet")
         save_memberships_csv(memberships_data, output_dir / "memberships.csv.zst")
@@ -353,6 +362,7 @@ def build(
                     trade_agreement_instruments,
                     get_trade_agreement_instruments_schema(),
                 ),
+                ("entity_names", entity_names, get_entity_names_schema()),
             ],
         )
 

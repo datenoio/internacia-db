@@ -92,6 +92,10 @@ parties:
 - id: MV
   type: country
   role: beneficiary
+  left: '2015-07-16'
+  note: Moved from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) to the list of developing countries by EEC Council Decision No. 35 of 23 April 2015, in force on 16 July 2015, 30
+    days after its publication.
 - id: MW
   type: country
   role: beneficiary
@@ -122,6 +126,12 @@ parties:
 - id: SO
   type: country
   role: beneficiary
+- id: SS
+  type: country
+  role: beneficiary
+  in_force: '2015-07-16'
+  note: Added to the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) by EEC Council Decision No. 35 of 23 April 2015, in force on 16 July 2015.
 - id: ST
   type: country
   role: beneficiary
@@ -149,6 +159,10 @@ parties:
 - id: WS
   type: country
   role: beneficiary
+  left: '2015-07-16'
+  note: Moved from the list of least developed countries (Annex 3 to Customs Union Commission Decision No. 130 of 27 November
+    2009) to the list of developing countries by EEC Council Decision No. 35 of 23 April 2015, in force on 16 July 2015, 30
+    days after its publication.
 - id: YE
   type: country
   role: beneficiary
@@ -157,9 +171,11 @@ parties:
   role: beneficiary
 parent: RU-GSP-2010
 notes: Current beneficiaries are those of the PTA Database version as of 2011-04-01 (49 countries and territories), not checked
-  against the grantor's own list.
+  against the grantor's own list. Graduates of the UN LDC category were checked against the EEC Council decisions that amend
+  Annex 3 to Customs Union Commission Decision No. 130 on 2026-12-11. Their left dates come from those decisions, not the
+  PTA Database.
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, version as of 2011-04-01
@@ -173,3 +189,8 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2011-04-01
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: EEC Council Decision No. 35 of 23 April 2015 (Maldives and Samoa moved to the list of developing countries, South
+    Sudan added to the list of least developed countries), Alta-Soft legal database
+  url: https://www.alta.ru/tamdoc/15sr0035/
+  retrieved_at: '2026-12-11'

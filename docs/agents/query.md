@@ -20,7 +20,8 @@ Works with Cursor, Claude Code, Copilot, Codex, and any agent with file or API a
 | DuckDB (preferred) | `data/datasets/internacia.duckdb` after `python scripts/builder.py build`, or the latest Release asset (exports are not committed) |
 | Parquet | `data/datasets/countries.parquet`, `intblocks.parquet`, `blocktypes.parquet`, `memberships.parquet`, `trade_agreements.parquet`, `trade_agreement_parties.parquet`, `trade_agreement_instruments.parquet` |
 | Version check | `SELECT * FROM _meta;` or `data/datasets/*.manifest.json` |
-| Python SDK (no full checkout) | https://github.com/datenoio/internacia-python (`internacia` 0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x — see [SDK status](../llm-scenarios.md#sdk-status)) |
+| Python SDK (no full checkout) | https://github.com/datenoio/internacia-python (`internacia` 0.7.1 on PyPI reads data contracts 3.x–5.x; `client.countries.normalize` maps messy country values to ISO codes — see [SDK status](../llm-scenarios.md#sdk-status)) |
+| Agent plugin / skill / MCP | [internacia plugin](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia): MCP server `internacia-mcp` and the `internacia` Agent Skills skill (`/plugin install internacia --marketplace datenoio/internacia-python` in Claude Code) |
 | HTTP API | https://github.com/datenoio/internacia-api (**in development**, self-host only; no public hosted instance) |
 
 ## Join keys
@@ -140,6 +141,22 @@ ORDER BY c.agreement_id;
 Field semantics: [ai-consumers.md](../ai-consumers.md#trade-agreements-registry);
 more SQL: [llm-scenarios.md](../llm-scenarios.md#29-trade-agreements-of-a-country).
 
+## Entity linking
+
+`entity_names` has one row per name of every country, intblock and trade agreement: primary,
+official, translated, common, native and acronym forms, demonyms and retired ids. Normalize
+both sides with the same function and return every candidate:
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Mercosul'))
+ORDER BY ALL;
+```
+
+One name can match several entities (`Congo`: CD and CG; `Mercosul`: the MERCOSUR intblock
+and trade agreement). `lang = 'und'` means the source field has no language code.
+
 ## Common mistakes
 
 | Mistake | Correct approach |
@@ -154,6 +171,7 @@ more SQL: [llm-scenarios.md](../llm-scenarios.md#29-trade-agreements-of-a-countr
 | Filter `memberships` on `joined <= '1990'` for a past roster | `SELECT * FROM memberships_as_of('1990-01-01')` (on an attached database: `membership_history`, see [query examples](../query-examples.md#members-on-a-past-date-database-attached-under-another-name)) |
 | Count undated edges as members on a past date | They are `unknown`; the default `memberships_as_of` leaves them out |
 | Read a re-admitted member's earlier membership from `joined` | `joined` is the latest period; earlier periods are in `membership_history` / `membership_prior_periods` |
+| Match a name against `name` only, or unnest each name column | Look it up in `entity_names` |
 | Look for a two-party FTA in `intblocks` | Query `trade_agreements` / `country_trade_agreements`; aliases with `reason = 'moved'` point there |
 
 ## DuckDB struct lists

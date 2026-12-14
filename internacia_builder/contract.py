@@ -12,6 +12,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from internacia_builder.entity_names import ENTITY_KINDS, NAME_TYPES, SOURCE_FIELDS
 from internacia_builder.partial_dates import DATE_BOUND_FIELDS, PRECISIONS, bound_columns
 from internacia_builder.paths import project_root
 from internacia_builder.schemas import (
@@ -27,6 +28,7 @@ from internacia_builder.schemas import (
     get_country_languages_schema,
     get_country_timezones_schema,
     get_country_trade_agreements_schema,
+    get_entity_names_schema,
     get_intblocks_schema,
     get_membership_history_schema,
     get_membership_periods_schema,
@@ -184,6 +186,20 @@ TABLES: list[dict[str, Any]] = [
         "enum_source": "trade_agreements.schema.json",
         # Rows are the items of a record's `instruments` list, defined under `definitions`.
         "enum_definition": "instrument",
+    },
+    {
+        "name": "entity_names",
+        "schema": get_entity_names_schema,
+        "in_duckdb": True,
+        "primary_key": ["entity_kind", "entity_id", "source_field", "lang", "name"],
+        "foreign_keys": [
+            {
+                "columns": ["entity_id"],
+                "references": {"table": "countries", "columns": ["code"]},
+                "note": "Rows with entity_kind 'intblock' reference intblocks.id; rows with entity_kind "
+                "'trade_agreement' reference trade_agreements.id.",
+            },
+        ],
     },
 ]
 
@@ -579,6 +595,9 @@ def _enums(schemas_dir: Path) -> list[dict[str, Any]]:
         "values": ["stated", "inferred", "partial", "unknown"],
         "open": True,
     })
+    enums.append({"table": "entity_names", "column": "entity_kind", "values": ENTITY_KINDS, "open": True})
+    enums.append({"table": "entity_names", "column": "name_type", "values": NAME_TYPES, "open": True})
+    enums.append({"table": "entity_names", "column": "source_field", "values": SOURCE_FIELDS, "open": True})
     return sorted(enums, key=lambda e: (e["table"], e["column"]))
 
 

@@ -172,8 +172,11 @@ includes:
 - id: GB
   name: United Kingdom
   type: country
-  status: member
+  status: former_member
   joined: '1957-08-28'
+  left: '1982-12-24'
+  note: Denunciation received on 24 December 1981, effective 24 December 1982 under article 9(2); it also covered the
+    territories to which the Convention had been extended.
 - id: GH
   name: Ghana
   type: country
@@ -252,8 +255,10 @@ includes:
 - id: LU
   name: Luxembourg
   type: country
-  status: member
+  status: former_member
   joined: '1977-07-22'
+  left: '2008-07-12'
+  note: Denunciation received on 12 July 2007, effective 12 July 2008 under article 9(1).
 - id: LV
   name: Latvia
   type: country
@@ -312,8 +317,11 @@ includes:
 - id: NL
   name: Netherlands
   type: country
-  status: member
+  status: former_member
   joined: '1966-08-08'
+  left: '1993-01-16'
+  note: Denunciation for the Kingdom in Europe, the Netherlands Antilles and Aruba received on 16 January 1992,
+    effective 16 January 1993 under article 9(1).
 - id: 'NO'
   name: Norway
   type: country
@@ -434,15 +442,12 @@ includes:
   type: country
   status: member
   joined: '1998-12-01'
-membership_count: 78
+membership_count: 75
 topics:
 - key: human_rights
   name: Human Rights
 - key: law
   name: Law
-acronyms:
-- lang: en
-  value: NATIONALITYMARRIED
 official_documents:
 - url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVI-2&chapter=16&clang=_en
   type: document
@@ -451,16 +456,20 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   per the UN Treaty Collection status table for XVI-2, retrieved 2026-09-09. Signature-only
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
-  78.'
-last_verified: '2026-09-09'
+  75. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVI-2&chapter=16&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty XVI-2: end notes 7, 8 and 10 (United Kingdom, Luxembourg and Netherlands denunciations)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVI-2&chapter=16&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVI-2&chapter=16&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

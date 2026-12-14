@@ -128,8 +128,10 @@ includes:
 - id: BY
   name: Belarus
   type: country
-  status: member
+  status: former_member
   joined: '1992-09-30'
+  left: '2023-02-08'
+  note: Denunciation notified on 8 November 2022, effective 8 February 2023 under article 12(1).
 - id: CA
   name: Canada
   type: country
@@ -323,8 +325,11 @@ includes:
 - id: JM
   name: Jamaica
   type: country
-  status: member
+  status: former_member
   joined: '1975-10-03'
+  left: '1998-01-23'
+  note: Denunciation notified on 23 October 1997; under article 12(1) it took effect three months later, on 23 January
+    1998.
 - id: KG
   name: Kyrgyz Republic
   type: country
@@ -659,8 +664,6 @@ topics:
   name: Law
 acronyms:
 - lang: en
-  value: ICCPROP1
-- lang: en
   value: OP-ICCPR
 - lang: en
   value: ICCPR-OP1
@@ -685,6 +688,14 @@ provenance:
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty IV-5: end notes 3 and 6 (Jamaica and Belarus denunciations)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en"
+- field: includes
+  source: "Optional Protocol to the ICCPR, article 12(1): denunciation takes effect three months after receipt (UNTS vol. 999, I-14668)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf"
 - field: membership_count
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
