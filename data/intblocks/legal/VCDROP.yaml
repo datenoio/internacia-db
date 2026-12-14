@@ -384,9 +384,12 @@ includes:
 - id: US
   name: United States
   type: country
-  status: member
+  status: former_member
   joined: '1972-11-13'
-membership_count: 71
+  left: '2018-10-12'
+  note: Withdrawal notified on 12 October 2018. The Protocol has no withdrawal clause and the depositary gives no
+    separate date of effect, so left is the date of receipt.
+membership_count: 70
 topics:
 - key: law
   name: Law
@@ -402,16 +405,20 @@ official_documents:
 notes: 'States parties (members) are countries that have ratified, acceded, or succeeded per the UN Treaty
   Collection status table for III-5, retrieved 2026-09-09. Signature-only participants are omitted. Regional
   economic integration organizations (for example the European Union) are recorded in notes rather than
-  includes. Country-member count: 71.'
-last_verified: '2026-09-09'
+  includes. Country-member count: 70. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=III-5&chapter=3&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty III-5: end note 10 (United States withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=III-5&chapter=3&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=III-5&chapter=3&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text
