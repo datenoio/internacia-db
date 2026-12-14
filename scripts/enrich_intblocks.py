@@ -106,8 +106,31 @@ def normalize(text: str) -> str:
 
 
 def is_acronym(value: str) -> bool:
+    if mixes_cjk_and_latin_capitals(value):
+        return False
     v = value.strip()
     return 2 <= len(v) <= 12 and v == v.upper() and any(c.isalpha() for c in v) and " " not in v
+
+
+# Unicode character name prefixes of Chinese, Japanese and Korean letters.
+CJK_NAME_PREFIXES = (
+    "CJK UNIFIED IDEOGRAPH",
+    "CJK COMPATIBILITY IDEOGRAPH",
+    "HIRAGANA",
+    "KATAKANA",
+    "HALFWIDTH KATAKANA",
+    "HANGUL",
+)
+
+
+def mixes_cjk_and_latin_capitals(value: str) -> bool:
+    """True for Chinese, Japanese or Korean text with Latin capitals (G8工业国集团, UKUSA協定).
+
+    Such a string is a name built around an acronym, not an acronym: the capitals make it look
+    upper-case to the acronym test.
+    """
+    names = [unicodedata.name(c, "") for c in value]
+    return any(n.startswith(CJK_NAME_PREFIXES) for n in names) and any("LATIN CAPITAL LETTER" in n for n in names)
 
 
 def is_templated(description: str) -> bool:
@@ -350,27 +373,74 @@ def acronym_lang(code: str) -> str | None:
     return primary
 
 
-def wikidata_short_names(entity: dict[str, Any]) -> list[tuple[str, str]]:
-    """(lang, value) of the entity's short name (P1813) statements, deprecated ones excluded."""
+def short_name_statements(entity: dict[str, Any]) -> list[tuple[str, str]]:
+    """(Wikidata language code, value) of the entity's short name (P1813) statements.
+
+    Deprecated statements are excluded, as are "some value" and "no value" statements.
+    """
     out: list[tuple[str, str]] = []
     for stmt in (entity.get("claims") or {}).get(SHORT_NAME_PROPERTY) or []:
         if stmt.get("rank") == "deprecated":
             continue
         try:
             value = stmt["mainsnak"]["datavalue"]["value"]
-            lang = acronym_lang(str(value["language"]))
+            code = str(value["language"]).strip().lower()
             text = str(value["text"]).strip()
         except (KeyError, TypeError):  # "some value" / "no value" snaks have no datavalue
             continue
-        if lang and text:
-            out.append((lang, text))
+        if code and text:
+            out.append((code, text))
     return out
 
 
+def wikidata_short_names(entity: dict[str, Any]) -> list[tuple[str, str]]:
+    """(lang, value) of the entity's short names, each under its mapped acronym `lang`."""
+    return [(lang, text) for code, text in short_name_statements(entity) if (lang := acronym_lang(code))]
+
+
+def short_name_languages(entity: dict[str, Any]) -> dict[str, set[str]]:
+    """Each short name value with the primary language subtags of its statements (`sr-cyrl` as `sr`)."""
+    out: dict[str, set[str]] = {}
+    for code, text in short_name_statements(entity):
+        out.setdefault(text, set()).add(code.split("-", 1)[0])
+    return out
+
+
+def short_name_elsewhere(value: str, lang: str, short_name_langs: dict[str, set[str]]) -> bool:
+    """True when the item's short names give `value` only under languages other than `lang`.
+
+    NATO's `ru` aliases include `OTAN` and `NATO`, but its short names give `OTAN` under fr, es,
+    ca and pt and `NATO` under en, nb, nn and it: both are foreign acronyms filed under `ru`. A
+    value with no short name statement, or with one in `mul`, `und`, `zxx` or `mis`, is no
+    evidence either way.
+    """
+    langs = short_name_langs.get(value.strip())
+    return bool(langs) and lang not in langs and langs.isdisjoint(NO_LANGUAGE_CODES)
+
+
+def acronym_alias_values(aliases: dict[str, Any], lang: str) -> list[str]:
+    """Alias values read for an acronym `lang`; `zh` reads the Simplified (`zh-hans`, `zh-cn`) lists only.
+
+    The Wikidata `zh` alias list mixes Simplified, Traditional and Japanese forms (北約, UKUSA協定).
+    """
+    sources = SIMPLIFIED_CHINESE_LABELS if lang == "zh" else (lang,)
+    return [str(alias.get("value") or "") for source in sources for alias in aliases.get(source) or []]
+
+
 def enrich_acronyms(record: dict[str, Any], entity: dict[str, Any]) -> bool:
-    """Add acronym-like aliases (UN languages) and short names (P1813, any language)."""
+    """Add acronym-like aliases (UN languages) and short names (P1813, any language).
+
+    An alias is skipped under a language when the item's short names give it only under other
+    languages (see `short_name_elsewhere`).
+    """
     aliases = entity.get("aliases") or {}
-    candidates = [(lang, str(alias.get("value") or "")) for lang in UN_LANGS for alias in aliases.get(lang) or []]
+    short_name_langs = short_name_languages(entity)
+    candidates = [
+        (lang, value)
+        for lang in UN_LANGS
+        for value in acronym_alias_values(aliases, lang)
+        if not short_name_elsewhere(value, lang, short_name_langs)
+    ]
     candidates += wikidata_short_names(entity)
     existing = record.get("acronyms") or []
     have = {(str(a.get("lang")), str(a.get("value"))) for a in existing if isinstance(a, dict)}

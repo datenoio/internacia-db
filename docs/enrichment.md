@@ -182,7 +182,12 @@ dependency) to reject Traditional characters, other Chinese ids and repeated nam
 
 `enrich_intblocks.py` adds acronyms from two Wikidata sources. Aliases in the UN languages and
 `de` and `pt` count when they pass the acronym test (`is_acronym`: short, no space, unchanged by
-upper-casing). The short name (P1813) statements of the item count in any language, because each
+upper-casing, and not Chinese, Japanese or Korean text with Latin capitals such as `G8工业国集团`).
+`zh` aliases come from the `zh-hans` and `zh-cn` alias lists only; the `zh` list mixes Simplified,
+Traditional and Japanese forms. An alias is skipped under a language when the item's short names
+give the same value only under other languages: NATO's `ru` aliases include `OTAN` and `NATO`, but
+its short names give `OTAN` in `fr`, `es`, `ca` and `pt` and `NATO` in `en`, `nb`, `nn` and `it`. A
+value with no short name, or with one in `mul`, is not affected. The short name (P1813) statements of the item count in any language, because each
 value carries its own language (`IMF`: `XVF` in `tt`, `ММФ` in `sr-cyrl`, `IMA` in `de`). A short
 name must pass the same test and goes under the statement's language with script and region
 subtags dropped (`sr-cyrl` and `sr-latn` to `sr`, `uz-latn` to `uz`). `zh-hans` and `zh-cn` become
