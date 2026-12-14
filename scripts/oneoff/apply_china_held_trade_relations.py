@@ -101,6 +101,21 @@ add("CNVN-TRA", "1531876656589", "/tykfiles/20180718/1531876656602.pdf", "VN",
          "Trade as the proposing body.")
 
 
+NZ_DB = ("https://web.archive.org/web/20230218213125/https://www.treaties.mfat.govt.nz/search/details/t/660/c_1")
+add("CNNZ-TRA", "1531876485009", "/tykfiles/20180718/1531876485021.pdf", "NZ", trade("New Zealand"),
+    "中华人民共和国政府和新西兰政府贸易协定", "1973-10-09", "1973-10-09", "Beijing", unts="I-15831",
+    status_src=("Ministry of Foreign Affairs and Trade of New Zealand, New Zealand Treaties Online (Wayback Machine "
+                "capture of 18 February 2023)", NZ_DB),
+    extra_links=[(NZ_DB, "website"), (unts_page("08000002800fcf2b"), "website")],
+    note="New Zealand treaty B1973/14, NZTS 1973 No 12. In force from signature for three years, then until six "
+         "months after either party gives notice of termination. It does not apply to the Cook Islands, Niue or "
+         "Tokelau unless New Zealand extends it to them. An exchange of letters of 1 May 1976 added a "
+         "most-favoured-nation article. New Zealand Treaties Online, the Ministry of Foreign Affairs and Trade's "
+         "treaty register, recorded it as in force with no termination date in its last capture (18 February "
+         "2023); the site is no longer online. The 2008 China-New Zealand free trade agreement keeps the parties' "
+         "rights under other agreements and does not end it.")
+UNTS["CNNZ-TRA"] = (UNTC, unts_page("08000002800fcf2b"))
+
 AR_DB = "https://tratados.cancilleria.gob.ar/tratado_ficha.php?id=lKGlng=="
 AR_SRC = ("Ministry of Foreign Affairs of Argentina, Biblioteca Digital de Tratados", AR_DB)
 add("ARCN-TRA", "1531876516516", "/tykfiles/20180718/1531876516528.pdf", "AR", trade("the Argentine Republic"),
