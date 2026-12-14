@@ -25,6 +25,13 @@ renaming a value, or narrowing an enum, is MAJOR. A field or resource is first m
 MAJOR; MAJOR changes are batched, at most once or twice a year. The machine-readable
 form of these rules is [`contract.json`](data-contract.md).
 
+Macros in `internacia.duckdb` (`memberships_as_of`, `partial_date_*`) are part of the
+contract too. Adding a macro, or a macro parameter with a default, is MINOR. Removing or
+renaming a macro or a parameter, or changing the rows or values a macro returns for the
+same data, is MAJOR. Adding a type to the logical type grammar is MINOR and raises the
+grammar version (`internacia-logical-types/2` added `date`); existing type strings and
+hashes stay valid.
+
 `schema_hash` (manifests, sidecars, `_meta`, `contract.json`) is the SHA-256 of the
 canonical column list of a table — name, logical type and nullability, in column order
 — and does not depend on the pyarrow or DuckDB version; see
@@ -87,7 +94,7 @@ repository. Prefer:
    the repository commits only a few text descriptors (such as `contract.json`),
    so query a Release asset or a local `python scripts/builder.py build`
 2. [internacia-python](https://github.com/datenoio/internacia-python) — `internacia`
-   0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x; see
+   0.7.1 on PyPI reads data contracts 3.x to 5.x; see
    [SDK status](llm-scenarios.md#sdk-status)
 3. Self-host internacia-api only for experiments until it has a release
 

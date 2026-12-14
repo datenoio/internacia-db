@@ -128,8 +128,10 @@ includes:
 - id: BY
   name: Belarus
   type: country
-  status: member
+  status: former_member
   joined: '1992-09-30'
+  left: '2023-02-08'
+  note: Denunciation notified on 8 November 2022, effective 8 February 2023 under article 12(1).
 - id: CA
   name: Canada
   type: country
@@ -285,6 +287,11 @@ includes:
   type: country
   status: member
   joined: '1999-01-05'
+  prior_periods:
+  - joined: '1993-05-10'
+    left: '1999-01-05'
+    note: Denounced on 5 January 1999 with effect from 5 April 1999 and re-acceded with a reservation the same day, so
+      participation did not lapse; the period ends at the re-accession.
 - id: HN
   name: Honduras
   type: country
@@ -318,8 +325,11 @@ includes:
 - id: JM
   name: Jamaica
   type: country
-  status: member
+  status: former_member
   joined: '1975-10-03'
+  left: '1998-01-23'
+  note: Denunciation notified on 23 October 1997; under article 12(1) it took effect three months later, on 23 January
+    1998.
 - id: KG
   name: Kyrgyz Republic
   type: country
@@ -598,8 +608,14 @@ includes:
 - id: TT
   name: Trinidad and Tobago
   type: country
-  status: member
-  joined: '1980-11-14'
+  status: former_member
+  joined: '1998-08-26'
+  left: '2000-06-27'
+  note: Acceded on 14 November 1980; denounced the Protocol with effect from 26 August 1998 and re-acceded with a
+    reservation that day; denounced it again with effect from 27 June 2000.
+  prior_periods:
+  - joined: '1980-11-14'
+    left: '1998-08-26'
 - id: UA
   name: Ukraine
   type: country
@@ -640,15 +656,13 @@ includes:
   type: country
   status: member
   joined: '1984-04-10'
-membership_count: 119
+membership_count: 116
 topics:
 - key: human_rights
   name: Human Rights
 - key: law
   name: Law
 acronyms:
-- lang: en
-  value: ICCPROP1
 - lang: en
   value: OP-ICCPR
 - lang: en
@@ -663,16 +677,28 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   per the UN Treaty Collection status table for IV-5, retrieved 2026-09-09. Signature-only
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
-  119.'
-last_verified: '2026-09-09'
+  116. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "UN Treaty Collection, status of treaty IV-5: end notes 1 and 2 (Trinidad and Tobago and Guyana denunciations and re-accessions)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en"
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty IV-5: end notes 3 and 6 (Jamaica and Belarus denunciations)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en"
+- field: includes
+  source: "Optional Protocol to the ICCPR, article 12(1): denunciation takes effect three months after receipt (UNTS vol. 999, I-14668)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

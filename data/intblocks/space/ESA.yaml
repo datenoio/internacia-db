@@ -20,18 +20,22 @@ includes:
   name: Norway
   type: country
   status: member
+  joined: '1986-12-30'
 - id: IE
   name: Ireland
   type: country
   status: member
+  joined: '1980-12-10'
 - id: ES
   name: Spain
   type: country
   status: member
+  joined: '1980-10-30'
 - id: BE
   name: Belgium
   type: country
   status: member
+  joined: '1980-10-30'
 - id: LU
   name: Luxembourg
   type: country
@@ -40,26 +44,32 @@ includes:
   name: Finland
   type: country
   status: member
+  joined: '1995-01-01'
 - id: SE
   name: Sweden
   type: country
   status: member
+  joined: '1980-10-30'
 - id: DK
   name: Denmark
   type: country
   status: member
+  joined: '1980-10-30'
 - id: PL
   name: Poland
   type: country
   status: member
+  joined: '2012-11-19'
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '1980-10-30'
 - id: CH
   name: Switzerland
   type: country
   status: member
+  joined: '1980-10-30'
 - id: GR
   name: Greece
   type: country
@@ -68,46 +78,57 @@ includes:
   name: Portugal
   type: country
   status: member
+  joined: '2000-11-14'
 - id: FR
   name: France
   type: country
   status: member
+  joined: '1980-10-30'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '1980-10-30'
 - id: DE
   name: Germany
   type: country
   status: member
+  joined: '1980-10-30'
 - id: CZ
   name: Czech Republic
   type: country
   status: member
+  joined: '2008-11-12'
 - id: RO
   name: Romania
   type: country
   status: member
+  joined: '2011-12-22'
 - id: AT
   name: Austria
   type: country
   status: member
+  joined: '1986-12-30'
 - id: EE
   name: Estonia
   type: country
   status: member
+  joined: '2015-09-01'
 - id: HU
   name: Hungary
   type: country
   status: member
+  joined: '2015-11-04'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '1980-10-30'
 - id: SI
   name: Slovenia
   type: country
   status: member
+  joined: '2025-01-01'
 - id: CY
   name: Cyprus
   type: country
@@ -156,26 +177,14 @@ acronyms:
   value: ESA
 - lang: en
   value: ASE
-- lang: en
+- lang: sl
   value: EVA
 - lang: ar
   value: إيسا
 - lang: ar
   value: روزاتا
 - lang: zh
-  value: 歐洲太空局
-- lang: zh
-  value: 欧洲太空总署
-- lang: zh
-  value: 欧洲航天局
-- lang: zh
-  value: 欧洲宇航机构
-- lang: zh
-  value: 欧洲宇航局
-- lang: zh
   value: 欧空局
-- lang: zh
-  value: 歐洲太空總署
 - lang: fr
   value: ASE
 - lang: ru
@@ -215,8 +224,20 @@ other_names:
   name: Европейское космическое агентство
 - id: zh
   name: 欧洲空间局
-last_verified: '2026-10-22'
+- id: zh
+  name: 欧洲太空总署
+- id: zh
+  name: 欧洲航天局
+- id: zh
+  name: 欧洲宇航机构
+- id: zh
+  name: 欧洲宇航局
+last_verified: '2026-12-10'
 provenance:
+- field: includes
+  source: "Treaty Database of the Netherlands - Convention for the establishment of a European Space Agency, parties"
+  retrieved_at: "2026-12-10"
+  url: "https://treatydatabase.overheid.nl/en/Treaty/Details/002048_p.html"
 - field: includes
   source: European Space Agency
   retrieved_at: '2026-10-22'

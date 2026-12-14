@@ -35,6 +35,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2014-02-28'
+  note: Left the UN LDC category on 2023-12-13. Still in Article 1 of Decreto 1.432 of 2013 as replaced by Decreto 1.501 (Diario
+    Oficial, 23 April 2024), the current text on 2026-12-11.
 - id: CD
   type: country
   role: beneficiary
@@ -67,6 +69,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2014-02-28'
+  left: '2024-04-23'
+  note: Dropped from the list in Article 1 of Decreto 1.432 of 2013 (Hacienda) by Decreto 1.501 of 23 October 2023, published
+    in the Diario Oficial on 23 April 2024.
 - id: GW
   type: country
   role: beneficiary
@@ -91,6 +96,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2014-02-28'
+  note: Left the UN LDC category on 2026-11-24. Still in Article 1 of Decreto 1.432 of 2013 as replaced by Decreto 1.501 (Diario
+    Oficial, 23 April 2024), the current text on 2026-12-11.
 - id: LR
   type: country
   role: beneficiary
@@ -163,6 +170,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2014-02-28'
+  note: Left the UN LDC category on 2024-12-13. Still in Article 1 of Decreto 1.432 of 2013 as replaced by Decreto 1.501 (Diario
+    Oficial, 23 April 2024), the current text on 2026-12-11.
 - id: TD
   type: country
   role: beneficiary
@@ -191,11 +200,16 @@ parties:
   type: country
   role: beneficiary
   in_force: '2014-02-28'
+  left: '2024-04-23'
+  note: Dropped from the list in Article 1 of Decreto 1.432 of 2013 (Hacienda) by Decreto 1.501 of 23 October 2023, published
+    in the Diario Oficial on 23 April 2024.
 - id: WS
   type: country
   role: beneficiary
   in_force: '2014-02-28'
-  left: '2020-10-06'
+  left: '2017-06-29'
+  note: Dropped from the list in Article 1 of Decreto 1.432 of 2013 (Hacienda) by Decreto 508 of 2 May 2017, published in
+    the Diario Oficial on 29 June 2017. The PTA Database lists it until 2020.
 - id: YE
   type: country
   role: beneficiary
@@ -211,9 +225,11 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-1
   2014-02-28 to 2020-10-06: in_force is the date of the version that first lists a beneficiary (those listed on 2014-02-28,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 1 former beneficiary is included. Notified under paragraph 1(b) of the Transparency Mechanism
-  for PTAs (WT/L/806).'
+  for PTAs (WT/L/806). Graduates of the UN LDC category were checked against Decreto 1.432 of 2013 (Hacienda), which lists
+  the beneficiaries under Ley 20.690, and its amending decrees on 2026-12-11. Their left dates are the Diario Oficial publication
+  dates of those decrees, not PTA Database dates.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2014-02-28 to 2020-10-06
@@ -227,3 +243,15 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Decreto 1.432 de 2013 (Ministerio de Hacienda), Ley Chile
+  url: https://www.bcn.cl/leychile/navegar?idNorma=1059781
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Decreto 508 de 2017 (Ministerio de Hacienda), Diario Oficial 2017-06-29
+  url: https://www.bcn.cl/leychile/navegar?idNorma=1104622
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Decreto 1.501 de 2023 (Ministerio de Hacienda), Diario Oficial 2024-04-23
+  url: https://www.bcn.cl/leychile/navegar?idNorma=1202820
+  retrieved_at: '2026-12-11'

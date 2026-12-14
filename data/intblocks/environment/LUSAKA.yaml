@@ -71,22 +71,21 @@ includes:
 - id: UG
   name: Uganda
   type: country
-  status: member
+  status: former_member
   joined: '1996-04-12'
+  left: '2021-09-10'
+  note: Withdrawal notified on 10 September 2020, effective 10 September 2021 under article 14.
 - id: ZM
   name: Zambia
   type: country
   status: member
   joined: '1995-11-09'
-membership_count: 7
+membership_count: 6
 topics:
 - key: environment
   name: Environment
 - key: law
   name: Law
-acronyms:
-- lang: en
-  value: LUSAKA
 official_documents:
 - url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-11&chapter=27&clang=_en
   type: document
@@ -94,16 +93,20 @@ official_documents:
 notes: 'States parties (members) are countries that have ratified, acceded, or succeeded per the UN Treaty
   Collection status table for XXVII-11, retrieved 2026-09-09. Signature-only participants are omitted.
   Regional economic integration organizations (for example the European Union) are recorded in notes rather
-  than includes. Country-member count: 7.'
-last_verified: '2026-09-09'
+  than includes. Country-member count: 6. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-11&chapter=27&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty XXVII-11: end note 1 (Uganda withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-11&chapter=27&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-11&chapter=27&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

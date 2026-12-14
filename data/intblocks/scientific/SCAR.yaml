@@ -32,194 +32,242 @@ includes:
   name: Argentina
   type: country
   status: member
+  joined: '1958-02-03'
 - id: AU
   name: Australia
   type: country
   status: member
+  joined: '1958-02-03'
 - id: BE
   name: Belgium
   type: country
   status: member
+  joined: '1958-02-03'
 - id: BR
   name: Brazil
   type: country
   status: member
+  joined: '1984-10-01'
 - id: BG
   name: Bulgaria
   type: country
   status: member
+  joined: '1995-03-05'
 - id: CA
   name: Canada
   type: country
   status: member
+  joined: '1994-09-05'
 - id: CL
   name: Chile
   type: country
   status: member
+  joined: '1958-02-03'
 - id: CN
   name: China
   type: country
   status: member
+  joined: '1986-06-23'
 - id: EC
   name: Ecuador
   type: country
   status: member
+  joined: '1988-09-12'
 - id: FI
   name: Finland
   type: country
   status: member
+  joined: '1988-07-01'
 - id: FR
   name: France
   type: country
   status: member
+  joined: '1958-02-03'
 - id: DE
   name: Germany
   type: country
   status: member
+  joined: '1980-10-20'
 - id: IN
   name: India
   type: country
   status: member
+  joined: '1984-10-01'
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '1987-05-19'
 - id: JP
   name: Japan
   type: country
   status: member
+  joined: '1958-02-03'
 - id: KR
   name: Korea, Rep.
   type: country
   status: member
+  joined: '1987-12-18'
 - id: MY
   name: Malaysia
   type: country
   status: member
+  joined: '2004-10-04'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '1987-05-20'
 - id: NZ
   name: New Zealand
   type: country
   status: member
+  joined: '1958-02-03'
 - id: 'NO'
   name: Norway
   type: country
   status: member
+  joined: '1958-02-03'
 - id: PE
   name: Peru
   type: country
   status: member
+  joined: '1987-04-14'
 - id: PL
   name: Poland
   type: country
   status: member
+  joined: '1978-05-22'
 - id: PT
   name: Portugal
   type: country
   status: member
+  joined: '2006-07-17'
 - id: RU
   name: Russian Federation
   type: country
   status: member
+  joined: '1958-02-03'
 - id: ZA
   name: South Africa
   type: country
   status: member
+  joined: '1958-02-03'
 - id: ES
   name: Spain
   type: country
   status: member
+  joined: '1987-01-15'
 - id: SE
   name: Sweden
   type: country
   status: member
+  joined: '1987-03-24'
 - id: CH
   name: Switzerland
   type: country
   status: member
+  joined: '1987-06-16'
 - id: UA
   name: Ukraine
   type: country
   status: member
+  joined: '1994-09-05'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '1958-02-03'
 - id: US
   name: United States
   type: country
   status: member
+  joined: '1958-02-03'
 - id: UY
   name: Uruguay
   type: country
   status: member
+  joined: '1987-07-29'
 - id: AT
   name: Austria
   type: country
   status: associate_member
+  joined: '2016-08-29'
 - id: BY
   name: Belarus
   type: country
   status: associate_member
+  joined: '2018-06-25'
 - id: CO
   name: Colombia
   type: country
   status: member
+  joined: '2016-08-29'
 - id: CZ
   name: Czech Republic
   type: country
   status: member
+  joined: '2014-09-01'
 - id: DK
   name: Denmark
   type: country
   status: associate_member
+  joined: '2006-07-17'
 - id: IR
   name: Iran, Islamic Rep.
   type: country
   status: associate_member
+  joined: '2014-09-01'
 - id: MC
   name: Monaco
   type: country
   status: associate_member
+  joined: '2010-08-09'
 - id: PK
   name: Pakistan
   type: country
   status: associate_member
+  joined: '1992-06-15'
 - id: RO
   name: Romania
   type: country
   status: associate_member
+  joined: '2008-07-14'
 - id: TH
   name: Thailand
   type: country
   status: associate_member
+  joined: '2016-08-29'
 - id: TR
   name: Türkiye
   type: country
   status: member
+  joined: '2016-08-29'
 - id: VE
   name: Venezuela, RB
   type: country
   status: associate_member
+  joined: '2012-07-23'
 - id: LU
   name: Luxembourg
   type: country
   status: associate_member
+  joined: '2022-09-05'
 - id: MX
   name: Mexico
   type: country
   status: associate_member
+  joined: '2021-03-23'
 - id: AE
   name: United Arab Emirates
   type: country
   status: associate_member
+  joined: '2026-08-17'
 - id: CR
   name: Costa Rica
   type: country
   status: associate_member
+  joined: '2026-08-17'
 membership_count: 48
 geographic_scope: global
 regions:
@@ -228,8 +276,9 @@ description: Thematic organization of the International Science Council (ISC) th
   international scientific research in Antarctica and the Southern Ocean, and provides independent scientific advice to the
   Antarctic Treaty Consultative Meetings.
 legal_status: non-governmental
-notes: Comprises 32 full members and 12 associate members. Organizes biennial Open Science Conferences to facilitate collaboration
-  among scientists worldwide.
+notes: Comprises 35 full members and 13 associate members (SCAR's table of Members, December 2026). Organizes biennial Open Science
+  Conferences to facilitate collaboration among scientists worldwide. joined is the start of the current, unbroken membership,
+  associate or full, from that table; Colombia's first associate membership (1990-1995) lapsed.
 tags:
 - SCAR
 - antarctic
@@ -261,10 +310,14 @@ other_names:
 - id: ru
   name: Научный комитет по изучению Антарктики
 - id: zh
-  name: 南極研究科學委員會
+  name: 南极研究科学委员会
 wikidata_id: Q1510361
-last_verified: '2026-10-22'
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "SCAR - Members"
+  retrieved_at: "2026-12-12"
+  url: "https://scar.org/about-us/members"
 - field: includes
   source: SCAR
   retrieved_at: '2026-10-22'

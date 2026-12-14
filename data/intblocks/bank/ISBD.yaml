@@ -104,18 +104,22 @@ includes:
   name: Afghanistan
   type: country
   status: member
+  joined: '1976'
 - id: AL
   name: Albania
   type: country
   status: member
+  joined: '1993'
 - id: DZ
   name: Algeria
   type: country
   status: member
+  joined: '1974-08-12'
 - id: AZ
   name: Azerbaijan
   type: country
   status: member
+  joined: '1992'
 - id: BH
   name: Bahrain
   type: country
@@ -124,6 +128,7 @@ includes:
   name: Bangladesh
   type: country
   status: member
+  joined: '1974'
 - id: BJ
   name: Benin
   type: country
@@ -132,10 +137,12 @@ includes:
   name: Brunei Darussalam
   type: country
   status: member
+  joined: '1986-04-03'
 - id: BF
   name: Burkina Faso
   type: country
   status: member
+  joined: '1978'
 - id: CM
   name: Cameroon
   type: country
@@ -160,6 +167,7 @@ includes:
   name: Egypt, Arab Rep.
   type: country
   status: member
+  joined: '1974'
 - id: GA
   name: Gabon
   type: country
@@ -172,6 +180,7 @@ includes:
   name: Guinea
   type: country
   status: member
+  joined: '1974-08'
 - id: GW
   name: Guinea-Bissau
   type: country
@@ -180,6 +189,7 @@ includes:
   name: Guyana
   type: country
   status: member
+  joined: '2016-07'
 - id: ID
   name: Indonesia
   type: country
@@ -188,6 +198,7 @@ includes:
   name: Iran, Islamic Rep.
   type: country
   status: member
+  joined: '1989-03'
 - id: IQ
   name: Iraq
   type: country
@@ -200,14 +211,17 @@ includes:
   name: Kazakhstan
   type: country
   status: member
+  joined: '1995-11-30'
 - id: KW
   name: Kuwait
   type: country
   status: member
+  joined: '1974-08-12'
 - id: KG
   name: Kyrgyz Republic
   type: country
   status: member
+  joined: '1993-11-03'
 - id: LB
   name: Lebanon
   type: country
@@ -216,14 +230,17 @@ includes:
   name: Libya
   type: country
   status: member
+  joined: '1974-08-24'
 - id: MY
   name: Malaysia
   type: country
   status: member
+  joined: '1974-08'
 - id: MV
   name: Maldives
   type: country
   status: member
+  joined: '1980'
 - id: ML
   name: Mali
   type: country
@@ -232,6 +249,7 @@ includes:
   name: Mauritania
   type: country
   status: member
+  joined: '1974-08'
 - id: MA
   name: Morocco
   type: country
@@ -248,6 +266,7 @@ includes:
   name: Nigeria
   type: country
   status: member
+  joined: '2005-06-15'
 - id: OM
   name: Oman
   type: country
@@ -256,6 +275,7 @@ includes:
   name: Pakistan
   type: country
   status: member
+  joined: '1974-08-12'
 - id: PS
   name: West Bank and Gaza
   type: country
@@ -284,18 +304,22 @@ includes:
   name: Sudan
   type: country
   status: member
+  joined: '1974-08-12'
 - id: SR
   name: Suriname
   type: country
   status: member
+  joined: '1997'
 - id: SY
   name: Syrian Arab Republic
   type: country
   status: member
+  joined: '1975-09-09'
 - id: TJ
   name: Tajikistan
   type: country
   status: member
+  joined: '1996-11-27'
 - id: TG
   name: Togo
   type: country
@@ -304,6 +328,7 @@ includes:
   name: Tunisia
   type: country
   status: member
+  joined: '1974-08-12'
 - id: TR
   name: Türkiye
   type: country
@@ -312,6 +337,7 @@ includes:
   name: Turkmenistan
   type: country
   status: member
+  joined: '1994-11'
 - id: UG
   name: Uganda
   type: country
@@ -324,6 +350,7 @@ includes:
   name: Uzbekistan
   type: country
   status: member
+  joined: '2003'
 - id: YE
   name: Yemen, Rep.
   type: country
@@ -339,8 +366,9 @@ wikidata_id: Q41230
 notes: South-South multilateral development finance institution with 57 OIC member-state shareholders across four continents.
   Opened with 22 founding members in 1975; membership has grown to 57. IsDB Group comprises five entities (IsDB, IsDB Institute,
   ICD, ICIEC, ITFC). Holds AAA credit ratings from S&P, Moody's, and Fitch; Saudi Arabia is the largest shareholder (~22.5%
-  paid-up capital). Observer at the United Nations General Assembly.
-last_verified: '2026-07-12'
+  paid-up capital). Observer at the United Nations General Assembly. joined is the date, month or year of joining given on
+  the member's page of the IsDB site; about half the pages give none.
+last_verified: '2026-12-12'
 other_names:
 - id: ar
   name: البنك الإسلامي للتنمية
@@ -357,8 +385,12 @@ other_names:
 - id: ru
   name: Исламский банк развития
 - id: zh
-  name: 伊斯蘭開發銀行
+  name: 伊斯兰开发银行
 provenance:
+- field: includes
+  source: "Islamic Development Bank - Member Countries, country pages"
+  retrieved_at: "2026-12-12"
+  url: "https://www.isdb.org/isdb-member-countries"
 - field: description
   source: official sources
   retrieved_at: '2026-07-12'

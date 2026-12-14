@@ -53,7 +53,7 @@ For consumption contracts and join keys, see [ai-consumers.md](ai-consumers.md).
 | `rail_gauges` | array |  | yes | Railway track gauge(s); ids from data/vocabs/rail_gauges.yaml. |
 | `start_of_week` | string |  | yes | First day of the working week (e.g. 'monday', 'sunday'). Values: `monday`, `saturday`, `sunday`. |
 | `demonyms` | object |  | yes | Demonyms as \{female, male\} strings in English. |
-| `other_names` | array |  | yes | Names in multiple languages (UN official languages) |
+| `other_names` | array |  | yes | Common names in the UN official languages ('ar', 'zh', 'en', 'fr', 'ru', 'es'). 'zh' is Simplified Chinese (Wikidata zh-hans label); Traditional names of TW, HK and MO are in native_names |
 | `common_names` | array |  | yes | Common English names and alternative names for the country |
 | `m49_code` | string |  | yes | UN M49 numeric code (3-digit code for countries) |
 | `entity_type` | string | yes | yes | Entity classification: sovereign_state, dependent_territory, special_administrative_region, disputed_territory, historical_entity, supranational_grouping, or statistical_area. Values: `sovereign_state`, `dependent_territory`, `special_administrative_region`, `disputed_territory`, `historical_entity`, `supranational_grouping`, `statistical_area`. |
@@ -72,8 +72,8 @@ For consumption contracts and join keys, see [ai-consumers.md](ai-consumers.md).
 | `status` | string | yes | yes | Formality of the entity: e.g. 'formal' (treaty-based organization) or informal grouping. Values: `formal`, `informal`, `de-facto`, `historical`. |
 | `languages` | array |  | yes | Official/working languages as ISO 639-1 codes. |
 | `links` | array |  | yes | Related URLs as \{url, type\} where type is website, wikipedia, or wikidata. |
-| `includes` | array |  | yes | Membership roster. Join on includes[].id (country code or intblock id per type); includes[].name is a display label only (for type: country the build sets it to the country's name). status captures member/observer/former_member etc. (see data/schemas/includes_status.yaml); joined/left are ISO dates. |
-| `founded` | string |  | yes | Foundation date (YYYY, YYYY-MM, YYYY-MM-DD) or decade (e.g. 1950s) when only decade precision is known |
+| `includes` | array |  | yes | Membership roster. Join on includes[].id (country code or intblock id per type); includes[].name is a display label only (for type: country the build sets it to the country's name). status captures member/observer/former_member etc. (see data/schemas/includes_status.yaml); joined/left are ISO dates of the latest membership period; prior_periods lists earlier periods of a country that left and rejoined. |
+| `founded` | string |  | yes | Foundation date (YYYY, YYYY-MM, YYYY-MM-DD), or an ISO 8601 interval of two such dates (e.g. 1950/1959) when the founding is known only to a span such as a decade |
 | `dissolved` | string |  | yes | Dissolution date (ISO string) for defunct entities. |
 | `active_period` | object |  | yes | Operational period as \{start, end\} ISO date strings; end is absent for active entities. |
 | `headquarters` | object |  | yes | Seat of the organization as \{city, country, coordinates\{lat,lng\}\} with an alpha-2 country code. |

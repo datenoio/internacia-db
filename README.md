@@ -137,10 +137,11 @@ Each build writes to `data/datasets/`:
 | `trade_agreements.parquet` / `trade_agreements.jsonl` | Trade agreements registry: one row per trade, investment or trade relations agreement |
 | `trade_agreement_parties.parquet` / `trade_agreement_parties.jsonl` | One row per agreement and party (`party_type`, `role`, `status`, dates) |
 | `trade_agreement_instruments.parquet` / `trade_agreement_instruments.jsonl` | Protocols and other instruments that amend or add to an agreement |
+| `entity_names.parquet` | Every name of every country, intblock and trade agreement, one row per name (`entity_kind`, `entity_id`, `name`, `lang`, `name_type`, `source_field`), for entity linking |
 | `border_status.json` / `border_status.parquet` | Closed or restricted land borders |
 | `countries_aliases.parquet` / `attribute_intblock_migrations.parquet` | Alias and migration maps (Parquet) |
 | `SHA256SUMS` | Checksums of every other file |
-| `internacia.duckdb` | DuckDB database: the tables above (`countries`, `intblocks`, `blocktypes`, `memberships`, the trade agreements registry, `border_status`, alias tables, `_meta`) and the views `current_memberships`, `country_currencies`, `country_languages`, `country_timezones`, `country_borders`, `country_trade_agreements` ([data contract](docs/data-contract.md)) |
+| `internacia.duckdb` | DuckDB database: the tables above (`countries`, `intblocks`, `blocktypes`, `memberships`, `membership_prior_periods`, the trade agreements registry, `border_status`, alias tables, `_meta`) the views `current_memberships`, `membership_periods`, `membership_history`, `country_currencies`, `country_languages`, `country_timezones`, `country_borders`, `country_trade_agreements`, and the macro `memberships_as_of(d)` for members on a past date ([data contract](docs/data-contract.md)) |
 
 Current row counts: **256** countries, **1700+** intblocks, **83** blocktypes.
 
@@ -515,9 +516,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the YAML authoring guide, validation 
 ## Related projects
 
 - [internacia-api](https://github.com/datenoio/internacia-api) — REST API (**in development**; self-host only, no public hosted instance, no installable release yet)
-- [internacia-python](https://github.com/datenoio/internacia-python) — Python SDK (`internacia` 0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x; see [SDK status](docs/llm-scenarios.md#sdk-status))
+- [internacia-python](https://github.com/datenoio/internacia-python) — Python SDK (`internacia` 0.7.1 on PyPI reads data contracts 3.x–5.x; see [SDK status](docs/llm-scenarios.md#sdk-status)), MCP server `internacia-mcp`, and an [agent plugin and skill](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) for normalizing country data and looking up countries, organizations and trade agreements
 
 ## Roadmap
 
-- [x] Python SDK — [internacia-python](https://github.com/datenoio/internacia-python) (0.5.0 on PyPI reads data contracts 3.x–4.x; 0.6.0 with contract 5 support is not yet released)
+- [x] Python SDK — [internacia-python](https://github.com/datenoio/internacia-python) (0.7.1 on PyPI reads data contracts 3.x–5.x)
+- [x] AI agent plugin, skill and MCP server — [plugins/internacia](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) in internacia-python
 - [ ] REST API — [internacia-api](https://github.com/datenoio/internacia-api) (in development; self-host only, not a hosted service)

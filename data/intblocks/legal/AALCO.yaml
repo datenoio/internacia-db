@@ -31,8 +31,6 @@ acronyms:
   value: ALCC
 - lang: en
   value: AALCC
-- lang: zh
-  value: 亚非法律协商组织
 - lang: de
   value: AALCO
 includes:
@@ -40,198 +38,247 @@ includes:
   name: Bahrain
   type: country
   status: member
+  joined: '1993'
 - id: BD
   name: Bangladesh
   type: country
   status: member
+  joined: '1974'
 - id: BN
   name: Brunei Darussalam
   type: country
   status: member
+  joined: '2003'
 - id: BF
   name: Burkina Faso
   type: country
   status: member
+  joined: '2024'
 - id: CM
   name: Cameroon
   type: country
   status: member
+  joined: '2006'
 - id: CN
   name: China
   type: country
   status: member
+  joined: '1983'
 - id: CY
   name: Cyprus
   type: country
   status: member
+  joined: '1980'
 - id: EG
   name: Egypt, Arab Rep.
   type: country
   status: member
+  joined: '1956'
 - id: GM
   name: Gambia, The
   type: country
   status: member
+  joined: '1974'
 - id: GH
   name: Ghana
   type: country
   status: member
+  joined: '1963'
 - id: IN
   name: India
   type: country
   status: member
+  joined: '1956'
 - id: ID
   name: Indonesia
   type: country
   status: member
+  joined: '1956'
 - id: IR
   name: Iran, Islamic Rep.
   type: country
   status: member
+  joined: '1970'
 - id: IQ
   name: Iraq
   type: country
   status: member
+  joined: '1956'
 - id: JP
   name: Japan
   type: country
   status: member
+  joined: '1956'
 - id: JO
   name: Jordan
   type: country
   status: member
+  joined: '1968'
 - id: KE
   name: Kenya
   type: country
   status: member
+  joined: '1970'
 - id: KP
   name: Korea, Dem. Rep.
   type: country
   status: member
+  joined: '1974'
 - id: KR
   name: Korea, Rep.
   type: country
   status: member
+  joined: '1970'
 - id: KW
   name: Kuwait
   type: country
   status: member
+  joined: '1970'
 - id: LB
   name: Lebanon
   type: country
   status: member
+  joined: '1999'
 - id: LY
   name: Libya
   type: country
   status: member
+  joined: '1976'
 - id: MY
   name: Malaysia
   type: country
   status: member
+  joined: '1970'
 - id: MU
   name: Mauritius
   type: country
   status: member
+  joined: '1972'
 - id: MN
   name: Mongolia
   type: country
   status: member
+  joined: '1980'
 - id: MM
   name: Myanmar
   type: country
   status: member
+  joined: '1956'
 - id: NP
   name: Nepal
   type: country
   status: member
+  joined: '1971'
 - id: NG
   name: Nigeria
   type: country
   status: member
+  joined: '1970'
 - id: OM
   name: Oman
   type: country
   status: member
+  joined: '1976'
 - id: PK
   name: Pakistan
   type: country
   status: member
+  joined: '1958'
 - id: PS
   name: West Bank and Gaza
   type: country
   status: member
+  joined: '1990'
 - id: PH
   name: Philippines
   type: country
   status: member
+  joined: '2019'
 - id: QA
   name: Qatar
   type: country
   status: member
+  joined: '1976'
 - id: SA
   name: Saudi Arabia
   type: country
   status: member
+  joined: '1975'
 - id: SN
   name: Senegal
   type: country
   status: member
+  joined: '1980'
 - id: SG
   name: Singapore
   type: country
   status: member
+  joined: '1970'
 - id: SO
   name: Somalia
   type: country
   status: member
+  joined: '1976'
 - id: ZA
   name: South Africa
   type: country
   status: member
+  joined: '2004'
 - id: LK
   name: Sri Lanka
   type: country
   status: member
+  joined: '1956'
 - id: SD
   name: Sudan
   type: country
   status: member
+  joined: '1986'
 - id: SY
   name: Syrian Arab Republic
   type: country
   status: member
+  joined: '1970'
 - id: TZ
   name: Tanzania
   type: country
   status: member
+  joined: '1973'
 - id: TH
   name: Thailand
   type: country
   status: member
+  joined: '1961'
 - id: TR
   name: Türkiye
   type: country
   status: member
+  joined: '1975'
 - id: UG
   name: Uganda
   type: country
   status: member
+  joined: '1979'
 - id: VN
   name: Vietnam
   type: country
   status: member
+  joined: '2017'
 - id: YE
   name: Yemen, Rep.
   type: country
   status: member
+  joined: '1976'
 - id: DJ
   name: Djibouti
   type: country
   status: member
+  joined: '2024'
 - id: SL
   name: Sierra Leone
   type: country
   status: member
+  joined: '1969'
 membership_count: 49
 wikidata_id: Q333536
 description: The Asian–African Legal Consultative Organization is an international intergovernmental organization that promotes
@@ -255,9 +302,16 @@ other_names:
 - id: es
   name: Organización Consultiva Jurídica Asiática Africana
 - id: zh
-  name: 亞非法律協商組織
-last_verified: '2026-10-22'
+  name: 亚非法律协商组织
+notes: joined is the year of joining from the AALCO's list of members (checked 2026-12-12). The original members of
+  1956 include the United Arab Republic, which dates Egypt; Syria is listed again under 1970. The Philippines rejoined
+  in 2019.
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "AALCO - List of Member States (Membership of the AALCO with year of joining)"
+  retrieved_at: "2026-12-12"
+  url: "https://www.aalco.int/listmemberstates"
 - field: includes
   source: AALCO
   retrieved_at: '2026-10-22'
