@@ -31,6 +31,8 @@ parties:
 - id: BT
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2023-12-13. Still entitled to the Least Developed Country Tariff in the CBSA List of Countries
+    and Applicable Tariff Treatments effective 1 December 2026.
 - id: CD
   type: country
   role: beneficiary
@@ -40,6 +42,9 @@ parties:
 - id: CV
   type: country
   role: beneficiary
+  left: '2025-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2025 by the Least Developed Country Tariff Withdrawal
+    (2023 LDCT Review) Order (SOR/2023-208), made on 6 October 2023.
 - id: DJ
   type: country
   role: beneficiary
@@ -59,6 +64,8 @@ parties:
   type: country
   role: beneficiary
   left: '2015-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2015 by the Least Developed Country Tariff Withdrawal
+    Order (2013 GPT Review) (SOR/2013-162), made on 27 September 2013.
 - id: GW
   type: country
   role: beneficiary
@@ -77,6 +84,8 @@ parties:
 - id: LA
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2026-11-24. Still entitled to the Least Developed Country Tariff in the CBSA List of Countries
+    and Applicable Tariff Treatments effective 1 December 2026.
 - id: LR
   type: country
   role: beneficiary
@@ -100,6 +109,8 @@ parties:
   type: country
   role: beneficiary
   left: '2015-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2015 by the Least Developed Country Tariff Withdrawal
+    Order (2013 GPT Review) (SOR/2013-162), made on 27 September 2013.
 - id: MW
   type: country
   role: beneficiary
@@ -137,6 +148,8 @@ parties:
 - id: ST
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2024-12-13. Still entitled to the Least Developed Country Tariff in the CBSA List of Countries
+    and Applicable Tariff Treatments effective 1 December 2026.
 - id: TD
   type: country
   role: beneficiary
@@ -149,6 +162,10 @@ parties:
 - id: TV
   type: country
   role: beneficiary
+  left: '2025-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2025 by the Least Developed Country Tariff Withdrawal
+    (2023 LDCT Review) Order (SOR/2023-208), made on 6 October 2023, although Tuvalu is still a UN least developed country.
+    The Order's Regulatory Impact Analysis Statement names only Cabo Verde, Samoa and Vanuatu.
 - id: TZ
   type: country
   role: beneficiary
@@ -158,9 +175,15 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  left: '2025-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2025 by the Least Developed Country Tariff Withdrawal
+    (2023 LDCT Review) Order (SOR/2023-208), made on 6 October 2023.
 - id: WS
   type: country
   role: beneficiary
+  left: '2025-01-01'
+  note: The Least Developed Country Tariff was withdrawn from 1 January 2025 by the Least Developed Country Tariff Withdrawal
+    (2023 LDCT Review) Order (SOR/2023-208), made on 6 October 2023.
 - id: YE
   type: country
   role: beneficiary
@@ -173,9 +196,11 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   2024-07-17 (49 countries and territories), not checked against the grantor''s own list. Beneficiary dates come from the
   9 PTA Database versions with a beneficiary list, as of 2012-01-01 to 2024-07-17: in_force is the date of the version that
   first lists a beneficiary (none for those already listed on 2012-01-01, the earliest list) and left the date of the first
-  version that no longer lists it. They are no-later-than dates, not designation dates. 2 former beneficiaries are included.'
+  version that no longer lists it. They are no-later-than dates, not designation dates. 2 former beneficiaries are included.
+  Graduates of the UN LDC category were checked against Canada''s withdrawal orders and the CBSA list of countries and applicable
+  tariff treatments on 2026-12-11. Their left dates come from those orders, not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2012-01-01 to 2024-07-17
@@ -189,3 +214,16 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2012-01-01
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Least Developed Country Tariff Withdrawal (2023 LDCT Review) Order, SOR/2023-208
+  url: https://laws-lois.justice.gc.ca/eng/regulations/SOR-2023-208/FullText.html
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Least Developed Country Tariff Withdrawal Order (2013 GPT Review), SOR/2013-162
+  url: https://laws-lois.justice.gc.ca/eng/regulations/SOR-2013-162/FullText.html
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Canada Border Services Agency, Customs Tariff T2026-3, List of Countries and Applicable Tariff Treatments (effective
+    2026-12-01)
+  url: https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/countries-pays-3-eng.html
+  retrieved_at: '2026-12-11'

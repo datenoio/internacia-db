@@ -37,10 +37,6 @@ parties:
   type: country
   role: beneficiary
   in_force: '2008-08-13'
-- id: BT
-  type: country
-  role: beneficiary
-  in_force: '2008-08-13'
 - id: CD
   type: country
   role: beneficiary
@@ -69,11 +65,6 @@ parties:
   type: country
   role: beneficiary
   in_force: '2008-08-13'
-- id: GQ
-  type: country
-  role: beneficiary
-  in_force: '2008-08-13'
-  left: '2021-10-22'
 - id: GW
   type: country
   role: beneficiary
@@ -97,7 +88,9 @@ parties:
 - id: LA
   type: country
   role: beneficiary
-  in_force: '2008-08-13'
+  in_force: '2008-08-28'
+  note: Inserted in the Schedule to Notification No. 96/2008-Customs by Notification No. 99/2008-Customs (28 August 2008).
+    Left the UN LDC category on 2026-11-24; no notification had omitted it by 2026-12-11.
 - id: LR
   type: country
   role: beneficiary
@@ -125,8 +118,10 @@ parties:
 - id: MV
   type: country
   role: beneficiary
-  in_force: '2008-08-13'
-  left: '2017-06-22'
+  in_force: '2010-05-14'
+  left: '2016-05-19'
+  note: Inserted in the Schedule to Notification No. 96/2008-Customs by Notification No. 64/2010-Customs (14 May 2010) and
+    omitted by Notification No. 34/2016-Customs (19 May 2016, G.S.R. 535(E)).
 - id: MW
   type: country
   role: beneficiary
@@ -171,10 +166,6 @@ parties:
   type: country
   role: beneficiary
   in_force: '2008-08-13'
-- id: ST
-  type: country
-  role: beneficiary
-  in_force: '2008-08-13'
 - id: TD
   type: country
   role: beneficiary
@@ -199,16 +190,13 @@ parties:
   type: country
   role: beneficiary
   in_force: '2008-08-13'
-- id: VU
-  type: country
-  role: beneficiary
-  in_force: '2008-08-13'
-  left: '2021-10-22'
 - id: WS
   type: country
   role: beneficiary
-  in_force: '2008-08-13'
-  left: '2017-06-22'
+  in_force: '2008-08-28'
+  left: '2016-05-19'
+  note: Inserted in the Schedule to Notification No. 96/2008-Customs by Notification No. 99/2008-Customs (28 August 2008)
+    and omitted by Notification No. 34/2016-Customs (19 May 2016, G.S.R. 535(E)).
 - id: YE
   type: country
   role: beneficiary
@@ -224,9 +212,13 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2023-1
   2008-08-13 to 2023-10-18: in_force is the date of the version that first lists a beneficiary (those listed on 2008-08-13,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 4 former beneficiaries are included. Notified under paragraph 1(b) of the Transparency Mechanism
-  for PTAs (WT/L/806).'
+  for PTAs (WT/L/806). Graduates of the UN LDC category were checked against the Schedule to Notification No. 96/2008-Customs
+  and its amending notifications on 2026-12-11. Bhutan, Equatorial Guinea, Sao Tome and Principe and Vanuatu were removed
+  from this record because no notification ever inserted them in the Schedule, so India never granted them the scheme. The
+  Schedule lists only the LDCs that opted in; other countries in this record also come from the PTA Database and were not
+  checked.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2008-08-13 to 2023-10-18
@@ -240,3 +232,16 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: CBIC, Notification No. 34/2016-Customs (omits Samoa and Maldives from the Schedule to Notification No. 96/2008-Customs)
+  url: https://taxinformation.cbic.gov.in/content/pdf/tax_repository/customs/notifications/notfns-2016/cs-tarr2016/cs34-2016.pdf
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: CBIC, Notification No. 99/2008-Customs (inserts Ethiopia, Mozambique, Samoa, Malawi and Lao PDR in the Schedule
+    to Notification No. 96/2008-Customs)
+  url: https://taxinformation.cbic.gov.in/content/pdf/tax_repository/customs/notifications/jsp/notfns-2008/cs-tarr2008/cs99-2k8.pdf
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: CBIC, customs tariff notifications 2008-2026 (amendments to Notification No. 96/2008-Customs)
+  url: https://taxinformation.cbic.gov.in/content-page/explore-notification
+  retrieved_at: '2026-12-11'
