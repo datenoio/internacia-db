@@ -5,6 +5,12 @@
   (`AR`, `BR`, `CO`), `CSTO`/`UZ`, `EITI`/`SB`, `NASCO`/`IS`, `SPRFMO`/`BZ` and `UNIDO`/`GB`.
   `memberships_as_of` now returns these states for dates inside their first period and
   nothing for the gap.
+- `prior_periods` from the end notes of UN Treaty Collection status pages (158 treaties
+  linked from records, read on 2026-12-14): `UNIDO`/`AU` (1985 to 1988), `SINGLECONVENTION`/`BO`
+  (1976 to 2012), `UNCCD`/`CA` (1995 to 2014), `PARISAGREEMENT`/`US` (2016 to 2020),
+  `ICCPROP1`/`TT` (1980 to 1998) and, where the new instrument was deposited before the
+  denunciation took effect, `ICCPROP1`/`GY` and `UNCAC`/`BT` (the first period ends at the new
+  deposit).
 
 ### Changed
 
@@ -18,5 +24,8 @@
 
 ### Fixed
 
+- `PARISAGREEMENT`/`US` is a `former_member`: its second withdrawal took effect on
+  2026-01-27 (`joined` 2021-01-20). `ICCPROP1`/`TT` is a `former_member`: its second
+  denunciation took effect on 2000-06-27 (`joined` 1998-08-26, the re-accession).
 - `NASCO`/`IS` `joined` is `2024-01-23`, the date Iceland re-acceded to the Convention, not
   `2023-03`.

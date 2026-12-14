@@ -811,7 +811,14 @@ includes:
 - id: US
   name: United States
   type: country
-  status: member
+  status: former_member
+  joined: '2021-01-20'
+  left: '2026-01-27'
+  note: Accepted on 3 September 2016; the first withdrawal took effect on 4 November 2020. Accepted again on 20 January
+    2021; the second withdrawal, notified on 27 January 2025, took effect on 27 January 2026.
+  prior_periods:
+  - joined: '2016-09-03'
+    left: '2020-11-04'
 - id: UY
   name: Uruguay
   type: country
@@ -865,8 +872,12 @@ notes: The Paris Agreement was adopted on 12 December 2015 at COP 21 in Paris an
   (NDCs) on a five-year cycle, with global stocktakes assessing collective progress toward the long-term temperature goals.
 membership_count: 190
 wikidata_id: Q21707860
-last_verified: '2026-07-13'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "UN Treaty Collection, status of treaty XXVII-7-d: end note 7 (United States acceptances and withdrawals)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-d&chapter=27&clang=_en"
 - field: institutional_design
   source: "Paris Agreement text (unfccc.int, paris_agreement_english_.pdf)"
   retrieved_at: "2026-11-21"
