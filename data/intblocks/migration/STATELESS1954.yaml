@@ -402,6 +402,11 @@ includes:
   type: country
   status: member
   joined: '1956-11-19'
+- id: NR
+  name: Nauru
+  type: country
+  status: member
+  joined: '2026-11-18'
 - id: PA
   name: Panama
   type: country
@@ -563,7 +568,7 @@ official_documents:
   type: document
   name: United Nations Treaty Collection status page
 notes: 'States parties (members) are countries that have ratified, acceded, or succeeded
-  per the UN Treaty Collection status table for V-3, retrieved 2026-09-09. Signature-only
+  per the UN Treaty Collection status table for V-3, retrieved 2026-12-14. Signature-only
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
   100.'
@@ -577,9 +582,14 @@ provenance:
   source: "UN Treaty Collection, status of treaty V-3: end note 6 (Madagascar denunciation)"
   retrieved_at: '2026-12-14'
   url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=V-3&chapter=5&clang=_en"
+- field: includes
+  source: "UN Treaty Collection, status of treaty V-3: participant table (Nauru, listed as Naoero, acceded on 18
+    November 2026)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=V-3&chapter=5&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=V-3&chapter=5&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

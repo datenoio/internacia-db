@@ -226,6 +226,11 @@ includes:
   name: Cote d'Ivoire
   type: country
   status: member
+- id: CK
+  name: Cook Islands
+  type: country
+  status: member
+  joined: '2001-08-27'
 - id: CL
   name: Chile
   type: country
@@ -366,6 +371,11 @@ includes:
   name: Guatemala
   type: country
   status: member
+- id: GW
+  name: Guinea-Bissau
+  type: country
+  status: member
+  joined: '2005-11-18'
 - id: GY
   name: Guyana
   type: country
@@ -618,6 +628,11 @@ includes:
   name: Nauru
   type: country
   status: member
+- id: NU
+  name: Niue
+  type: country
+  status: member
+  joined: '1999-05-06'
 - id: NZ
   name: New Zealand
   type: country
@@ -862,12 +877,17 @@ notes: The Kyoto Protocol was adopted on 11 December 1997 at COP 3 in Kyoto and 
   Amendment, adopted in 2012, established a second commitment period through 2020 and entered into force on 31 December
   2020. Major non-parties that signed but did not ratify include the United States. The Paris Agreement has largely succeeded
   the Protocol's binding target framework, but Kyoto mechanisms and compliance infrastructure remain relevant.
-membership_count: 188
+membership_count: 191
 wikidata_id: Q47359
 last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: "UN Treaty Collection, status of treaty XXVII-7-a: participant table and end note 2 (Canada ratification and withdrawal)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-a&chapter=27&clang=_en"
+- field: includes
+  source: "UN Treaty Collection, status of treaty XXVII-7-a: participant table (Cook Islands ratification 27 August
+    2001, Niue ratification 6 May 1999, Guinea-Bissau accession 18 November 2005)"
   retrieved_at: '2026-12-14'
   url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-a&chapter=27&clang=_en"
 - field: description
@@ -907,9 +927,9 @@ provenance:
   retrieved_at: '2026-07-13'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-a&chapter=27&clang=_en
 - field: membership_count
-  source: UNFCCC
-  retrieved_at: '2026-07-13'
-  url: https://unfccc.int/process/the-kyoto-protocol/status-of-ratification
+  source: "UN Treaty Collection, status of treaty XXVII-7-a: 192 parties (191 states and the European Union)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-a&chapter=27&clang=_en"
 - field: notes
   source: UNFCCC
   retrieved_at: '2026-07-13'
