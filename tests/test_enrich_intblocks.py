@@ -212,6 +212,159 @@ def test_enrich_acronyms_noop_when_short_names_already_present():
     assert "provenance" not in record
 
 
+def aliases(lang, *values):
+    return [{"language": lang, "value": value} for value in values]
+
+
+# Trimmed from the NATO item (Q7184, fetched 2026-12-14).
+NATO_ENTITY = {
+    "id": "Q7184",
+    "aliases": {
+        "en": aliases("en", "NATO Alliance", "North Atlantic Alliance"),
+        "fr": aliases("fr", "OTAN", "NATO", "O.T.A.N."),
+        "de": aliases("de", "Atlantisches Bündnis", "NAVO"),
+        "ru": aliases("ru", "НАТО", "NATO", "Североатлантический альянс", "OTAN", "ОТАН"),
+        "zh": aliases("zh", "北大西洋公约组织", "北约", "北約", "NATO", "北約組織"),
+        "zh-hans": aliases("zh-hans", "北约"),
+        "zh-cn": aliases("zh-cn", "北约"),
+    },
+    "claims": {
+        "P1813": [
+            short_name("en", "NATO"),
+            short_name("fr", "OTAN"),
+            short_name("nl", "NAVO"),
+            short_name("ru", "НАТО"),
+            short_name("es", "OTAN"),
+            short_name("ca", "OTAN"),
+            short_name("pt", "OTAN"),
+            short_name("zh-hans", "北约"),
+            short_name("zh-hant", "北約"),
+            short_name("nb", "NATO"),
+            short_name("nn", "NATO"),
+            short_name("it", "NATO"),
+            short_name("de", "NAVO"),
+            short_name("ja-kana", "ナトー"),
+        ]
+    },
+}
+
+
+def test_short_name_languages_groups_primary_subtags():
+    langs = ei.short_name_languages(NATO_ENTITY)
+    assert langs["OTAN"] == {"fr", "es", "ca", "pt"}
+    assert langs["NATO"] == {"en", "nb", "nn", "it"}
+    assert langs["北約"] == {"zh"}  # zh-hant: evidence by primary subtag, though never imported
+    assert langs["ナトー"] == {"ja"}
+
+
+def test_enrich_acronyms_skips_aliases_that_short_names_give_only_under_other_languages():
+    record = {"acronyms": [{"lang": "en", "value": "NATO"}]}
+    assert ei.enrich_acronyms(record, NATO_ENTITY) is True
+    pairs = [(a["lang"], a["value"]) for a in record["acronyms"]]
+    assert ("ru", "НАТО") in pairs  # alias and short name agree
+    assert ("ru", "OTAN") not in pairs and ("ru", "NATO") not in pairs  # foreign acronyms under ru
+    assert ("fr", "NATO") not in pairs  # NATO is a short name in en, nb, nn and it only
+    assert ("fr", "OTAN") in pairs and ("es", "OTAN") in pairs  # from the alias and the short names
+    assert ("de", "NAVO") in pairs and ("nl", "NAVO") in pairs
+    assert ("fr", "O.T.A.N.") in pairs  # no short name with that value: no evidence either way
+    assert ("ru", "ОТАН") in pairs
+    assert ("en", "NATO") in pairs and ("nb", "NATO") in pairs
+
+
+def test_enrich_acronyms_zh_reads_simplified_alias_lists_only():
+    record = {}
+    assert ei.enrich_acronyms(record, NATO_ENTITY) is True
+    zh = [a["value"] for a in record["acronyms"] if a["lang"] == "zh"]
+    assert zh == ["北约"]  # not 北約, 北約組織 or NATO from the mixed zh list
+
+
+def test_acronym_alias_values():
+    assert ei.acronym_alias_values(NATO_ENTITY["aliases"], "zh") == ["北约", "北约"]
+    assert ei.acronym_alias_values(NATO_ENTITY["aliases"], "de") == ["Atlantisches Bündnis", "NAVO"]
+    assert ei.acronym_alias_values({"zh": aliases("zh", "北约")}, "zh") == []
+
+
+def test_enrich_acronyms_zh_falls_back_to_zh_cn_aliases():
+    record = {}
+    entity = {"aliases": {"zh": aliases("zh", "東協"), "zh-cn": aliases("zh-cn", "东盟")}}
+    assert ei.enrich_acronyms(record, entity) is True
+    assert record["acronyms"] == [{"lang": "zh", "value": "东盟"}]
+
+
+@pytest.mark.parametrize(("value", "langs", "lang", "expected"), [
+    ("OTAN", {"fr", "es"}, "ru", True),
+    ("OTAN", {"fr", "es"}, "fr", False),
+    ("NATO", {"en", "mul"}, "de", False),  # mul: valid in any language
+    ("NATO", {"en", "und"}, "de", False),
+    ("ECOWAS", {"en"}, "en", False),
+    ("UNHCR", set(), "de", False),
+])
+def test_short_name_elsewhere(value, langs, lang, expected):
+    short_name_langs = {value: langs} if langs else {}
+    assert ei.short_name_elsewhere(value, lang, short_name_langs) is expected
+
+
+def test_enrich_acronyms_short_name_in_mul_does_not_block_alias():
+    record = {}
+    entity = {
+        "aliases": {"de": aliases("de", "IMF")},
+        "claims": {"P1813": [short_name("en", "IMF"), short_name("mul", "IMF")]},
+    }
+    assert ei.enrich_acronyms(record, entity) is True
+    assert {"lang": "de", "value": "IMF"} in record["acronyms"]
+
+
+def test_enrich_acronyms_deprecated_short_name_is_no_evidence():
+    record = {}
+    entity = {
+        "aliases": {"ru": aliases("ru", "МВФ")},
+        "claims": {"P1813": [short_name("uk", "МВФ", rank="deprecated")]},
+    }
+    assert ei.enrich_acronyms(record, entity) is True
+    assert record["acronyms"] == [{"lang": "ru", "value": "МВФ"}]
+
+
+def test_enrich_acronyms_regional_subtag_counts_as_its_language():
+    record = {}
+    entity = {
+        "aliases": {"en": aliases("en", "UKUSA")},
+        "claims": {"P1813": [short_name("en-gb", "UKUSA")]},
+    }
+    assert ei.enrich_acronyms(record, entity) is True
+    assert record["acronyms"] == [{"lang": "en", "value": "UKUSA"}]
+
+
+@pytest.mark.parametrize("value", [
+    "D-8经济合作组织",
+    "D-8經濟合作組織",
+    "G8工业国集团",
+    "G7成员国峰会",
+    "UKUSA協定",
+    "BBNJ协定",
+    "ＡＰＥＣ峰会",  # fullwidth Latin capitals
+    "NATOナトー",
+    "G20정상",
+])
+def test_cjk_text_with_latin_capitals_is_not_an_acronym(value):
+    assert ei.mixes_cjk_and_latin_capitals(value)
+    assert not ei.is_acronym(value)
+
+
+@pytest.mark.parametrize("value", ["NATO", "北约", "ナトー", "나토", "D-8", "МВФ", "ناتو", "g8工业国集团"])
+def test_mixes_cjk_and_latin_capitals_false_for_single_script_or_lowercase(value):
+    assert not ei.mixes_cjk_and_latin_capitals(value)
+
+
+def test_enrich_acronyms_rejects_cjk_with_latin_capitals_from_simplified_aliases_and_short_names():
+    record = {}
+    entity = {
+        "aliases": {"zh-hans": aliases("zh-hans", "G8工业国集团")},
+        "claims": {"P1813": [short_name("ja", "UKUSA協定"), short_name("zh-hans", "G8")]},
+    }
+    assert ei.enrich_acronyms(record, entity) is True
+    assert record["acronyms"] == [{"lang": "zh", "value": "G8"}]
+
+
 def http_error(code, retry_after=None):
     headers = email.message.Message()
     if retry_after is not None:
