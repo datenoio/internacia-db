@@ -34,6 +34,9 @@ includes:
   name: Kenya
   type: country
   status: member
+  joined: '1963-12-13'
+  note: The AU member-states list gives 25 May 1963, before Kenya's independence on 12 December 1963; the date is
+    from the AU Handbook 2023.
 - id: ET
   name: Ethiopia
   type: country
@@ -68,6 +71,11 @@ includes:
   name: Angola
   type: country
   status: member
+  joined: '1976-02'
+  note: The AU member-states list and the AU Handbook 2023 give 11 February 1975, before Angola's independence on 11
+    November 1975. The OAU accepted the People's Republic of Angola as a member in February 1976, before the UK
+    recognized it on 18 February 1976; OAU Council resolution CM/Res. 454 (XXVI) of 23 February to 1 March 1976 calls
+    Angola a Member State.
 - id: TZ
   name: Tanzania
   type: country
@@ -383,6 +391,18 @@ other_names:
 - id: zh
   name: 非洲联盟
 provenance:
+- field: includes
+  source: "African Union Handbook 2023 (member states and date of joining the OAU or AU)"
+  retrieved_at: "2026-12-11"
+  url: "https://au.int/sites/default/files/documents/31829-doc-African_Union_Handbook_2023_ENGLISH.pdf"
+- field: includes
+  source: "OAU Council of Ministers, Twenty-Sixth Ordinary Session (Addis Ababa, 23 February to 1 March 1976), CM/Res. 454 (XXVI) Resolution on Angola"
+  retrieved_at: "2026-12-11"
+  url: "https://au.int/sites/default/files/decisions/9591-council_en_23_february_1_march_1976_council_ministers_twenty_sixth_ordinary_session.pdf"
+- field: includes
+  source: "UK House of Commons, written answers on Angola, 19 February 1976 (OAU acceptance of the Luanda government for full membership; UK recognition on 18 February)"
+  retrieved_at: "2026-12-11"
+  url: "https://api.parliament.uk/historic-hansard/written-answers/1976/feb/19/angola"
 - field: institutional_design
   source: "Constitutive Act of the African Union (text via Wikisource)"
   retrieved_at: "2026-11-20"
@@ -414,4 +434,4 @@ provenance:
   source: African Union
   retrieved_at: '2026-10-22'
   url: https://au.int/en/member_states/countryprofiles2
-last_verified: '2026-11-21'
+last_verified: '2026-12-11'
