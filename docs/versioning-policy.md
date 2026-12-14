@@ -25,6 +25,13 @@ renaming a value, or narrowing an enum, is MAJOR. A field or resource is first m
 MAJOR; MAJOR changes are batched, at most once or twice a year. The machine-readable
 form of these rules is [`contract.json`](data-contract.md).
 
+Macros in `internacia.duckdb` (`memberships_as_of`, `partial_date_*`) are part of the
+contract too. Adding a macro, or a macro parameter with a default, is MINOR. Removing or
+renaming a macro or a parameter, or changing the rows or values a macro returns for the
+same data, is MAJOR. Adding a type to the logical type grammar is MINOR and raises the
+grammar version (`internacia-logical-types/2` added `date`); existing type strings and
+hashes stay valid.
+
 `schema_hash` (manifests, sidecars, `_meta`, `contract.json`) is the SHA-256 of the
 canonical column list of a table — name, logical type and nullability, in column order
 — and does not depend on the pyarrow or DuckDB version; see

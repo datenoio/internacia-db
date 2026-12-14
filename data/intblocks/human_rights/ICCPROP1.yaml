@@ -287,6 +287,11 @@ includes:
   type: country
   status: member
   joined: '1999-01-05'
+  prior_periods:
+  - joined: '1993-05-10'
+    left: '1999-01-05'
+    note: Denounced on 5 January 1999 with effect from 5 April 1999 and re-acceded with a reservation the same day, so
+      participation did not lapse; the period ends at the re-accession.
 - id: HN
   name: Honduras
   type: country
@@ -603,8 +608,14 @@ includes:
 - id: TT
   name: Trinidad and Tobago
   type: country
-  status: member
-  joined: '1980-11-14'
+  status: former_member
+  joined: '1998-08-26'
+  left: '2000-06-27'
+  note: Acceded on 14 November 1980; denounced the Protocol with effect from 26 August 1998 and re-acceded with a
+    reservation that day; denounced it again with effect from 27 June 2000.
+  prior_periods:
+  - joined: '1980-11-14'
+    left: '1998-08-26'
 - id: UA
   name: Ukraine
   type: country
@@ -669,6 +680,10 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   119.'
 last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "UN Treaty Collection, status of treaty IV-5: end notes 1 and 2 (Trinidad and Tobago and Guyana denunciations and re-accessions)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-5&chapter=4&clang=_en"
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'

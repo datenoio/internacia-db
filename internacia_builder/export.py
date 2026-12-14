@@ -15,17 +15,19 @@ import yaml
 import zstandard as zstd
 from tqdm import tqdm
 
-from internacia_builder.contract import DUCKDB_STORAGE_COMPATIBILITY, TABLES, VIEWS, file_digest
+from internacia_builder.contract import DUCKDB_STORAGE_COMPATIBILITY, MACROS, TABLES, VIEWS, file_digest, macro_ddl
 from internacia_builder.doc_counts import documented_count
 from internacia_builder.manifest import (
     dataset_metadata,
 )
+from internacia_builder.partial_dates import add_date_bounds
 from internacia_builder.paths import project_root
 from internacia_builder.schemas import (
     get_aliases_schema,
     get_attribute_migration_schema,
     get_border_status_schema,
     get_country_aliases_schema,
+    get_membership_prior_periods_schema,
     get_memberships_schema,
     get_meta_schema,
     get_trade_agreement_instruments_schema,
@@ -219,7 +221,8 @@ def save_trade_agreements(
         if write_jsonl:
             save_jsonl(rows, output_dir / f"{name}.jsonl")
         if write_parquet:
-            table = pa.Table.from_pylist(rows, schema=schema)
+            # JSONL keeps the rows as built; Parquet adds the partial-date bounds columns.
+            table = pa.Table.from_pylist(add_date_bounds(name, rows), schema=schema)
             parquet_path = output_dir / f"{name}.parquet"
             pq.write_table(table, parquet_path, compression="zstd", compression_level=zstd_level())
             typer.echo(f"✓ Saved {name} (parquet): {parquet_path}")
@@ -416,6 +419,8 @@ def _table_schema_type(data_type: pa.DataType) -> str:
         return "integer"
     if pa.types.is_floating(data_type):
         return "number"
+    if pa.types.is_date(data_type):
+        return "date"
     if pa.types.is_list(data_type):
         return "array"
     return "object"
@@ -457,6 +462,8 @@ def write_datapackage(output_dir: Path, version: str) -> None:
         ("blocktypes", "parquet", "blocktypes.parquet"),
         ("memberships", "csv", "memberships.csv.zst"),
         ("memberships", "parquet", "memberships.parquet"),
+        ("membership_prior_periods", "csv", "membership_prior_periods.csv.zst"),
+        ("membership_prior_periods", "parquet", "membership_prior_periods.parquet"),
         ("intblocks_aliases", "json", "intblocks_aliases.json"),
         ("countries_aliases", "json", "countries_aliases.json"),
         ("attribute_intblock_migrations", "json", "attribute_intblock_migrations.json"),
@@ -615,15 +622,43 @@ def build_membership_rows(intblocks_data: list[dict[str, Any]]) -> list[dict[str
                 }
             )
     rows.sort(key=lambda r: (str(r["intblock_id"]), str(r["country_code"])))
-    return rows
+    # Memberships are only exported in columnar and CSV form, so they carry the DATE bounds.
+    return add_date_bounds("memberships", rows)
 
-def save_memberships_csv(rows: list[dict[str, Any]], output_file: Path):
-    """Save membership edges as a Zstandard-compressed CSV file (``.csv.zst``)."""
+def build_membership_prior_period_rows(intblocks_data: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One row per ``includes[].prior_periods`` entry of a membership edge, with DATE bounds.
+
+    ``period`` numbers an edge's prior periods from 1 for the earliest, in source order
+    (the validator requires oldest first). Includes that are not membership edges
+    (organization entries) have no rows.
+    """
+    rows: list[dict[str, Any]] = []
+    for record in intblocks_data:
+        for inc in record.get("includes") or []:
+            if not isinstance(inc, dict) or inc.get("type") == "organization":
+                continue
+            for number, period in enumerate(inc.get("prior_periods") or [], start=1):
+                rows.append(
+                    {
+                        "intblock_id": record.get("id"),
+                        "country_code": inc.get("id"),
+                        "period": number,
+                        "joined": period.get("joined"),
+                        "left": period.get("left"),
+                        "note": period.get("note"),
+                    }
+                )
+    rows.sort(key=lambda r: (str(r["intblock_id"]), str(r["country_code"]), r["period"]))
+    return add_date_bounds("membership_prior_periods", rows)
+
+
+def save_memberships_csv(rows: list[dict[str, Any]], output_file: Path, schema: pa.Schema | None = None):
+    """Save membership edges (or another membership table) as a Zstandard-compressed CSV file (``.csv.zst``)."""
     import csv
     import io
 
     buf = io.StringIO(newline="")
-    fieldnames = get_memberships_schema().names
+    fieldnames = (schema or get_memberships_schema()).names
     writer = csv.DictWriter(buf, fieldnames=fieldnames)
     writer.writeheader()
     for row in rows:
@@ -672,7 +707,9 @@ def create_duckdb_database(
         counts = {}
         for name, data, schema in tables:
             typer.echo(f"Creating {name} table...")
-            arrow_table = pa.Table.from_pylist(data, schema=schema)
+            # Memberships rows already carry their bounds; intblocks rows get them here.
+            rows = data if name == "memberships" else add_date_bounds(name, data)
+            arrow_table = pa.Table.from_pylist(rows, schema=schema)
             # Explicit registration: do not rely on DuckDB's implicit
             # replacement scan of local Python variables.
             con.register("arrow_source", arrow_table)
@@ -696,18 +733,27 @@ def create_duckdb_database(
             ("trade_agreements", get_trade_agreements_schema),
             ("trade_agreement_parties", get_trade_agreement_parties_schema),
             ("trade_agreement_instruments", get_trade_agreement_instruments_schema),
+            ("membership_prior_periods", get_membership_prior_periods_schema),
         ):
             if name not in present:
                 reference_tables.append((name, [], schema_fn()))
         for name, data, schema in reference_tables:
-            con.register("arrow_source", pa.Table.from_pylist(data, schema=schema))
+            con.register("arrow_source", pa.Table.from_pylist(add_date_bounds(name, data), schema=schema))
             con.execute(f"CREATE TABLE {name} AS SELECT * FROM arrow_source")
             con.unregister("arrow_source")
 
         for view in VIEWS:
-            if view["name"] in ("current_memberships", "country_trade_agreements") and memberships_data is None:
+            if (
+                view["name"]
+                in ("current_memberships", "membership_periods", "membership_history", "country_trade_agreements")
+                and memberships_data is None
+            ):
                 continue
             con.execute(f"CREATE VIEW {view['name']} AS {view['sql']}")
+        for macro in MACROS:
+            if macro["kind"] == "table" and memberships_data is None:
+                continue
+            con.execute(macro_ddl(macro))
 
         typer.echo(f"✓ Saved DuckDB: {output_file}")
         typer.echo(f"  - Countries: {counts['countries']} rows")
