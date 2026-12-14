@@ -35,6 +35,6 @@
 
 ## 6. Backfill (separate data pull requests)
 
-- [ ] 6.1 Prior periods for the edges whose notes describe a re-admission (`ILO`, `IAEA`, `AFUNION`, `OPEC`, `SPRFMO`, `NASCO`, `UNIDO`, `EITI`, `EROPA`, `UNASUR`, `CSTO`, `IFC`, `EMERG`); leave `IGAD`/`ER` (a self-suspension) and `IDA`/`PL` (no IDA withdrawal found) as notes
-- [ ] 6.2 Move `COMMONWEALTH`/`ZA`, `PK`, `GM`, `MV`, `COE`/`GR` and `PIF`/`KI` to the latest-period convention with a prior period
-- [ ] 6.3 Add prior periods found by depositary walks (UN Treaty Collection withdrawals and re-accessions)
+- [x] 6.1 Prior periods for the edges whose notes describe a re-admission (`ILO`, `IAEA`, `AFUNION`, `OPEC`, `SPRFMO`, `NASCO`, `UNIDO`, `EITI`, `EROPA`, `UNASUR`, `CSTO`, `IFC`, `EMERG`); leave `IGAD`/`ER` (a self-suspension) and `IDA`/`PL` (no IDA withdrawal found) as notes. Done for 33 edges plus `OPEC`/`ID`; `AFUNION`/`MA` (OAU withdrawal effective 1984 or 1985, sources disagree), `EROPA`/`MY` and `EMERG`/`LY` (lapse date unknown) and `IFC`/`DO` (withdrawal date unconfirmed) stay as notes until a source gives the end of the first period
+- [x] 6.2 Move `COMMONWEALTH`/`ZA`, `PK`, `GM`, `MV`, `COE`/`GR` and `PIF`/`KI` to the latest-period convention with a prior period
+- [x] 6.3 Add prior periods found by depositary walks (UN Treaty Collection withdrawals and re-accessions). Done for the 158 UN Treaty Collection status pages that records link to: 7 edges; other depositaries (World Bank for ICSID, national depositaries) are not walked
