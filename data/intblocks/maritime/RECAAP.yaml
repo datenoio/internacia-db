@@ -52,25 +52,31 @@ other_names:
 wikidata_id: Q7309031
 membership_count: 22
 notes: Roster is the list of 22 Contracting Parties on the ReCAAP ISC About page. The ISC does not publish accession
-  dates, so joined is given only for Greece, from the ISC news release on its accession. The headquarters field
+  dates; joined is the date the Agreement entered into force for each party (4 September 2006 for the first ten), from
+  the party table of the Treaty Database of the Netherlands, which agrees with the ISC news release for Greece and
+  lacks Norway, the United States and Germany, left without a date. The headquarters field
   is the seat of the ReCAAP Information Sharing Centre established under the Agreement.
 includes:
 - id: AU
   name: Australia
   type: country
   status: member
+  joined: '2013-08-03'
 - id: BD
   name: Bangladesh
   type: country
   status: member
+  joined: '2006-12-17'
 - id: BN
   name: Brunei Darussalam
   type: country
   status: member
+  joined: '2006-11-27'
 - id: CN
   name: China
   type: country
   status: member
+  joined: '2006-11-26'
 - id: DE
   name: Germany
   type: country
@@ -79,10 +85,12 @@ includes:
   name: Denmark
   type: country
   status: member
+  joined: '2010-11-20'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '2012-05-01'
 - id: GR
   name: Greece
   type: country
@@ -93,34 +101,42 @@ includes:
   name: India
   type: country
   status: member
+  joined: '2006-09-04'
 - id: JP
   name: Japan
   type: country
   status: member
+  joined: '2006-09-04'
 - id: KH
   name: Cambodia
   type: country
   status: member
+  joined: '2006-09-04'
 - id: KR
   name: Korea, Rep.
   type: country
   status: member
+  joined: '2006-09-04'
 - id: LA
   name: Lao PDR
   type: country
   status: member
+  joined: '2006-09-04'
 - id: LK
   name: Sri Lanka
   type: country
   status: member
+  joined: '2006-07-08'
 - id: MM
   name: Myanmar
   type: country
   status: member
+  joined: '2006-09-04'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '2010-07-03'
 - id: 'NO'
   name: Norway
   type: country
@@ -129,14 +145,17 @@ includes:
   name: Philippines
   type: country
   status: member
+  joined: '2006-09-04'
 - id: SG
   name: Singapore
   type: country
   status: member
+  joined: '2006-09-04'
 - id: TH
   name: Thailand
   type: country
   status: member
+  joined: '2006-09-04'
 - id: US
   name: United States
   type: country
@@ -145,8 +164,13 @@ includes:
   name: Vietnam
   type: country
   status: member
-last_verified: '2026-11-22'
+  joined: '2006-09-04'
+last_verified: '2026-12-11'
 provenance:
+- field: includes
+  source: "Treaty Database of the Netherlands - Regional Cooperation Agreement on Combating Piracy and Armed Robbery against Ships in Asia, parties"
+  retrieved_at: "2026-12-11"
+  url: "https://treatydatabase.overheid.nl/en/Treaty/Details/011780_p.html"
 - field: includes
   source: ReCAAP Information Sharing Centre, About ReCAAP Information Sharing Centre (Contracting Parties of ReCAAP)
   url: https://www.recaap.org/about_ReCAAP-ISC

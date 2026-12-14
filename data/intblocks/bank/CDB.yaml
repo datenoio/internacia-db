@@ -60,18 +60,22 @@ includes:
   name: Canada
   type: country
   status: member
+  joined: '1970-01-22'
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '1988-10-26'
 - id: MX
   name: Mexico
   type: country
   status: member
+  joined: '1982-05-07'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '1970-01-23'
 - id: CN
   name: China
   type: country
@@ -81,86 +85,107 @@ includes:
   name: Germany
   type: country
   status: member
+  joined: '1989-05-25'
 - id: BZ
   name: Belize
   type: country
   status: member
+  joined: '1970-01-26'
 - id: BB
   name: Barbados
   type: country
   status: member
+  joined: '1970-01-16'
 - id: VE
   name: Venezuela, RB
   type: country
   status: member
+  joined: '1973-04-25'
 - id: SR
   name: Suriname
   type: country
   status: member
+  joined: '2011-03-29'
 - id: GY
   name: Guyana
   type: country
   status: member
+  joined: '1970-01-22'
 - id: BR
   name: Brazil
   type: country
   status: member
+  joined: '2012-12-12'
 - id: CO
   name: Colombia
   type: country
   status: member
+  joined: '1974-11-22'
 - id: TT
   name: Trinidad and Tobago
   type: country
   status: member
+  joined: '1970-01-20'
 - id: VC
   name: St. Vincent and the Grenadines
   type: country
   status: member
+  joined: '1970-01-26'
 - id: LC
   name: St. Lucia
   type: country
   status: member
+  joined: '1970-01-26'
 - id: KN
   name: St. Kitts and Nevis
   type: country
   status: member
+  joined: '1970-01-26'
 - id: JM
   name: Jamaica
   type: country
   status: member
+  joined: '1970-01-09'
 - id: GD
   name: Grenada
   type: country
   status: member
+  joined: '1970-01-26'
 - id: BS
   name: Bahamas, The
   type: country
   status: member
+  joined: '1970-01-28'
 - id: AG
   name: Antigua and Barbuda
   type: country
   status: member
+  joined: '1970-01-30'
 - id: DM
   name: Dominica
   type: country
   status: member
+  joined: '1970-01-26'
 - id: HT
   name: Haiti
   type: country
   status: member
+  joined: '2005-04-01'
 - id: KY
   name: Cayman Islands
   type: country
   status: member
+  joined: '1970-01-27'
 - id: MS
   name: Montserrat
   type: country
   status: member
+  joined: '1970-01-28'
 - id: TC
   name: Turks and Caicos Islands
   type: country
   status: member
+  joined: '1970-01-05'
 - id: AI
   name: Anguilla
   type: country
@@ -169,6 +194,7 @@ includes:
   name: British Virgin Islands
   type: country
   status: member
+  joined: '1970-01-30'
 acronyms:
 - lang: en
   value: CDB
@@ -176,7 +202,7 @@ acronyms:
   value: CDB
 wikidata_id: Q3772571
 notes: Membership comprises 19 regional borrowing members, four regional non-borrowing members (Brazil, Colombia, Mexico, Venezuela), and five non-regional non-borrowing members (Canada, China, Germany, Italy, United Kingdom). British Overseas Territory members are counted as one country for governance purposes.
-last_verified: '2026-07-12'
+last_verified: '2026-12-11'
 other_names:
 - id: ar
   name: بنك التنمية الكاريبي
@@ -193,6 +219,10 @@ other_names:
 - id: zh
   name: 加勒比开发银行
 provenance:
+- field: includes
+  source: "United Nations Treaty Collection, status of treaties deposited with the Secretary-General"
+  retrieved_at: "2026-12-11"
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=X-6&chapter=10&clang=_en"
 - field: description
   source: official sources
   retrieved_at: '2026-07-12'

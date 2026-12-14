@@ -764,11 +764,11 @@ ORDER BY departed, organization;
 |----|-------------|----------|------|
 | `MONEYVAL` | Committee of Experts on the Evaluation of Anti-Money Laundering Measures and the Financing of Terrorism | `2022-03-16` | Ceased to be a member when the Committee of Ministers excluded Russia from the Council of Europe |
 | `COE` | Council of Europe | `2022-03-16` | Ceased to be a member on 16 March 2022 under Committee of Ministers Resolution CM/Res(2022)2 |
-| `ECHR` | European Court of Human Rights | `2022-03-16` | — |
 | `ESCREVISED` | European Social Charter (revised) | `2022-03-16` | — |
+| `ECHR` | European Court of Human Rights | `2022-09-16` | Expelled from the Council of Europe on 16 March 2022; ceased to be a party to the Convention on 16 September 2022 |
 | `ICES` | International Council for the Exploration of the Sea | `2025-12-09` | Suspended 30 March 2022; formal withdrawal later |
 
-**Gotcha:** `COE` records the 16 March 2022 cessation as `former_member`, the same date as `ECHR`, `ESCREVISED` and `MONEYVAL`. Filter on `former_member` explicitly.
+**Gotcha:** `COE` records the 16 March 2022 cessation as `former_member`, the same date as `ESCREVISED` and `MONEYVAL`; `ECHR` records 16 September 2022, when Russia ceased to be a party to the Convention, and matches on its note. Filter on `former_member` explicitly.
 
 Equivalent Python (JSONL.zst, no source YAML):
 
@@ -1115,7 +1115,7 @@ WHERE m.status = 'former_member'
 ORDER BY i.id, country_code;
 ```
 
-**Expected:** 356 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
+**Expected:** 383 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
 (joined 1996-02-28, left 2022-03-16), `WESTERNBLOC` /
 `US` (joined 1947, left 1991).
 
@@ -1171,7 +1171,7 @@ ORDER BY ABS(membership_count - len(includes)) DESC, id
 LIMIT 20;
 ```
 
-**Expected:** 20 displayed rows out of 293 mismatches total; largest positive deltas are non-country memberships
+**Expected:** 20 displayed rows out of 298 mismatches total; largest positive deltas are non-country memberships
 counted in `membership_count` (e.g. `IGA`, `GEIDCO`). Records where the count measures
 institutions, companies, or individuals rather than countries declare it via
 `membership_count_type` and are exempt from the roster-comparison validation rule.
