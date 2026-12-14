@@ -164,15 +164,29 @@ These steps add no records. They are cheap and raise the value of every country 
    from its country pages (56 years): 62.1% overall, 64.0% for blocs of 61–120 members. A
    twelfth batch read `IPPC`, `OIML`, `AFDF`, `EULACFOUNDATION`, `RECAAP` and `ACWL` from
    Netherlands party tables, holding the entries the tables lack (355 dates): 62.6% overall,
-   77.3% for blocs of more than 120 members, 45.3% for 26–60; 713 blocs have none. Still
+   77.3% for blocs of more than 120 members, 45.3% for 26–60; 713 blocs have none. A
+   thirteenth batch dated `NWFZ` from the five zone treaties in the UNODA database and `ISBD`
+   from the IsDB country pages (132 dates): 62.8% overall, 64.9% for 61–120; 711 blocs have
+   none. A fourteenth batch read `NSG`, `SELA` and `SCAR` from their member pages and `SKAO`
+   from the Netherlands table (136 dates): 63.0% overall, 45.9% for 26–60; 708 blocs have
+   none. A fifteenth batch read `WOAH`, `ICCROM` and `FAO` from the scope tables of the Swiss
+   Classified Compilation (Fedlex; 511 dates): 63.7% overall, 78.9% for >120; 705 blocs have
+   none. A sixteenth batch corrected the `ECT` roster and dated it from Fedlex, and read `IACA`
+   from the Austrian Federal Law Gazette (132 dates): 63.8% overall, 65.4% for 61–120, 46.2%
+   for 26–60; 703 blocs have none. A seventeenth batch read `ARTEMISACCORDS` from NASA's list
+   of signatories (eight added), and `EITI` and `BIPM` from their country pages (237 dates):
+   64.1% overall, 67.0% for 61–120; 702 blocs have none. An eighteenth batch read years of
+   entry for `EHEA`, `COST` and `AALCO` from their member pages and lists (139 dates): 64.3%
+   overall, 46.9% for 26–60; 699 blocs have none. A nineteenth batch dated `OECDAIPRINCIPLES`
+   from the OECD Legal Instruments API and `IOR-ARC` from the IORA member page (59 dates): 64.4%
+   overall, 47.3% for 26–60; 699 blocs have none. A twentieth batch (2026-12-14) read the 89
+   IUCN State Members from the IUCN Members Directory: 64.5% overall, 79.2% for >120; 698 blocs
+   have none. The `IUCN` roster (198 countries) is wider than its State Members and needs a
+   review against the directory. Still
    open in this
    group: the withdrawals of the United States and Argentina
-   from `WHO`, `FAO` (its site refuses automated clients and the Netherlands database has only its
-   amendments), the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
-   `UNCTAD`), which need their own membership dates, not the UN admission date, records whose
-   roster does not match the treaty's parties (the Energy Charter Treaty `ECT`, which needs a
-   roster review against the ECT secretariat first: the Netherlands table misses the withdrawals
-   of the EU, Euratom and the United Kingdom), and bodies
+   from `WHO`, the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
+   `UNCTAD`), which need their own membership dates, not the UN admission date, and bodies
    with no treaty at all (the sports federations, `ICSU`, `IPU`, `EGMONTGROUP`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
    walked for other record types: the Netherlands, Switzerland (Fedlex), Australia (DFAT), Norway

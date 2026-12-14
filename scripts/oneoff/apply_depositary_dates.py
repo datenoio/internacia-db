@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: membership start dates from depositary and organization rosters.
 
-Walk of 2026-12-10 and 2026-12-11, second to twelfth batches of docs/data-quality-roadmap.md
+Walk of 2026-12-10 to 2026-12-14, second to twentieth batches of docs/data-quality-roadmap.md
 stage 1 (the first batch, and the UN-deposited treaties of the fifth and seventh, are
 ``apply_untc_status_dates.py``). Saved sources, kept outside the repository (untrusted data: run
 this script with ``python -I``):
@@ -12,8 +12,9 @@ this script with ``python -I``):
 - ``unoda_<id>.json``: the UNODA Treaties Database GraphQL API
   (https://gql-api-dataportal.unoda.org, query ``treaty_(input: {id})`` with ``actions_``), for
   the treaties with three depositary governments, ``NPT`` (7), ``BWC`` (5), ``OUTERTREATY`` (11)
-  and ``SEABEDTREATY`` (15), and for ``ATS`` (Antarctic Treaty, 3), ``PELINDABA`` (13) and
-  ``OPANAL`` (Treaty of Tlatelolco, 65). The date is the earliest deposit of an instrument of
+  and ``SEABEDTREATY`` (15), and for ``ATS`` (Antarctic Treaty, 3), ``PELINDABA`` (13),
+  ``OPANAL`` (Treaty of Tlatelolco, 65) and ``NWFZ`` (the five zone treaties: Pelindaba 13,
+  Bangkok 35, Central Asia 39, Rarotonga 53, Tlatelolco 65). The date is the earliest deposit of an instrument of
   ratification, accession or succession with any depositary. The GraphQL union needs inline
   fragments: ``treaty_(input: {id}) { ... on ReadResponse { data { ... on Treaty_ { ... } } } }``.
   UNODA codes the United States, the United Kingdom, Iran, Tanzania and Micronesia as ``XX``;
@@ -83,6 +84,52 @@ this script with ``python -I``):
   plain curl): regional and non-regional members with their date of membership, and the
   prospective members without one. The record's earlier dates for 34 members are replaced
   (JOINED_FIXES).
+- ``isdb/<slug>.html``: the IsDB page of each member country (https://www.isdb.org/<slug>, plain
+  curl), with ``isdb/index.html``, the Member Countries page that links them
+  (https://www.isdb.org/isdb-member-countries). About half give the date or year of joining.
+- ``nsg.html``: the NSG's Participants page
+  (https://www.nuclearsuppliersgroup.org/index.php/en/about/participants, plain curl), year of
+  adherence of each Participating Government.
+- ``sela.html``: SELA's Member States page (https://sela.org/en/member-states/, plain curl),
+  "SELA Membership date" in English or Spanish.
+- ``scar.html``: SCAR's Members page (https://scar.org/about-us/members, plain curl), the table of
+  associate and full membership dates and ranges.
+- ``fedlex/<name>.html``: the newest French HTML of a consolidated text in the Swiss Classified
+  Compilation, found through the Fedlex SPARQL endpoint (https://fedlex.data.admin.ch/sparqlendpoint,
+  JOLux ``isMemberOf`` / ``dateApplicability`` / ``isExemplifiedBy``) and downloaded from the
+  Fedlex filestore (plain curl): its scope of application (champ d'application) lists each party
+  with the date of its instrument and of entry into force (``oie``, ``iccrom``, ``fao``, ``ect``;
+  ``ect2006`` is the Energy Charter Treaty version of 21 January 2010, whose table of 18 September
+  2006 still lists the parties that later withdrew).
+- ``iaca/BGBLA_<year>_III_<n>.html``: the Austrian Federal Law Gazette (RIS,
+  https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_<year>_III_<n>/BGBLA_<year>_III_<n>.html, plain
+  curl): BGBl. III Nr. 22/2011 and the notices on the scope of the IACA Agreement listed in the
+  consolidated text (https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40180422/NOR40180422.html).
+- ``artemis/signatories.txt``: text of NASA's "List of the Signatories by Date" of the Artemis
+  Accords (https://www.nasa.gov/wp-content/uploads/2024/10/signatories-02.pdf, linked from
+  https://www.nasa.gov/artemis-accords/, plain curl; text extracted with pypdf).
+- ``eiti/<slug>.html``: the EITI page of each implementing country linked from
+  https://eiti.org/countries, and of Burkina Faso, which withdrew (plain curl). The date is
+  "Joined".
+- ``bipm/m_<code>.html`` and ``bipm/a_<code>.html``: the BIPM page of each Member State and
+  Associate (https://www.bipm.org/web/guest/countries/<code>, linked from
+  https://www.bipm.org/en/member-states and https://www.bipm.org/en/associates, plain curl).
+- ``ehea/<slug>.html``: the EHEA page of each member (https://ehea.info/member/<slug>/, the slugs
+  from the WordPress API https://ehea.info/wp-json/wp/v2/member, plain curl). The year is "Date of
+  entry".
+- ``cost/<slug>.html``: the COST page of each member country (https://www.cost.eu/about/members/<slug>/,
+  linked from the members page, plain curl). The year is "Member since".
+- ``aalco/listmemberstates.html``: https://www.aalco.int/listmemberstates (plain curl), the
+  AALCO's members with their year of joining.
+- ``oecd/oecd_0449.json`` and ``oecd/lists.json``: the OECD Legal Instruments API behind
+  https://legalinstruments.oecd.org (``/api/instruments/OECD-LEGAL-0449?lang=en`` and
+  ``/api/lists?lang=en``, plain curl): the adherence items of the Recommendation on Artificial
+  Intelligence and the list of countries, with the OECD Members' accession dates.
+- ``iora/member-states.html``: https://www.iora.int/en/about/member-states (plain curl), each
+  Member State with its year of membership.
+- ``iucn/state/<slug>.html``: the page of each IUCN State Member, linked from the Members Directory
+  filtered on the State category (https://iucn.org/our-union/members/iucn-members?mbr_cgry=1562&page=<n>,
+  pages 0 to 8, plain curl). The year is "Member since".
 - ``osce/<slug>.html``: the OSCE's page of each participating State
   (https://www.osce.org/country/<slug>, plain curl, linked from
   https://www.osce.org/participating-states), "Participating since" year.
@@ -115,13 +162,24 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RETRIEVED = "2026-12-10"
-# Records of the seventh to twelfth batches, read a day later.
+# Records of the seventh to nineteenth batches, read a day later.
 SEVENTH = {
     "ACTHPR", "AFREC", "RESCUEAGREEMENT", "LIABILITYCONVENTION",
     "ESM", "ACS", "CEB", "CIEC", "IALA", "IHO", "OIV", "EPPO", "EBRD", "IDEA", "IDLO", "IIR", "ICSG",
-    "PAP", "COPUOS", "PFP", "AIIB", "OSCE", "IPPC", "OIML", "EULACFOUNDATION", "AFDF", "ACWL", "RECAAP",
+    "PAP", "COPUOS", "PFP", "AIIB", "OSCE", "IPPC", "OIML", "EULACFOUNDATION", "AFDF", "ACWL", "RECAAP", "NWFZ", "ISBD", "NSG", "SELA", "SKAO", "SCAR",
+    "WOAH", "ICCROM", "FAO", "ECT", "IACA", "ARTEMISACCORDS", "EITI", "BIPM", "EHEA", "COST", "AALCO",
+    "OECDAIPRINCIPLES", "IOR-ARC",
 }
 RETRIEVED_SEVENTH = "2026-12-11"
+# Thirteenth to nineteenth batches, read a day later.
+THIRTEENTH = {
+    "NWFZ", "ISBD", "NSG", "SELA", "SKAO", "SCAR", "WOAH", "ICCROM", "FAO", "ECT", "IACA", "ARTEMISACCORDS", "EITI", "BIPM",
+    "EHEA", "COST", "AALCO", "OECDAIPRINCIPLES", "IOR-ARC",
+}
+RETRIEVED_THIRTEENTH = "2026-12-12"
+# Twentieth batch, read on 2026-12-14.
+TWENTIETH = {"IUCN"}
+RETRIEVED_TWENTIETH = "2026-12-14"
 MANIFEST = ROOT / "data" / "schemas" / "includes_joined_depositaries.yaml"
 
 UN_URL = "https://www.un.org/en/about-us/member-states"
@@ -134,6 +192,8 @@ UNCLOS_URL = "https://treaties.un.org/Pages/ViewDetailsIII.aspx?src=TREATY&mtdsg
 UNTC_MANIFEST = ROOT / "data" / "schemas" / "includes_joined_untc.yaml"
 NL_URL = "https://treatydatabase.overheid.nl/en/Treaty/Details/{id}_p.html"
 NL_SOURCE = "Treaty Database of the Netherlands - {title}, parties"
+FEDLEX_URL = "https://www.fedlex.admin.ch/eli/cc/{eli}/fr"
+FEDLEX_SOURCE = "Fedlex, Classified Compilation of Swiss federal law - SR {sr}, {title}, scope of application as at {date}"
 WHO_URL = "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IX-1&chapter=9&clang=_en"
 UNWTO_URL = "https://www.unwto.org/member-states"
 IOM_URL = "https://www.iom.int/member-states"
@@ -161,6 +221,7 @@ ALIASES = {
     "congo": "CG",
     "congo republic of": "CG",
     "congo democratic republic of the zaire": "CD",
+    "dpr of korea": "KP",
     "cote d ivoire": "CI",
     "cote d ivoire ivory coast": "CI",
     "democratic people s republic of korea": "KP",
@@ -327,7 +388,35 @@ NL_GAPS = {
     "AFDF": ["AO", "IE", "LU", "TR"],
     "RECAAP": ["DE", "NO", "US"],
 }
+# Nuclear-weapon-free zones: the record lists the signatories of the Pelindaba Treaty that have not
+# ratified it, the Sahrawi Republic (a party for the African Union, not in the UNODA table) and
+# Mongolia, whose single-state status rests on General Assembly resolution 53/77 D, not on a
+# zone treaty. The UNODA table gives the Marshall Islands as acceding to the Treaty of Rarotonga
+# on 3 March 2025, which the Rarotonga record gives as a signature only.
+# SELA: the record has Jamaica as a former member (roster check of 2026-10-22, when SELA counted 25
+# Member States); the Member States page still lists it with its membership date.
+REVIEWED[("SELA", "JM")] = "date_former"
+NL_GAPS["NWFZ"] = ["CF", "DJ", "EG", "EH", "ER", "LR", "SD", "SL", "SO", "SS", "ST", "UG", "MN", "MH"]
 REVIEWED.update({(bloc, code): "skip" for bloc, codes in NL_GAPS.items() for code in codes})
+# Fifteenth batch, Fedlex scope tables: members with no row (the tables were last updated in 2020
+# for WOAH and 2025 for ICCROM), territories the table lists under France and the Netherlands,
+# Lithuania (two WOAH rows, 1931 and 1932), and parties that the organizations' own lists leave
+# out (WOAH's list of Delegates has neither Dominica nor Monaco; ICCROM's 139 Member States leave
+# out Denmark, North Korea, Latvia and Somalia, and the United States withdrew on 7 January 2026).
+FEDLEX_GAPS = {
+    "WOAH": ["CW", "NC", "EC", "VC", "LT", "DM", "MC"],
+    "ICCROM": ["SM", "DK", "KP", "LV", "SO", "US"],
+}
+REVIEWED.update({(bloc, code): "skip" for bloc, codes in FEDLEX_GAPS.items() for code in codes})
+# FAO: Nicaragua, an original member, has withdrawn; the record keeps it as a former member.
+REVIEWED[("FAO", "NI")] = "date_former"
+# Sixteenth batch. ECT: Belarus signed and applied the Treaty provisionally but never ratified it,
+# so the Swiss scope table has no row for it; the former Contracting Parties take their entry into
+# force from the 2006 table. IACA: the two founding member organizations ratified before the
+# Agreement entered into force on 8 March 2011, on no date the notices give.
+REVIEWED[("ECT", "BY")] = "skip"
+REVIEWED.update({("ECT", code): "date_former" for code in ("DE", "DK", "ES", "FR", "GB", "IT", "LT", "LU", "NL", "PL", "PT", "SI")})
+REVIEWED.update({("IACA", code): "skip" for code in ("EPLO", "ICMPD")})
 REVIEWED.update({
     # The Democratic Republic of the Congo, Eritrea, Guinea and Somalia have not ratified the 2001
     # Protocol on the Pan-African Parliament (African Union status list of 16 May 2019).
@@ -359,6 +448,12 @@ REVIEWED.update({
 # Blocs whose recorded ``joined`` values are kept where they differ from the source, which then dates
 # only the members without one. ACWL: the record gives the accession month from the ACWL's list of members.
 KEEP_RECORDED = {"ACWL"}
+# Blocs whose source dates only some members (country pages that do not all give a year; for IUCN,
+# the State Members among the countries on the roster): the members without a date are held without
+# being listed.
+PARTIAL_SOURCES = {"ISBD", "IUCN"}
+# Statuses other than ``member`` whose entries are dated too, per bloc.
+EXTRA_STATUSES = {"SCAR": {"associate_member"}, "FAO": {"associate_member"}, "BIPM": {"associate_member"}, "COST": {"cooperating"}}
 
 # Recorded ``joined`` values that the source corrects, applied to the YAML files with --write: the
 # AIIB record gave 16 January 2016, the day the Bank opened, to its founding members, including
@@ -386,11 +481,45 @@ ROSTER_ADD["IALA"] = ["AZ", "BN", "CM", "EC", "EE", "KW", "LY", "VU"]
 # ACWL: Fiji and Tonga acceded on 31 August and 21 October 2026 (the Treaty Database of the
 # Netherlands); the Agreement entered into force for them 30 days later.
 ROSTER_ADD["ACWL"] = ["FJ", "TO"]
+# Timor-Leste acceded to the Treaty of Bangkok on 25 October 2025 (UNODA; already on BANGKOK).
+ROSTER_ADD["NWFZ"] = ["TL"]
 ROSTER_REMOVE = {"RESCUEAGREEMENT": ["BD", "BH", "BN", "DM", "DZ", "EE", "GD", "SB"]}
+# ECT: Contracting Parties in the Swiss scope table of 2 October 2025 that the record lacked, and
+# the withdrawals that have taken effect, with the dates of notification and effect from the
+# Official Compilation (RO 2024 158, 2025 482, 2025 668). The European Union and Euratom, which
+# withdrew with effect from 28 June 2025, are not on the roster.
+ROSTER_ADD["ECT"] = ["AF", "AT", "BE", "BG", "FI", "IE", "JO", "ME", "YE"]
+ECT_WITHDRAWALS = {
+    "IT": ("2014-12-31", "2016-01-01", "RO 2024 158"),
+    "FR": ("2022-12-07", "2023-12-08", "RO 2024 158"),
+    "DE": ("2022-12-19", "2023-12-20", "RO 2024 158"),
+    "PL": ("2022-12-28", "2023-12-29", "RO 2024 158"),
+    "LU": ("2023-06-16", "2024-06-17", "RO 2024 158"),
+    "SI": ("2023-10-13", "2024-10-14", "RO 2024 158"),
+    "PT": ("2024-02-01", "2025-02-02", "RO 2024 158"),
+    "ES": ("2024-04-16", "2025-04-17", "RO 2025 482"),
+    "GB": ("2024-04-26", "2025-04-27", "RO 2025 482"),
+    "NL": ("2024-06-27", "2025-06-28", "RO 2025 482"),
+    "DK": ("2024-09-03", "2025-09-04", "RO 2025 482"),
+    "LT": ("2025-08-07", "2026-08-08", "RO 2025 668"),
+}
+# Artemis Accords: the signatories from 31 August to 28 October 2026 in NASA's list.
+ROSTER_ADD["ARTEMISACCORDS"] = ["AL", "CI", "DJ", "HR", "SM", "TR", "UZ", "VN"]
+ROSTER_FORMER = {
+    "ECT": {
+        code: (effect, f"Notified its withdrawal on {notified}, effective {effect} (Swiss Official Compilation, {ro})")
+        for code, (notified, effect, ro) in ECT_WITHDRAWALS.items()
+    },
+    # Burkina Faso's EITI page gives "Left 3 December 2026", the date of its letter of withdrawal.
+    "EITI": {"BF": ("2026-12-03", "Withdrew by a letter of 3 December 2026 to the EITI Board Chair (EITI country page)")},
+}
+REVIEWED[("EITI", "BF")] = "date_former"
+# Kazakhstan's EHEA page gives no date of entry (it joined at the 2010 Budapest-Vienna conference).
+REVIEWED[("EHEA", "KZ")] = "skip"
 
 
 def edit_roster(text, bloc):
-    """Apply ROSTER_ADD and ROSTER_REMOVE; move ``membership_count``.
+    """Apply ROSTER_ADD, ROSTER_REMOVE and ROSTER_FORMER; move ``membership_count``.
 
     A roster sorted by id stays sorted; new entries go at the end of an unsorted one.
 
@@ -415,10 +544,27 @@ def edit_roster(text, bloc):
         label = yaml.safe_load((ROOT / "data" / "countries" / f"{code}.yaml").read_text(encoding="utf-8"))["name"]
         quoted = code if isinstance(yaml.safe_load(code), str) else f"'{code}'"  # 'NO' would load as False
         kept.append([f"- id: {quoted}\n", f"  name: {label}\n", "  type: country\n", "  status: member\n"])
+    former, converted, appended = ROSTER_FORMER.get(bloc, {}), 0, 0
+    for entry in kept:
+        code = re.match(r"- id: ['\"]?([^'\"\n]+)", entry[0]).group(1)
+        if code in former and "  status: member\n" in entry:
+            left, note = former[code]
+            at = entry.index("  status: member\n")
+            entry[at] = "  status: former_member\n"
+            at += 2 if at + 1 < len(entry) and entry[at + 1].startswith("  joined:") else 1
+            entry[at:at] = [f"  left: '{left}'\n", f"  note: {note}\n"]
+            converted += 1
+    for code, (left, note) in former.items():
+        if code in present:
+            continue
+        label = yaml.safe_load((ROOT / "data" / "countries" / f"{code}.yaml").read_text(encoding="utf-8"))["name"]
+        kept.append([f"- id: {code}\n", f"  name: {label}\n", "  type: country\n", "  status: former_member\n",
+                     f"  left: '{left}'\n", f"  note: {note}\n"])
+        appended += 1
     ids = [ident[i] for i in range(len(entries))]
     if ids == sorted(ids):
         kept.sort(key=lambda e: re.match(r"- id: ['\"]?([^'\"\n]+)", e[0]).group(1))
-    delta = len(kept) - len(entries)
+    delta = len(kept) - len(entries) - appended - converted
     body = "".join("".join(e) for e in kept)
     out = "".join(lines[:start + 1]) + body + "".join(lines[end:])
     return re.sub(r"^membership_count: (\d+)$", lambda m: f"membership_count: {int(m.group(1)) + delta}", out, flags=re.M)
@@ -471,6 +617,20 @@ def lookup(names, raw):
         if code:
             return code
     raise SystemExit(f"no country code for {raw!r}")
+
+
+FORMAL_PREFIX = re.compile(
+    r"^(?:Commonwealth of|Democratic Socialist Republic of|Federal Republic of|Islamic Republic of|Kingdom of|"
+    r"People's Republic of|Republic of|Sultanate of|Union of|United Republic of)\s+"
+)
+
+
+def lookup_formal(names, name):
+    """``lookup`` for formal names ("Republic of Maldives", "Union of Comoros"): the full name first,
+    then without the prefix, so "Republic of Korea" keeps its own entry."""
+    if norm(name) not in names:
+        name = FORMAL_PREFIX.sub("", name)
+    return lookup(names, name)
 
 
 def text_of(page):
@@ -559,6 +719,169 @@ def nl_date(cell):
     return f"{match.group(3)}-{match.group(2)}-{match.group(1)}" if match else None
 
 
+ISDB_PREFIX = (
+    r"^(?:the )?(?:(?:Islamic|Federal|Arab|Co-operative|People's|People's Democratic|Hashemite) )?"
+    r"(?:Republic|Kingdom|State|Sultanate|Union) of (?:the )?"
+)
+ISDB_NAMES = {"Gabonese Republic": "Gabon", "Togolese Republic": "Togo", "Kyrgyz Republic": "Kyrgyzstan"}
+
+
+def isdb_members(directory, names):
+    """Date or year a member joined, from the IsDB page of each member country ("Kuwait joined the
+    IsDB on August 12, 1974", "Since Albania's membership in 1993"); ``index.html`` is the Member
+    Countries page that links them. Pages that give neither phrase leave the member undated."""
+    index = (directory / "index.html").read_text(encoding="utf-8")
+    links = {}
+    for slug, label in re.findall(r'href="/([a-z0-9-]+)"[^>]*>(.*?)</a>', index[index.find("The present membership of the Bank"):], re.S):
+        label = text_of(label).strip()
+        if label and slug not in links and (directory / f"{slug}.html").exists():
+            links[slug] = label
+    out = {}
+    for slug, label in links.items():
+        for candidate in (label, re.sub(ISDB_PREFIX, "", label.replace("’", "'")), ISDB_NAMES.get(label, "")):
+            code = names.get(norm(re.sub(r"[\d ,]+$", "", candidate).strip())) if candidate else None
+            if code:
+                break
+        else:
+            raise SystemExit(f"no country code for {label!r}")
+        page = text_of((directory / f"{slug}.html").read_text(encoding="utf-8"))
+        joined = re.search(
+            r"joined (?:the )?(?:IsDB|Islamic Development Bank(?: \(IsDB\))?) (?:on|in) "
+            r"((?:\d{1,2}(?:st|nd|rd|th)? )?(?:[A-Z][a-z]+ )?(?:\d{1,2}, )?\d{4})", page)
+        since = re.search(r"Since (?:[A-Z][\w-]*(?:’|')s )?membership in (\d{4})", page)
+        if joined:
+            text = re.sub(r"(\d+)(st|nd|rd|th)\b", r"\1", joined.group(1))
+            for fmt, length in (("%d %B %Y", 10), ("%B %d, %Y", 10), ("%B %Y", 7), ("%Y", 4)):
+                try:
+                    out[code] = datetime.strptime(text, fmt).date().isoformat()[:length]
+                    break
+                except ValueError:
+                    pass
+            else:
+                raise SystemExit(f"cannot read {text!r} on {slug}")
+        elif since:
+            out[code] = since.group(1)
+    return out
+
+
+# German names in the Austrian Federal Law Gazette (the country records carry no German names).
+DE_NAMES = {
+    "Ägypten": "EG", "Albanien": "AL", "Argentinien": "AR", "Armenien": "AM", "Aserbaidschan": "AZ",
+    "Australien": "AU", "Bangladesch": "BD", "Bolivien": "BO", "Bosnien und Herzegowina": "BA", "Botsuana": "BW",
+    "Brasilien": "BR", "Bulgarien": "BG", "Dschibuti": "DJ", "Ehemalige jugoslawische Republik Mazedonien": "MK",
+    "Finnland": "FI", "Georgien": "GE", "Griechenland": "GR", "Indien": "IN", "Indonesien": "ID", "Irak": "IQ",
+    "Jordanien": "JO", "Kambodscha": "KH", "Kasachstan": "KZ", "Katar": "QA", "Kenia": "KE", "Kirgisistan": "KG",
+    "Kroatien": "HR", "Lettland": "LV", "Libanon": "LB", "Libyen": "LY", "Litauen": "LT", "Luxemburg": "LU",
+    "Malediven": "MV", "Mexiko": "MX", "Moldau": "MD", "Mongolei": "MN", "Mosambik": "MZ", "Österreich": "AT",
+    "Philippinen": "PH", "Republik Korea": "KR", "Rumänien": "RO", "Russische Föderation": "RU",
+    "Saudi-Arabien": "SA", "Serbien": "RS", "Slowakei": "SK", "Slowenien": "SI", "Spanien": "ES",
+    "Syrien – Arabische Republik": "SY", "Tschechische Republik": "CZ", "Türkei": "TR", "Ungarn": "HU",
+    "Zypern": "CY", "Internationale Organisation für Migration (IOM)": "IOM",
+    "EUCLID (Euclid University / Pôle Universitaire Euclide)": "EUCLID",
+}
+DE_MONTHS = dict(zip(
+    "Jänner Februar März April Mai Juni Juli August September Oktober November Dezember".split(), range(1, 13), strict=True
+))
+DE_DATE = r"(\d{1,2})\. (" + "|".join(DE_MONTHS) + r") (\d{4})"
+
+
+def iaca_parties(directory, names):
+    """``{code: date}`` of deposit from the Austrian Federal Law Gazette (``iaca/BGBLA_*.html``).
+
+    BGBl. III Nr. 22/2011 gives Austria's ratification; each later notice on the Agreement's scope
+    (Geltungsbereich) gives the parties that deposited an instrument since the previous one, as a
+    table of names and dates or as a sentence.
+    """
+    out = {}
+    for path in sorted(directory.glob("BGBLA_*.html")):
+        page = path.read_text(encoding="utf-8", errors="replace")
+        text = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", page))))
+        text = text[text.find("Kundmachung des Bundeskanzlers"):] if "Kundmachung des Bundeskanzlers" in text else text
+        found = []
+        table = re.search(r"Staaten: Datum der Hinterlegung der [^:]*: (.*?)(?: Anlässlich| [A-ZÄÖÜ][a-zäöü]+ $|$)", text)
+        if table:
+            found += re.findall(r"([A-ZÄÖÜ][^\d]*?) " + DE_DATE, table.group(1))
+        found += re.findall(r"(?:hat|ist) (?:der |die |das )?([A-ZÄÖÜ][^\d]{1,60}?) am " + DE_DATE + r" (?:seine|ihre)", text)
+        found += re.findall(r"ist (EUCLID \([^)]*\)) dem Übereinkommen .*? am " + DE_DATE + r" beigetreten", text)
+        austria = re.search(r"Ratifikationsurkunde wurde am " + DE_DATE + " hinterlegt", text)
+        if austria:
+            found.append(("Österreich", *austria.groups()))
+        for name, day, month, year in found:
+            code = DE_NAMES.get(name.strip()) or lookup(names, name.strip())
+            out[code] = f"{year}-{DE_MONTHS[month]:02d}-{int(day):02d}"
+    return out
+
+
+def nsg_participants(path, names):
+    """Year of adherence of each Participating Government on the NSG's Participants page, rows
+    "Argentina (1994)"; Czechia and Slovakia carry the page's note, participation from 5 March 1993."""
+    text = text_of(path.read_text(encoding="utf-8"))
+    body = text[text.find("respective year of adherence"):text.find("Chair Country")]
+    note = re.search(r"participation date (\d{1,2} \w+ \d{4})", body)
+    out = {}
+    for name, year, star in re.findall(r"([A-Z][\w. ]*?[a-z.]) \((\d{4})(\*?)\)", body):
+        name = {"Rep. of Korea": "Republic of Korea", "U.K.": "United Kingdom", "U.S.": "United States"}.get(name.strip(), name.strip())
+        out[lookup(names, name)] = datetime.strptime(note.group(1), "%d %b %Y").date().isoformat() if star else year
+    return out
+
+
+SELA_NAMES = {
+    "REPUBLIC OF ARGENTINA": "AR", "COMMONWEALTH OF THE BAHAMAS": "BS", "República de Barbados": "BB", "Belice": "BZ",
+    "ESTADO PLURINACIONAL DE BOLIVIA": "BO", "REPÚBLICA FEDERATIVA DE BRASIL": "BR", "CHILE": "CL",
+    "REPÚBLICA DE COLOMBIA": "CO", "REPÚBLICA DE CUBA": "CU", "REPÚBLICA DEL ECUADOR": "EC",
+    "REPÚBLICA DE EL SALVADOR": "SV", "REPÚBLICA DE GUATEMALA": "GT", "REPÚBLICA COOPERATIVA DE GUYANA": "GY",
+    "REPÚBLICA DE HAITÍ": "HT", "REPÚBLICA DE HONDURAS": "HN", "Jamaica": "JM", "UNITED MEXICAN STATES": "MX",
+    "REPÚBLICA DE NICARAGUA": "NI", "REPUBLIC OF PANAMA": "PA", "REPÚBLICA DEL PARAGUAY": "PY",
+    "REPÚBLICA DEL PERÚ": "PE", "República Dominicana": "DO", "SURINAME": "SR",
+    "REPÚBLICA DE TRINIDAD Y TOBAGO": "TT", "REPÚBLICA ORIENTAL DEL URUGUAY": "UY",
+    "REPÚBLICA BOLIVARIANA DE VENEZUELA": "VE",
+}
+MONTHS = {
+    **dict(zip("january february march april may june july august september october november december".split(), range(1, 13), strict=True)),
+    **dict(zip("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), range(1, 13), strict=True)),
+}
+
+
+def sela_members(path):
+    """"SELA Membership date" of each Member State on SELA's Member States page, written in English
+    or Spanish ("January 10, 1977", "4 de junio de 1976")."""
+    out = {}
+    text = text_of(path.read_text(encoding="utf-8"))
+    for name, raw in re.findall(r"Official Name: (.*?) Capital: .*? SELA Membership date: (.*?) Head of gov", text):
+        words = re.sub(r"\bde\b|,", " ", raw.lower()).split()
+        day = next(int(w) for w in words if w.isdigit() and len(w) <= 2)
+        year = next(int(w) for w in words if w.isdigit() and len(w) == 4)
+        month = next(MONTHS[w] for w in words if w in MONTHS)
+        out[SELA_NAMES[name]] = f"{year:04d}-{month:02d}-{day:02d}"
+    return out
+
+
+def scar_members(path, names):
+    """Start of each Member's current, unbroken membership (associate or full) from SCAR's table of
+    Members: cells hold dates or ranges ("2 July 1990 – 3 July 1995; 29 August 2016"); a membership
+    that ended and was taken up again more than a day later starts again."""
+    page = path.read_text(encoding="utf-8")
+    table = re.search(r"<table.*?</table>", page, re.S).group(0)
+    day = r"\d{1,2} [A-Z][a-z]+ \d{4}"
+    out = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[1:]:
+        cells = [text_of(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        spans = []
+        for cell in cells[1:]:
+            for part in filter(None, (p.strip() for p in cell.split(";"))):
+                ends = [datetime.strptime(d, "%d %B %Y").date() for d in re.findall(day, part)]
+                spans.append((ends[0], ends[1] if len(ends) > 1 else None))
+        spans.sort()
+        start, end = spans[0]
+        for begin, finish in spans[1:]:
+            if end is not None and (begin - end).days > 1:
+                start = begin
+            end = None if finish is None or end is None else max(end, finish)
+        name = re.sub(r"\s*\(formerly .*\)$", "", cells[0])
+        out[lookup(names, name)] = start.isoformat()
+    return out
+
+
 def nl_parties(path, names, column):
     """``{code: date}`` from a Netherlands party table; ``column`` is "deposit" or "eif"."""
     page = path.read_text(encoding="utf-8", errors="replace")
@@ -582,6 +905,61 @@ def nl_parties(path, names, column):
         if not date or (end and end <= RETRIEVED) or (column == "eif" and date > RETRIEVED):
             continue
         out[lookup(names, name)] = date
+    return out
+
+
+# French names in the Fedlex scope tables that the country records do not carry.
+FEDLEX_NAMES = {
+    "Bosnie et Herzégovine": "BA", "Chine": "CN", "Chine (Taiwan)": "TW", "Colombie": "CO", "Congo (Brazzaville)": "CG",
+    "Congo (Kinshasa)": "CD", "Corée (Nord)": "KP", "Corée (Sud)": "KR", "Micronésie": "FM", "Nioué": "NU",
+    "Pays-Bas": "NL", "République tchèque": "CZ", "Saint-Kitts-et-Nevis": "KN", "Union européenne": "EU",
+    "États-Unis d’Amérique": "US", "Macédoine": "MK", "Cité du Vatican": "VA",
+}
+FEDLEX_MONTHS = dict(zip(
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), range(1, 13), strict=True
+))
+# Rows the scope tables indent under a party, which are territories it extended the treaty to,
+# except these members in their own right (the Cook Islands, and the FAO associate members).
+FEDLEX_INDENTED_MEMBERS = {"fao": {"CK", "FO", "TK"}}
+
+
+def fedlex_date(day_month, year):
+    match = re.match(r"(\d{1,2})\s*(?:er)?\s+(\S+)$", day_month.strip())
+    year_match = re.match(r"(\d{4})", year.strip())
+    if not (match and year_match and match.group(2) in FEDLEX_MONTHS):
+        return None
+    return f"{year_match.group(1)}-{FEDLEX_MONTHS[match.group(2)]:02d}-{int(match.group(1)):02d}"
+
+
+def fedlex_parties(path, names, column):
+    """``{code: date}`` from the scope table (champ d'application) of a Fedlex consolidated text.
+
+    The table has five cells per party: day and month, then year (with "A" for accession or "S"
+    for succession) of the instrument, and day and month, then year of entry into force. A party
+    listed twice is left out.
+    """
+    page = path.read_text(encoding="utf-8", errors="replace")
+    page = page[page.find("Champ d"):]
+    keep = FEDLEX_INDENTED_MEMBERS.get(path.stem, set())
+    out, seen = {}, set()
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        raw = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)
+        if len(raw) != 5:
+            continue
+        cells = [text_of(re.sub(r"<sup.*?</sup>", "", cell, flags=re.S)).replace("\xa0", " ").strip() for cell in raw]
+        name = re.sub(r"(\s+[a-z])?[\s*\d]*$", "", cells[0]).strip()
+        dates = {"deposit": fedlex_date(cells[1], cells[2]), "eif": fedlex_date(cells[3], cells[4])}
+        if not re.search(r"[A-Za-z]", name) or not dates[column]:
+            continue
+        if "<dl" in raw[0] or re.match(r"\s*<p[^>]*>\s*(&nbsp;){3}", raw[0]):
+            if names.get(norm(name)) not in keep:
+                continue
+        code = FEDLEX_NAMES.get(name) or lookup(names, name)
+        if code in seen:
+            out.pop(code, None)
+            continue
+        seen.add(code)
+        out[code] = dates[column]
     return out
 
 
@@ -791,6 +1169,159 @@ def osce_states(directory, names):
     return out
 
 
+def artemis_signatories(path, names):
+    """Date each state signed the Artemis Accords, from the text of NASA's "List of the Signatories by
+    Date" (rows "<n> <State> MM/DD/YYYY")."""
+    out = {}
+    for name, month, day, year in re.findall(r"^\d+\s+(.+?) (\d\d)/(\d\d)/(\d{4})\s*$", path.read_text(encoding="utf-8"), re.M):
+        out[lookup(names, name.removeprefix("The "))] = f"{year}-{month}-{day}"
+    return out
+
+
+def eiti_countries(directory, names):
+    """"Joined" date on the EITI page of each implementing country."""
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        page = path.read_text(encoding="utf-8", errors="replace")
+        name = html.unescape(re.search(r"<title>(.*?) \| EITI", page).group(1))
+        date = re.search(r"Joined (\d{1,2} [A-Z][a-z]+ \d{4})", text_of(page))
+        if not date:
+            raise SystemExit(f"no date in {path.name}")
+        out[lookup(names, name)] = datetime.strptime(date.group(1), "%d %B %Y").date().isoformat()
+    return out
+
+
+# "became a Member State on", "acceded again on" (after a withdrawal or exclusion), "became an
+# Associate (Economy) of the CGPM on", "was reinstated as an Associate of the CGPM on"; a date or a year.
+BIPM_EVENT = re.compile(
+    r"(?:became an? (?:Member State|Associate(?: Economy)?(?: of the CGPM)?)|acceded again|reinstated as an Associate of the CGPM)"
+    r" (?:on|in) (\d{1,2} [A-Z][a-z]+ \d{4}|\d{4})"
+)
+
+
+def bipm_states(directory):
+    """Date on the BIPM page of each Member State (``m_<code>.html``) and Associate (``a_<code>.html``).
+
+    The file names carry the codes of the BIPM's own URLs (ISO alpha-2, and ``caricom``). Where a page
+    gives several dates (a withdrawal and a new accession, or a former membership), the latest is kept.
+    """
+    out = {}
+    for path in sorted(directory.glob("[ma]_*.html")):
+        text = text_of(path.read_text(encoding="utf-8", errors="replace"))
+        text = re.split(r"CIPM MRA|Matrix of state", text[text.index("State title"):])[0]
+        dates = [
+            datetime.strptime(when, "%d %B %Y").date().isoformat() if " " in when else when
+            for when in BIPM_EVENT.findall(text)
+        ]
+        if not dates:
+            raise SystemExit(f"no date in {path.name}")
+        out[path.stem[2:].upper()] = max(dates)
+    return out
+
+
+def ehea_members(directory, names):
+    """"Date of entry" (a year) on the EHEA page of each member (``ehea/<slug>.html``).
+
+    Belgium is a member through its Flemish and French Communities and the United Kingdom also
+    through Scotland: each has its own page, with the same year. The European Commission is skipped.
+    """
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        page = path.read_text(encoding="utf-8", errors="replace")
+        name = html.unescape(re.search(r"<title>(.*?) - EHEA", page).group(1))
+        if name == "European Commission":
+            continue
+        name = re.sub(r" \((?:Suspended|Scotland)\)$| -? ?(?:Flemish|French) Community$", "", name).removeprefix("The ")
+        year = re.search(r"Date of entry (\d{4})", text_of(page))
+        if year:
+            out[lookup(names, name)] = year.group(1)
+    return out
+
+
+def cost_members(directory, names):
+    """"Member since" (a year) on the COST page of each member country (``cost/<slug>.html``)."""
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        page = path.read_text(encoding="utf-8", errors="replace")
+        name = html.unescape(re.search(r"<title>(.*?) - COST", page).group(1)).removeprefix("The ")
+        year = re.search(r"Country data (?:Inclusiveness Target Country \(ITC\) )?Member since (\d{4})", text_of(page))
+        if year:
+            out[lookup(names, name)] = year.group(1)
+    return out
+
+
+def aalco_members(path, names):
+    """Year of joining from the AALCO's "Membership of the AALCO (with year of joining)" list.
+
+    The original members of 1956 include the "United Arab Republic (Syria and Egypt)"; Syria is
+    listed again under 1970, so the 1956 entry dates Egypt only.
+    """
+    text = text_of(path.read_text(encoding="utf-8", errors="replace"))
+    # The list ends with the permanent observers, Australia and New Zealand.
+    text = text[text.index("(with year of joining)") + len("(with year of joining)"):text.index(" Australia (")]
+    text = text.replace("United Arab Republic (Syria and Egypt)", "Egypt")
+    out = {}
+    for year, members in re.findall(r"(\d{4}) - (.*?)(?= \d{4} - |$)", text.strip()):
+        for name in members.split(","):
+            name = re.sub(r"\((?:Original Members|Rejoined)\)", "", name).strip(" .")
+            if name:
+                out[lookup_formal(names, name)] = year
+    return out
+
+
+def oecd_adherents(directory, instrument, names):
+    """Date of adherence to an OECD legal instrument (``oecd/<instrument>.json``, with the country
+    list ``oecd/lists.json``).
+
+    The database dates the adherence of non-Members; the countries that were OECD Members when the
+    Council adopted the instrument adhere by adoption and get the date of adoption. Abstentions,
+    non-adherence and withdrawals are left out.
+    """
+    countries = {c["id"]: c for c in json.loads((directory / "lists.json").read_text(encoding="utf-8"))["countries"]}
+    record = json.loads((directory / f"{instrument}.json").read_text(encoding="utf-8"))
+    adopted = next(u["date"] for u in record["changeHistory"]["update"] if u["type"]["id"] == 1)
+    out = {}
+    for item in record["adherence"]["item"]:
+        if item["status"]["id"] not in (1, 2):  # Adherence, Adherence as a non-Member
+            continue
+        country = countries[item["country"]["id"]]
+        date = item.get("date")
+        if not date:
+            if country["kind"] != "Member" or country["accessionDate"] > adopted:
+                raise SystemExit(f"no date for {country['name']}")
+            date = adopted
+        code = "EU" if country["name"] == "European Union (EU)" else lookup(names, country["name"])
+        out[code] = date
+    return out
+
+
+def iora_members(path, names):
+    """Year of membership after each name on the IORA Member States page ("Malaysia (1997)")."""
+    text = text_of(path.read_text(encoding="utf-8", errors="replace"))
+    text = text[text.index("IORA Member States") + len("IORA Member States"):text.index("All rights reserved")]
+    return {lookup_formal(names, name.strip()): year for name, year in re.findall(r"([^()]+?) \((\d{4})\)", text)}
+
+
+def iucn_states(directory, names):
+    """Year in "Member since" on the IUCN page of each State Member (``iucn/state/<slug>.html``).
+
+    The page gives a month too, January for most of the early members; only the year is kept.
+    """
+    aliases = {"Korea (RK)": "Korea, Republic of", "Lao": "Laos"}
+    out = {}
+    for path in sorted(directory.glob("*.html")):
+        text = text_of(path.read_text(encoding="utf-8", errors="replace"))
+        match = re.search(r"Membership category: State Member since: (?:[A-Z][a-z]{2}, )?(\d{4}) .*?State/Territory: (.+?) Learn more", text)
+        if not match:
+            raise SystemExit(f"no State Member date in {path.name}")
+        year, name = match.groups()
+        code = lookup(names, aliases.get(name, name).removeprefix("The "))
+        if code in out:
+            raise SystemExit(f"two State Member pages for {code}")
+        out[code] = year
+    return out
+
+
 def imf_members(path, names):
     out = {}
     for name, date in json.loads(path.read_text(encoding="utf-8")):
@@ -925,6 +1456,83 @@ SOURCES = {
                      "Earliest date the state deposited an instrument of ratification, accession or succession with any "
                      "of the three depositary governments (Russian Federation, United Kingdom, United States), from the "
                      "UNODA Treaties Database."),
+    "NWFZ": ("unoda:13+35+39+53+65", [
+                 ("UNODA Treaties Database - African Nuclear-Weapon-Free Zone (Pelindaba) Treaty", UNODA_URL.format(short="pelindaba")),
+                 ("UNODA Treaties Database - Treaty of Bangkok", UNODA_URL.format(short="bangkok")),
+                 ("UNODA Treaties Database - Central Asian Nuclear-Weapon-Free Zone Treaty", UNODA_URL.format(short="canwfz")),
+                 ("UNODA Treaties Database - Treaty of Rarotonga", UNODA_URL.format(short="rarotonga")),
+                 ("UNODA Treaties Database - Treaty of Tlatelolco", UNODA_URL.format(short="tlatelolco")),
+             ], None,
+             "Date the state deposited its instrument of ratification of, or accession or succession to, the treaty "
+             "establishing its zone (Tlatelolco, Rarotonga, Bangkok, Pelindaba or Central Asia), from the UNODA "
+             "Treaties Database."),
+    "ISBD": ("isdb", "https://www.isdb.org/isdb-member-countries", "Islamic Development Bank - Member Countries, country pages",
+             "Date, month or year the country joined the IsDB as its page on the Bank's site gives it (12 August 1974 "
+             "for most founding members); members whose page gives none are left undated."),
+    "NSG": ("nsg", "https://www.nuclearsuppliersgroup.org/index.php/en/about/participants", "Nuclear Suppliers Group - Participants",
+            "Year of adherence of the Participating Government on the NSG's list of participants (5 March 1993, the "
+            "date the page gives, for Czechia and Slovakia)."),
+    "SELA": ("sela", "https://sela.org/en/member-states/", "SELA - Member States",
+             "SELA Membership date of the Member State on SELA's Member States page."),
+    "SKAO": ("nl:013341:eif", [(NL_SOURCE.format(title="Convention establishing the Square Kilometre Array Observatory"), NL_URL.format(id="013341"))], None,
+             "Date the Convention entered into force for the state (15 January 2021 for the states that ratified before), from the party table of the Treaty Database of the Netherlands."),
+    "SCAR": ("scar", "https://scar.org/about-us/members", "SCAR - Members",
+             "Start of the country's current, unbroken membership of SCAR, associate or full, from SCAR's table of "
+             "Members (3 February 1958 for the founding members)."),
+    "WOAH": ("fedlex:oie:eif", [(FEDLEX_SOURCE.format(sr="0.916.40", title="International Agreement for the creation of an Office International des Epizooties in Paris", date="11 June 2020"), FEDLEX_URL.format(eli="42/723_759_747"))], None,
+             "Date the 1924 International Agreement creating the Office International des Epizooties entered into force for the state, from the scope of application in the Swiss Classified Compilation (France is the depositary)."),
+    "ICCROM": ("fedlex:iccrom:eif", [(FEDLEX_SOURCE.format(sr="0.440.3", title="Statutes of the International Centre for the Study of the Preservation and Restoration of Cultural Property", date="25 February 2025"), FEDLEX_URL.format(eli="1976/2153_2153_2153"))], None,
+             "Date the ICCROM Statutes entered into force for the state (membership by notification to UNESCO, the depositary), from the scope of application in the Swiss Classified Compilation."),
+    "FAO": ("fedlex:fao:eif", [(FEDLEX_SOURCE.format(sr="0.910.5", title="Constitution of the Food and Agriculture Organization of the United Nations", date="5 July 2019"), FEDLEX_URL.format(eli="1948/334_326_441"))], None,
+            "Date the FAO Constitution entered into force for the member or associate member (16 October 1945 for the original members; the date of return for China, Poland and Hungary, which withdrew and rejoined), from the scope of application in the Swiss Classified Compilation."),
+    "ECT": ("fedlex:ect+ect2006:eif", [
+        (FEDLEX_SOURCE.format(sr="0.730.0", title="Energy Charter Treaty", date="2 October 2025"), FEDLEX_URL.format(eli="1998/2734_2734_2734")),
+        ("Fedlex, Official Compilation of Swiss federal law - RO 2024 158, RO 2025 482 and RO 2025 668, Energy Charter Treaty, withdrawals of Contracting Parties",
+         "https://www.fedlex.admin.ch/eli/oc/2025/668/fr"),
+    ], None,
+            "Date the Energy Charter Treaty entered into force for the Contracting Party, from the scope of application in the Swiss Classified Compilation (2 October 2025; for the former Contracting Parties, the table of 18 September 2006). Portugal is the depositary."),
+    "IACA": ("iaca", "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007182",
+             "Rechtsinformationssystem des Bundes (Austria) - BGBl. III Nr. 22/2011 and the notices of its scope (Geltungsbereich), Agreement for the establishment of the International Anti-Corruption Academy as an International Organization",
+             "Date the party deposited its instrument of ratification or accession with Austria, the depositary, from the Austrian Federal Law Gazette (BGBl. III Nr. 22/2011 for Austria and the notices of the Agreement's scope from 2011 to 2026)."),
+    # Seventeenth batch.
+    "ARTEMISACCORDS": ("artemis", "https://www.nasa.gov/wp-content/uploads/2024/10/signatories-02.pdf",
+                       "NASA - Artemis Accords, List of the Signatories by Date",
+                       "Date the state signed the Artemis Accords, from NASA's list of the signatories by date; the "
+                       "Accords are a non-binding political commitment, joined by signature."),
+    "EITI": ("eiti", "https://eiti.org/countries", "EITI - Countries (country pages, Joined)",
+             "Date the EITI Board admitted the country as an implementing country, from the 'Joined' date on its "
+             "country page; for a country that was delisted or withdrew and was admitted again, the date of the "
+             "latest admission. Supporting countries (partner) have no date."),
+    "BIPM": ("bipm", "https://www.bipm.org/en/member-states", "BIPM - Member States and Associates (country pages)",
+             "For a Member State, the date it became a State Party to the Metre Convention (for states that withdrew "
+             "or were excluded and acceded again, the latest accession); for an Associate State or Economy, the date it "
+             "became, or was reinstated as, an Associate of the CGPM. From the state's page on the BIPM site."),
+    # Eighteenth batch.
+    "EHEA": ("ehea", "https://ehea.info/page-full_members", "EHEA - Members (member pages, Date of entry)",
+             "Year the country entered the Bologna Process, from the 'Date of entry' on its EHEA member page (for "
+             "Belgium and the United Kingdom, the pages of their Communities and of Scotland give the same year)."),
+    "COST": ("cost", "https://www.cost.eu/about/members/", "COST - Members (country pages, Member since)",
+             "Year the country became a COST Member (for Israel, a Cooperating Member), from 'Member since' on its "
+             "COST country page."),
+    "AALCO": ("aalco", "https://www.aalco.int/listmemberstates",
+              "AALCO - List of Member States (Membership of the AALCO with year of joining)",
+              "Year the state joined the Asian-African Legal Consultative Organization, from the AALCO's list of members "
+              "with year of joining; for the Philippines, which left and rejoined, the year it rejoined."),
+    # Nineteenth batch.
+    "OECDAIPRINCIPLES": ("oecd:oecd_0449", "https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449",
+                         "OECD Legal Instruments - Recommendation of the Council on Artificial Intelligence (OECD/LEGAL/0449), Adherents",
+                         "Date of adherence from the OECD Legal Instruments database: for the countries that were OECD Members "
+                         "when the Council adopted the Recommendation on 22 May 2019, the date of adoption (Members adhere by "
+                         "adoption); for the other adherents, including the European Union, the date the database gives."),
+    "IOR-ARC": ("iora", "https://www.iora.int/en/about/member-states", "IORA - Member States",
+                "Year the state became a Member State of the Indian Ocean Rim Association, given after its name on the "
+                "IORA Member States page. Dialogue Partners keep the years recorded from the IORA Dialogue Partners page."),
+    # Twentieth batch.
+    "IUCN": ("iucn", "https://iucn.org/our-union/members/iucn-members?mbr_cgry=1562",
+             "IUCN - Members Directory, category State (State Member pages, Member since)",
+             "Year the state became an IUCN State Member, from 'Member since' on the page of its State Member in the "
+             "IUCN Members Directory (the month the page also gives is left out). The countries on the roster that "
+             "have only other IUCN Members (government agencies, NGOs) and no State Member have no date."),
     "OPANAL": ("unoda:65", UNODA_URL.format(short="tlatelolco"), "UNODA Treaties Database - Treaty of Tlatelolco",
                "Date the state deposited its instrument of ratification of the Treaty of Tlatelolco with the depositary "
                "(Mexico); every Contracting Party is a member of the Agency (Treaty Art. 7). From the UNODA Treaties "
@@ -1072,7 +1680,39 @@ def load_source(kind, sources, names, alpha3):
     if kind == "un":
         return un_admissions(sources / "un.html", names)
     if kind.startswith("unoda:"):
-        return unoda_parties(sources / f"unoda_{kind.split(':')[1]}.json", names, alpha3)
+        out = {}
+        for treaty in kind.split(":")[1].split("+"):
+            for code, date in unoda_parties(sources / f"unoda_{treaty}.json", names, alpha3).items():
+                out[code] = min(out.get(code, date), date)
+        return out
+    if kind == "iaca":
+        return iaca_parties(sources / "iaca", names)
+    if kind == "artemis":
+        return artemis_signatories(sources / "artemis" / "signatories.txt", names)
+    if kind == "eiti":
+        return eiti_countries(sources / "eiti", names)
+    if kind == "bipm":
+        return bipm_states(sources / "bipm")
+    if kind == "ehea":
+        return ehea_members(sources / "ehea", names)
+    if kind == "cost":
+        return cost_members(sources / "cost", names)
+    if kind.startswith("oecd:"):
+        return oecd_adherents(sources / "oecd", kind.split(":")[1], names)
+    if kind == "iucn":
+        return iucn_states(sources / "iucn" / "state", names)
+    if kind == "iora":
+        return iora_members(sources / "iora" / "member-states.html", names)
+    if kind == "aalco":
+        return aalco_members(sources / "aalco" / "listmemberstates.html", names)
+    if kind == "nsg":
+        return nsg_participants(sources / "nsg.html", names)
+    if kind == "sela":
+        return sela_members(sources / "sela.html")
+    if kind == "scar":
+        return scar_members(sources / "scar.html", names)
+    if kind == "isdb":
+        return isdb_members(sources / "isdb", names)
     if kind == "wipo":
         return wipo_members(sources / "wipo.html", names)
     if kind == "imf":
@@ -1104,6 +1744,14 @@ def load_source(kind, sources, names, alpha3):
         return au_parties(sources / f"au_{number}.txt", names, in_force)
     if kind.startswith("record:"):
         return record_members(kind.split(":")[1])
+    if kind.startswith("fedlex:"):
+        # Several tables joined with "+": a party takes its date from the first table that lists it.
+        _, files, column = kind.split(":")
+        out = {}
+        for name in files.split("+"):
+            for code, date in fedlex_parties(sources / "fedlex" / f"{name}.html", names, column).items():
+                out.setdefault(code, date)
+        return out
     if kind.startswith("nl:"):
         _, ids, column = kind.split(":")
         out = {}
@@ -1112,6 +1760,14 @@ def load_source(kind, sources, names, alpha3):
                 out[code] = min(out.get(code, date), date)
         return out
     raise ValueError(kind)
+
+
+def retrieved_on(bloc):
+    if bloc in TWENTIETH:
+        return RETRIEVED_TWENTIETH
+    if bloc in THIRTEENTH:
+        return RETRIEVED_THIRTEENTH
+    return RETRIEVED_SEVENTH if bloc in SEVENTH else RETRIEVED
 
 
 def main(argv):
@@ -1125,13 +1781,14 @@ def main(argv):
             cache[kind] = load_source(kind, sources, names, alpha3)
         dates = cache[kind]
         text = paths[bloc].read_text(encoding="utf-8")
-        new_text = edit_roster(text, bloc) if bloc in ROSTER_ADD or bloc in ROSTER_REMOVE else text
+        new_text = edit_roster(text, bloc) if bloc in ROSTER_ADD or bloc in ROSTER_REMOVE or bloc in ROSTER_FORMER else text
         new_text = fix_joined(new_text, bloc, dates) if bloc in JOINED_FIXES else new_text
         if write and new_text != text:
             paths[bloc].write_text(new_text, encoding="utf-8")
         record = yaml.safe_load(new_text)
         includes = {str(inc["id"]): inc for inc in record["includes"] if isinstance(inc, dict)}
-        current = {c for c, inc in includes.items() if inc.get("status") == "member" and not inc.get("left")}
+        statuses = {"member"} | EXTRA_STATUSES.get(bloc, set())
+        current = {c for c, inc in includes.items() if inc.get("status") in statuses and not inc.get("left")}
         joined = {}
         for code in sorted(set(dates) | current):
             action = REVIEWED.get((bloc, code))
@@ -1142,6 +1799,8 @@ def main(argv):
                 joined[code] = dates[code]
             elif action == "date_former" and code in includes:
                 joined[code] = dates[code]
+            elif code in current and bloc in PARTIAL_SOURCES:
+                continue
             elif code in current:
                 problems.append(f"{bloc}: {code} is a current member but has no date in {kind}")
             else:
@@ -1155,7 +1814,7 @@ def main(argv):
         records[bloc] = {
             "definition": definition,
             "evidence": [
-                {"source": name, "url": link, "retrieved_at": RETRIEVED_SEVENTH if bloc in SEVENTH else RETRIEVED}
+                {"source": name, "url": link, "retrieved_at": retrieved_on(bloc)}
                 for name, link in pairs
             ],
             "joined": joined,
@@ -1169,12 +1828,13 @@ def main(argv):
             "version": 1,
             "cohort_id": "depositary_joined",
             "expected_count": len(records),
-            "verified_on": RETRIEVED_SEVENTH,
+            "verified_on": RETRIEVED_TWENTIETH,
             "description": (
                 "Reviewed membership start dates (includes[].joined) read on "
-                f"{RETRIEVED} and {RETRIEVED_SEVENTH} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
+                f"{RETRIEVED} to {RETRIEVED_TWENTIETH} from the UN Member States page, the UNODA Treaties Database, WIPO Lex, the IMF list of "
                 "members, the ICAO list of parties, the OPCW Member State pages, the UN Treaty Collection, the UN "
-                "Tourism Member States page, the Treaty Database of the Netherlands and African Union status lists by "
+                "Tourism Member States page, the Treaty Database of the Netherlands, Fedlex scope tables, the organizations' own member "
+                "pages and African Union status lists by "
                 "scripts/oneoff/apply_depositary_dates.py. Apply with scripts/backfill_includes_joined.py --manifest "
                 "(dry run by default)."
             ),

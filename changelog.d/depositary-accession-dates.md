@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 6,571 roster entries, read on 2026-12-10 and 2026-12-11:
+- `joined` dates on 8,021 roster entries, read from 2026-12-10 to 2026-12-14:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -69,7 +69,41 @@
     on the record and the states the table lacks stay without a date), `OIML` (55 Member States),
     `AFDF` (25 State Participants) and, as the date the agreement entered into force for the
     member, `EULACFOUNDATION` (50 members that have ratified), `RECAAP` (19 parties) and `ACWL`
-    (the 31 members the record gave no accession month, original Members from 15 July 2001).
+    (the 31 members the record gave no accession month, original Members from 15 July 2001);
+  - `NWFZ`: the deposit of the instrument of ratification of, or accession to, the treaty of the
+    state's zone, from the UNODA Treaties Database (Pelindaba signatories that have not ratified,
+    the Sahrawi Republic and Mongolia stay without a date);
+  - `ISBD`: the date, month or year of joining given on the member's page of the IsDB site (27
+    of 57 members; the other pages give none);
+  - `NSG`: the year of adherence on the NSG's list of Participating Governments (5 March 1993 for
+    Czechia and Slovakia);
+  - `SELA`: the membership date on SELA's Member States page, also on Jamaica, which the record
+    has as a former member;
+  - `SKAO`: the date the Convention entered into force for the state, from the Treaty Database of
+    the Netherlands;
+  - `SCAR`: the start of the current, unbroken membership, associate or full, from SCAR's table of
+    Members;
+  - `WOAH`, `ICCROM` and `FAO`: the date the 1924 International Agreement, the ICCROM Statutes
+    or the FAO Constitution entered into force for the member, from the scope tables of the Swiss
+    Classified Compilation (Fedlex); for China, Poland and Hungary, which left FAO and returned,
+    the date of return;
+  - `ECT`: the date the Energy Charter Treaty entered into force for the Contracting Party, from
+    the Swiss scope table of 2 October 2025 (of 18 September 2006 for the former Contracting
+    Parties);
+  - `IACA`: the deposit of the instrument of ratification or accession with Austria, from the
+    Austrian Federal Law Gazette;
+  - `ARTEMISACCORDS`: the date of signature, from NASA's list of the signatories by date;
+  - `EITI`: the date the EITI Board admitted the implementing country (its latest admission),
+    from the country pages;
+  - `BIPM`: the latest accession to the Metre Convention, or for Associates the date they became
+    Associates of the CGPM, from the BIPM's country pages;
+  - `EHEA`, `COST` and `AALCO`: the year of entry into the Bologna Process, of COST membership
+    and of joining the AALCO, from the EHEA and COST member pages and the AALCO's list of members;
+  - `OECDAIPRINCIPLES`: the date of adoption, 22 May 2019, for the countries that were OECD
+    Members then (Members adhere by adoption), from the OECD Legal Instruments database;
+  - `IOR-ARC`: the year of membership of each Member State, from the IORA Member States page;
+  - `IUCN`: the year the state became an IUCN State Member, from the IUCN Members Directory (89
+    of the 198 countries on the roster; the others have no State Member).
 
   The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
   `scripts/oneoff/apply_depositary_dates.py`).
@@ -86,6 +120,16 @@
   Navigation since January to June 2026 (`membership_count` 50).
 - Roster entries on `ACWL`: Fiji and Tonga, which acceded on 31 August and 21 October 2026
   (`membership_count` 61).
+- `ECT` roster from the Swiss scope table of 2 October 2025 and the withdrawals published in the
+  Swiss Official Compilation: Afghanistan, Austria, Belgium, Bulgaria, Finland, Ireland, Jordan,
+  Montenegro and Yemen added as Contracting Parties; Italy, France, Germany, Poland, Luxembourg,
+  Slovenia, Portugal, Spain, the United Kingdom, the Netherlands, Denmark and Lithuania are former
+  members, with `left` the date their withdrawal took effect (2016 to 8 August 2026).
+- `ARTEMISACCORDS` roster: Türkiye, Djibouti, Albania, Croatia, Côte d'Ivoire, San Marino,
+  Uzbekistan and Vietnam, which signed from 31 August to 28 October 2026 (78 signatories).
+- `EITI`: Burkina Faso, which withdrew on 3 December 2026, is a former member.
+- Roster entry on `NWFZ`: Timor-Leste, which acceded to the Treaty of Bangkok on 25 October 2025
+  (`membership_count` 118).
 
 ### Fixed
 
