@@ -6,4 +6,4 @@
   `zh` acronyms come only from the `zh-hans` and `zh-cn` alias lists, not from the mixed-script
   `zh` list. Chinese, Japanese or Korean text with Latin capitals (`G8工业国集团`, `UKUSA協定`) no
   longer counts as an acronym. This stops the monthly enrichment from re-adding seven entries
-  that the acronym cleanup removed (openspec: `tighten-alias-acronym-import`, awaiting approval).
+  that the acronym cleanup removed (OpenSpec change `tighten-alias-acronym-import`).

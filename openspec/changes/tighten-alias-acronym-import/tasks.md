@@ -1,6 +1,6 @@
 ## 0. Approval gate
 
-- [ ] 0.1 Obtain maintainer approval for `tighten-alias-acronym-import` (proposal and implementation are in one pull request for review; the rule counts only after approval)
+- [x] 0.1 Obtain maintainer approval for `tighten-alias-acronym-import` (proposal and implementation are in one pull request for review; the rule counts only after approval; approved on 2026-12-14)
 
 ## 1. Enrichment
 
