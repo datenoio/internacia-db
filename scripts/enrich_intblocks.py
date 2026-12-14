@@ -4,7 +4,7 @@
 Three enrichment tracks (all on by default, individually skippable):
   - wikidata_id backfill (high-confidence matches only)
   - description replacement for templated boilerplate
-  - multilingual other_names and acronym aliases
+  - multilingual other_names, and acronyms from aliases and short names (P1813)
 Every enriched field records a provenance entry.
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 from datetime import date
 from pathlib import Path
@@ -35,6 +36,14 @@ WIKIDATA_URL = "https://www.wikidata.org/"
 REQUEST_DELAY = 0.1
 USER_AGENT = "Internacia-DB Intblocks Enricher/1.0"
 
+# wbgetentities takes at most 50 ids per request from clients without the bot right.
+WIKIDATA_BATCH_SIZE = 50
+# Wikidata rate-limits with HTTP 429 (and sheds load with 503): back off and retry.
+RETRY_STATUSES = (429, 503)
+MAX_ATTEMPTS = 5
+BACKOFF_SECONDS = 5.0
+MAX_BACKOFF_SECONDS = 120.0
+
 # Languages backfilled into other_names (UN official languages + common extras).
 UN_LANGS = ["en", "ar", "zh", "fr", "ru", "es", "de", "pt"]
 
@@ -44,6 +53,13 @@ SIMPLIFIED_CHINESE_LABELS = ("zh-hans", "zh-cn")
 
 # Label languages fetched from Wikidata.
 FETCH_LANGS = UN_LANGS + list(SIMPLIFIED_CHINESE_LABELS)
+
+# Wikidata "short name": a monolingual text, so each value carries its own language.
+SHORT_NAME_PROPERTY = "P1813"
+# Monolingual-text codes that name no single language (multiple, undetermined, no linguistic
+# content, uncoded): their values cannot be filed under a language.
+NO_LANGUAGE_CODES = frozenset({"mul", "und", "zxx", "mis"})
+LANGUAGE_SUBTAG = re.compile(r"[a-z]{2,3}")
 
 # Boilerplate descriptions produced by earlier automated imports.
 TEMPLATED_DESC = re.compile(
@@ -57,6 +73,28 @@ WD_LINK = re.compile(r"wikidata\.org/(?:wiki|entity)/(Q[1-9][0-9]*)")
 
 def fetch_json(url: str) -> Any:
     return _fetch_json(url, user_agent=USER_AGENT, timeout=60)
+
+
+def retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
+    """Seconds to wait after a rate-limited response: its Retry-After, else exponential backoff."""
+    retry_after = error.headers.get("Retry-After") if error.headers else None
+    try:
+        delay = float(retry_after) if retry_after is not None else BACKOFF_SECONDS * 2**attempt
+    except ValueError:  # an HTTP date instead of seconds
+        delay = BACKOFF_SECONDS * 2**attempt
+    return min(max(delay, REQUEST_DELAY), MAX_BACKOFF_SECONDS)
+
+
+def fetch_wikidata_json(url: str) -> Any:
+    """Fetch a Wikidata API URL, backing off and retrying while Wikidata rate-limits."""
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return fetch_json(url)
+        except urllib.error.HTTPError as error:
+            if error.code not in RETRY_STATUSES or attempt == MAX_ATTEMPTS - 1:
+                raise
+            time.sleep(retry_delay(error, attempt))
+    raise AssertionError("unreachable")
 
 
 def normalize(text: str) -> str:
@@ -88,7 +126,7 @@ def wikidata_search(name: str, limit: int = 10) -> list[dict[str, Any]]:
     }
     url = f"{WIKIDATA_API}?{urllib.parse.urlencode(params)}"
     try:
-        data = fetch_json(url)
+        data = fetch_wikidata_json(url)
     except Exception:
         return []
     return data.get("search") or []
@@ -109,10 +147,20 @@ def wikidata_entities(qids: list[str], langs: list[str], *, with_claims: bool = 
     }
     url = f"{WIKIDATA_API}?{urllib.parse.urlencode(params)}"
     try:
-        data = fetch_json(url)
-    except Exception:
+        data = fetch_wikidata_json(url)
+    except Exception as error:
+        typer.echo(f"warning: Wikidata request for {len(qids)} entities failed: {error}", err=True)
         return {}
     return data.get("entities") or {}
+
+
+def fetch_entities(qids: list[str], langs: list[str], *, with_claims: bool = False) -> dict[str, dict[str, Any]]:
+    """Fetch entities in batches of WIKIDATA_BATCH_SIZE, pausing REQUEST_DELAY between requests."""
+    entities: dict[str, dict[str, Any]] = {}
+    for i in range(0, len(qids), WIKIDATA_BATCH_SIZE):
+        entities.update(wikidata_entities(qids[i : i + WIKIDATA_BATCH_SIZE], langs, with_claims=with_claims))
+        time.sleep(REQUEST_DELAY)
+    return entities
 
 
 def record_qid_from_links(record: dict[str, Any]) -> str | None:
@@ -285,22 +333,57 @@ def enrich_other_names(record: dict[str, Any], entity: dict[str, Any]) -> bool:
     return added
 
 
+def acronym_lang(code: str) -> str | None:
+    """The acronym `lang` for a Wikidata monolingual-text language code, or None to skip the value.
+
+    Script and region subtags are dropped (`sr-cyrl`, `uz-latn`, `en-gb`, `ja-kana`). Chinese
+    follows the other_names rule: `zh-hans` and `zh-cn` become `zh`, and every other Chinese code
+    is skipped (`zh` and `zh-hant` mix scripts or are Traditional; `zh-sg` and `zh-my` may use
+    local vocabulary).
+    """
+    code = code.strip().lower()
+    if code in SIMPLIFIED_CHINESE_LABELS:
+        return "zh"
+    primary = code.split("-", 1)[0]
+    if primary == "zh" or primary in NO_LANGUAGE_CODES or not LANGUAGE_SUBTAG.fullmatch(primary):
+        return None
+    return primary
+
+
+def wikidata_short_names(entity: dict[str, Any]) -> list[tuple[str, str]]:
+    """(lang, value) of the entity's short name (P1813) statements, deprecated ones excluded."""
+    out: list[tuple[str, str]] = []
+    for stmt in (entity.get("claims") or {}).get(SHORT_NAME_PROPERTY) or []:
+        if stmt.get("rank") == "deprecated":
+            continue
+        try:
+            value = stmt["mainsnak"]["datavalue"]["value"]
+            lang = acronym_lang(str(value["language"]))
+            text = str(value["text"]).strip()
+        except (KeyError, TypeError):  # "some value" / "no value" snaks have no datavalue
+            continue
+        if lang and text:
+            out.append((lang, text))
+    return out
+
+
 def enrich_acronyms(record: dict[str, Any], entity: dict[str, Any]) -> bool:
+    """Add acronym-like aliases (UN languages) and short names (P1813, any language)."""
     aliases = entity.get("aliases") or {}
+    candidates = [(lang, str(alias.get("value") or "")) for lang in UN_LANGS for alias in aliases.get(lang) or []]
+    candidates += wikidata_short_names(entity)
     existing = record.get("acronyms") or []
     have = {(str(a.get("lang")), str(a.get("value"))) for a in existing if isinstance(a, dict)}
     added = False
-    for lang in UN_LANGS:
-        for alias in aliases.get(lang) or []:
-            value = str(alias.get("value") or "")
-            if not is_acronym(value):
-                continue
-            key = (lang, value)
-            if key in have:
-                continue
-            existing.append({"lang": lang, "value": value})
-            have.add(key)
-            added = True
+    for lang, value in candidates:
+        if not is_acronym(value):
+            continue
+        key = (lang, value)
+        if key in have:
+            continue
+        existing.append({"lang": lang, "value": value})
+        have.add(key)
+        added = True
     if added:
         record["acronyms"] = existing
         upsert_provenance(record, "acronyms", "Wikidata", url=WIKIDATA_URL, license="CC0")
@@ -441,17 +524,11 @@ def backfill_structural(
     typer.echo(f"Backfilling structural metadata for {len(records)} record(s)...")
 
     qids = sorted({str(d["wikidata_id"]) for _, d in records})
-    entities: dict[str, dict[str, Any]] = {}
-    for i in range(0, len(qids), 50):
-        entities.update(wikidata_entities(qids[i : i + 50], ["en"], with_claims=True))
-        time.sleep(REQUEST_DELAY)
+    entities = fetch_entities(qids, ["en"], with_claims=True)
 
     # Resolve headquarters city entities (P159 targets) for labels + coordinates.
     hq_qids = sorted({q for e in entities.values() if (q := wikidata_hq_qid(e))})
-    city_entities: dict[str, dict[str, Any]] = {}
-    for i in range(0, len(hq_qids), 50):
-        city_entities.update(wikidata_entities(hq_qids[i : i + 50], ["en"], with_claims=True))
-        time.sleep(REQUEST_DELAY)
+    city_entities = fetch_entities(hq_qids, ["en"], with_claims=True)
 
     updated = 0
     for path, data in records:
@@ -490,10 +567,7 @@ def backfill_founded(
         records = records[:limit]
     typer.echo(f"Backfilling founded for {len(records)} record(s)...")
     qids = sorted({str(d["wikidata_id"]) for _, d in records})
-    entities: dict[str, dict[str, Any]] = {}
-    for i in range(0, len(qids), 50):
-        entities.update(wikidata_entities(qids[i : i + 50], ["en"], with_claims=True))
-        time.sleep(REQUEST_DELAY)
+    entities = fetch_entities(qids, ["en"], with_claims=True)
     updated = 0
     for path, data in records:
         entity = entities.get(str(data.get("wikidata_id") or ""), {})
@@ -569,9 +643,8 @@ def enrich(
     if not (skip_descriptions and skip_names):
         qids = sorted({str(d["wikidata_id"]) for _, d in records if d.get("wikidata_id")})
         typer.echo(f"Fetching {len(qids)} Wikidata entities...")
-        for i in range(0, len(qids), 50):
-            entities.update(wikidata_entities(qids[i : i + 50], FETCH_LANGS))
-            time.sleep(REQUEST_DELAY)
+        # Claims carry the short names (P1813) that acronym enrichment reads.
+        entities = fetch_entities(qids, FETCH_LANGS, with_claims=not skip_names)
 
     updated = 0
     for path, data in records:
