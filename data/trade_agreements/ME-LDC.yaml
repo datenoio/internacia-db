@@ -35,6 +35,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
+  left: '2025-01-01'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2025 (Službeni list CG 126/2024),
+    which applies from 1 January 2025. The 2024 decree lists it.
 - id: CD
   type: country
   role: beneficiary
@@ -67,6 +70,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
+  left: '2024-01-01'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2024 (Službeni list CG 117/2023),
+    which applies from 1 January 2024. The 2023 decree lists it; the 2020 decree also omitted it.
 - id: GW
   type: country
   role: beneficiary
@@ -91,6 +97,8 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
+  note: Left the UN LDC category on 2026-11-24. Still in Annex 4 (least developed countries) of the Decree on the Customs
+    Tariff for 2026.
 - id: LR
   type: country
   role: beneficiary
@@ -119,7 +127,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
-  left: '2017-02-06'
+  left: '2017-02-14'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2017 (Službeni list CG 9/2017),
+    which took effect on the eighth day after publication. The 2016 decree lists it.
 - id: MW
   type: country
   role: beneficiary
@@ -168,6 +178,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
+  left: '2026-01-01'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2026 (Službeni list CG 157/2025),
+    which applies from 1 January 2026. The 2025 decree lists it.
 - id: TD
   type: country
   role: beneficiary
@@ -196,11 +209,16 @@ parties:
   type: country
   role: beneficiary
   in_force: '2016-01-20'
+  left: '2024-01-01'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2024 (Službeni list CG 117/2023),
+    which applies from 1 January 2024. The 2023 decree lists it.
 - id: WS
   type: country
   role: beneficiary
   in_force: '2016-01-20'
-  left: '2017-02-06'
+  left: '2017-02-14'
+  note: Not in Annex 4 (least developed countries) of the Decree on the Customs Tariff for 2017 (Službeni list CG 9/2017),
+    which took effect on the eighth day after publication. The 2016 decree lists it.
 - id: YE
   type: country
   role: beneficiary
@@ -216,9 +234,11 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-0
   2016-01-20 to 2020-02-07: in_force is the date of the version that first lists a beneficiary (those listed on 2016-01-20,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 2 former beneficiaries are included. Notified under paragraph 1(a) of the Transparency Mechanism
-  for PTAs (WT/L/806).'
+  for PTAs (WT/L/806). Each annual Decree on the Customs Tariff replaces the list of least developed countries in its Annex
+  4. Graduates of the UN LDC category were checked against the decrees for 2016 to 2026 on 2026-12-11; their left dates are
+  the dates from which the first decree without them applies.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2016-01-20 to 2020-02-07
@@ -232,3 +252,19 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Službeni list Crne Gore 9/2017, Decree on the Customs Tariff for 2017, Annex 4
+  url: https://www.sluzbenilist.me/propisi/320977?page=757
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Službeni list Crne Gore 117/2023, Decree on the Customs Tariff for 2024, Annex 4
+  url: https://www.sluzbenilist.me/propisi/365021/download
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Službeni list Crne Gore 126/2024, Decree on the Customs Tariff for 2025, Annex 4
+  url: https://www.sluzbenilist.me/registri/376200?page=730
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Službeni list Crne Gore 157/2025, Decree on the Customs Tariff for 2026, Annex 4
+  url: https://www.sluzbenilist.me/registri/389392?page=731
+  retrieved_at: '2026-12-11'

@@ -1,6 +1,6 @@
 ### Added
 
-- `joined` dates on 8,021 roster entries, read from 2026-12-10 to 2026-12-14:
+- `joined` dates on 8,019 roster entries, read from 2026-12-10 to 2026-12-14:
   - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
     member of the General Assembly and a party to the Statute of the Court);
   - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
@@ -17,7 +17,8 @@
     UN Treaty Collection, the same as on `UNCLOS` (every State Party is a member of the Authority
     and bound by the Statute of the Tribunal);
   - `WHO`: the acceptance of the Constitution, or its definitive signature, from the UN Treaty
-    Collection (the United States, Argentina and Yemen are held without a date);
+    Collection (the United States, Argentina and Yemen are held without a date; Saint Vincent and
+    the Grenadines and Niue keep the WHO Basic Documents dates, one day off the UNTC table);
   - `UNWTO`: the admission year from the UN Tourism Member States page;
   - `CITES`, `RAMSAR` and `CMS`: the deposit of the instrument; `PCA`: the earlier entry into
     force of the 1899 and 1907 Conventions; `UNESCO`, `WMO`, `IRENA`, `ITSO` and `IOM`: the entry

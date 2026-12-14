@@ -469,7 +469,7 @@ ADDITIONAL_RECIPES = [
         SELECT COUNT(*) FROM intblocks
         WHERE membership_count IS NOT NULL AND len(includes) > 0 AND membership_count != len(includes)
         """,
-        286,
+        295,
         set(),
     ),
     (
@@ -615,7 +615,7 @@ def test_former_members_with_join_and_left(con):
           AND m.joined IS NOT NULL
         """
     ).fetchone()[0]
-    assert count == 359
+    assert count == 380
 
 
 def test_world_bank_region_filter_uses_region_id(con):
@@ -754,6 +754,21 @@ def test_alias_resolution_recipe(con):
         "LEFT JOIN intblocks_aliases a ON a.alias = x.id AND a.reason <> 'disambiguated' ORDER BY 1"
     ).fetchall()
     assert resolved == [("EU", "EU"), ("USAN", "UNASUR")]
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("Mercosul", [("intblock", "MERCOSUR"), ("trade_agreement", "MERCOSUR")]),
+        ("Côte d''Ivoire", [("country", "CI")]),
+        ("Congo", [("country", "CD"), ("country", "CG")]),
+        ("USAN", [("intblock", "UNASUR")]),
+    ],
+)
+def test_entity_name_lookup_recipe(con, name, expected):
+    sql = _documented_sql("Look up an entity by any name")
+    assert "'Mercosul'" in sql
+    assert con.execute(sql.replace("'Mercosul'", f"'{name}'")).fetchall() == expected
 
 
 def _documented_sql(heading: str) -> str:

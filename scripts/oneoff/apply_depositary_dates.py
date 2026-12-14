@@ -295,6 +295,10 @@ REVIEWED = {
     ("WHO", "US"): "skip",
     ("WHO", "AR"): "skip",
     ("WHO", "YE"): "skip",
+    # WHO: the record follows WHO's Basic Documents (Annex 1), which date Saint Vincent and the
+    # Grenadines one day later (1983-09-02) and Niue one day earlier (1994-05-04) than the UNTC table.
+    ("WHO", "VC"): "skip",
+    ("WHO", "NU"): "skip",
     # UNWTO: the Bahamas entry repeats the region in its "Admission" field (membership 1975-1978
     # under "Previously"), so its current admission year is unknown.
     ("UNWTO", "BS"): "skip",

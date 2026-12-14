@@ -12,6 +12,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from internacia_builder.entity_names import ENTITY_KINDS, NAME_TYPES, SOURCE_FIELDS
 from internacia_builder.paths import project_root
 from internacia_builder.schemas import (
     TYPE_GRAMMAR,
@@ -26,6 +27,7 @@ from internacia_builder.schemas import (
     get_country_languages_schema,
     get_country_timezones_schema,
     get_country_trade_agreements_schema,
+    get_entity_names_schema,
     get_intblocks_schema,
     get_memberships_schema,
     get_meta_schema,
@@ -170,6 +172,20 @@ TABLES: list[dict[str, Any]] = [
         "enum_source": "trade_agreements.schema.json",
         # Rows are the items of a record's `instruments` list, defined under `definitions`.
         "enum_definition": "instrument",
+    },
+    {
+        "name": "entity_names",
+        "schema": get_entity_names_schema,
+        "in_duckdb": True,
+        "primary_key": ["entity_kind", "entity_id", "source_field", "lang", "name"],
+        "foreign_keys": [
+            {
+                "columns": ["entity_id"],
+                "references": {"table": "countries", "columns": ["code"]},
+                "note": "Rows with entity_kind 'intblock' reference intblocks.id; rows with entity_kind "
+                "'trade_agreement' reference trade_agreements.id.",
+            },
+        ],
     },
 ]
 
@@ -353,6 +369,9 @@ def _enums(schemas_dir: Path) -> list[dict[str, Any]]:
     for table in ("trade_agreement_parties", "country_trade_agreements"):
         enums.append({"table": table, "column": "role", "values": PARTY_ROLES, "open": True})
     enums.append({"table": "trade_agreement_parties", "column": "source", "values": ["intblock", "record"], "open": True})
+    enums.append({"table": "entity_names", "column": "entity_kind", "values": ENTITY_KINDS, "open": True})
+    enums.append({"table": "entity_names", "column": "name_type", "values": NAME_TYPES, "open": True})
+    enums.append({"table": "entity_names", "column": "source_field", "values": SOURCE_FIELDS, "open": True})
     return sorted(enums, key=lambda e: (e["table"], e["column"]))
 
 
