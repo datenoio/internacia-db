@@ -70,6 +70,8 @@ includes:
   name: Czech Republic
   type: country
   status: former_member
+  left: '2023-01-01'
+  note: Membership ended on 31 December 2022, under the government's resolution of 1 June 2022.
 - id: DE
   name: Germany
   type: country
@@ -175,8 +177,12 @@ notes: jinr.int returned HTTP 500 at last_verified; roster from jinr.ru. Ukraine
   withdrew effective 1 January 2023; Moldova withdrew in 2025. Bulgaria, Romania, and Slovakia
   remain listed as Member States despite reported post-2022 cooperation limits. DPRK membership
   is listed though participation was suspended in 2015.
-last_verified: '2026-09-09'
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "Radio Prague International, Czechs to pull out of Russian nuclear institute by end of 2022 (12 September 2022)"
+  retrieved_at: '2026-12-12'
+  url: "https://english.radio.cz/czechs-pull-out-russian-nuclear-institute-end-2022-8761310"
 - field: includes
   source: Joint Institute for Nuclear Research
   retrieved_at: '2026-09-09'
