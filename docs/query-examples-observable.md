@@ -233,7 +233,7 @@ const nato = await db.query(`
 const eu = await db.query(`
   SELECT country_code AS code, status
   FROM memberships
-  WHERE intblock_id = 'EU'
+  WHERE intblock_id = 'EU' AND COALESCE(status, 'member') != 'former_member'
   ORDER BY code
 `);
 ```
@@ -314,7 +314,8 @@ const [{jaccard}] = await db.query(`
     SELECT country_code AS id FROM memberships WHERE intblock_id = 'NATO'
   ),
   b AS (
-    SELECT country_code AS id FROM memberships WHERE intblock_id = 'EU'
+    SELECT country_code AS id FROM memberships
+    WHERE intblock_id = 'EU' AND COALESCE(status, 'member') != 'former_member'
   )
   SELECT ROUND(
     (SELECT COUNT(*) FROM (SELECT id FROM a INTERSECT SELECT id FROM b)) * 1.0
