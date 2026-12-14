@@ -517,13 +517,16 @@ def write_dataset_card(output_dir: Path, counts: dict[str, int]) -> None:
         text = text.replace("{{" + dataset + "_count}}", documented_count(dataset, count))
     (output_dir / "README.md").write_text(text, encoding="utf-8")
 
-def load_yaml_files(directory: Path, desc: str = "Loading files") -> list[dict[str, Any]]:
-    """Load all YAML files from a directory (including subdirectories).
+def load_yaml_files(
+    directory: Path, desc: str = "Loading files", pattern: str = "**/*.yaml"
+) -> list[dict[str, Any]]:
+    """Load the YAML files of ``directory`` that match ``pattern`` (default: including
+    subdirectories). The build passes the validators' pattern for each dataset.
 
     Raises RuntimeError if any file fails to parse, so a build can never
     silently ship with missing records.
     """
-    yaml_files = sorted(directory.rglob("*.yaml"))
+    yaml_files = sorted(directory.glob(pattern))
     data = []
     failures: list[str] = []
 

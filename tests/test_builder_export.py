@@ -1,11 +1,14 @@
 """Integration tests for builder export paths using small fixture data."""
 
 import json
+from datetime import UTC, datetime
 
 import pyarrow.parquet as pq
 import pytest
+import typer
 
 from internacia_builder import build as builder
+from internacia_builder import manifest
 
 COUNTRY = {
     "code": "AA",
@@ -86,6 +89,58 @@ def test_load_yaml_files_reads_subdirectories(tmp_path):
     (tmp_path / "b.yaml").write_text("id: B\n", encoding="utf-8")
     data = builder.load_yaml_files(tmp_path, "test")
     assert sorted(d["id"] for d in data) == ["A", "B"]
+
+
+def test_load_yaml_files_pattern_matches_the_validator(tmp_path):
+    """Countries are flat: the build must not load a nested file the validator never saw."""
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "a.yaml").write_text("code: A\n", encoding="utf-8")
+    (tmp_path / "B.yaml").write_text("code: B\n", encoding="utf-8")
+    data = builder.load_yaml_files(tmp_path, "test", builder.COUNTRY_FILES)
+    assert [d["code"] for d in data] == ["B"]
+
+
+def test_build_publishes_only_its_own_files(tmp_path, monkeypatch):
+    (tmp_path / "stale.jsonl").write_text("old", encoding="utf-8")
+    (tmp_path / "countries.parquet").write_text("old", encoding="utf-8")
+
+    def fake_build(project_root, output_dir, formats):
+        assert output_dir.parent == tmp_path and output_dir.name.startswith(".staging-")
+        (output_dir / "countries.parquet").write_text("new", encoding="utf-8")
+        builder.write_checksums(output_dir)
+
+    monkeypatch.setattr(builder, "_build_datasets", fake_build)
+    builder.build(output_dir=tmp_path, formats="parquet")
+    assert (tmp_path / "countries.parquet").read_text(encoding="utf-8") == "new"
+    assert (tmp_path / "stale.jsonl").read_text(encoding="utf-8") == "old"
+    assert [line.split()[1] for line in (tmp_path / "SHA256SUMS").read_text().splitlines()] == ["countries.parquet"]
+    assert not list(tmp_path.glob(".staging-*"))
+
+
+def test_failed_build_keeps_the_previous_output(tmp_path, monkeypatch):
+    (tmp_path / "countries.parquet").write_text("old", encoding="utf-8")
+
+    def failing_build(project_root, output_dir, formats):
+        (output_dir / "countries.parquet").write_text("partial", encoding="utf-8")
+        raise typer.Exit(1)
+
+    monkeypatch.setattr(builder, "_build_datasets", failing_build)
+    with pytest.raises(typer.Exit):
+        builder.build(output_dir=tmp_path, formats="parquet")
+    assert (tmp_path / "countries.parquet").read_text(encoding="utf-8") == "old"
+    assert not list(tmp_path.glob(".staging-*"))
+
+
+def test_source_date_epoch_sets_the_build_time(monkeypatch):
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    assert manifest.get_build_timestamp() == datetime.fromtimestamp(1700000000, UTC)
+
+
+@pytest.mark.parametrize("value", ["1.7e9", "yesterday", "-5"])
+def test_invalid_source_date_epoch_is_an_error(monkeypatch, value):
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", value)
+    with pytest.raises(ValueError, match="SOURCE_DATE_EPOCH"):
+        manifest.get_build_timestamp()
 
 
 def test_manifest_fields_and_schema_hash_stability(tmp_path):

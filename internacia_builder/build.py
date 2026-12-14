@@ -18,6 +18,9 @@ builder`` in tests, ``from internacia_builder.build import *`` in the
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -97,7 +100,9 @@ from internacia_builder.validate.cross_rules import check_duplicate_links  # noq
 from internacia_builder.validate.intblocks import run_validation as run_intblocks_validation
 from internacia_builder.validate.registry import (
     COUNTRIES,
+    COUNTRY_FILES,
     COUNTRY_RULES,
+    INTBLOCK_FILES,
     INTBLOCK_RULES,
     INTBLOCKS,
     Rule,
@@ -163,6 +168,22 @@ def build(
     typer.echo("\n🚀 Building datasets...")
     typer.echo(f"Output directory: {output_dir}\n")
 
+    # Write into a fresh staging directory and move the result into place only on success:
+    # SHA256SUMS and the manifests then list exactly this build's files (not files left from
+    # an earlier build or other formats), and a failed build leaves the previous output intact.
+    staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=output_dir))
+    try:
+        _build_datasets(project_root, staging, requested_formats)
+        _publish_staging(staging, output_dir)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+    typer.echo("\n✅ All datasets generated successfully!")
+    typer.echo(f"📂 Output location: {output_dir}")
+
+
+def _build_datasets(project_root: Path, output_dir: Path, requested_formats: list[str]) -> None:
+    """Validate the sources and write every dataset file into ``output_dir``."""
     # Load countries data
     countries_dir = project_root / "data" / "countries"
     if not countries_dir.exists():
@@ -180,7 +201,7 @@ def build(
 
     typer.echo("📁 Loading countries data...")
     try:
-        countries_data = load_yaml_files(countries_dir, "Loading countries")
+        countries_data = load_yaml_files(countries_dir, "Loading countries", COUNTRY_FILES)
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1) from e
@@ -196,7 +217,7 @@ def build(
 
     typer.echo("📁 Loading intblocks data...")
     try:
-        intblocks_data = load_yaml_files(intblocks_dir, "Loading intblocks")
+        intblocks_data = load_yaml_files(intblocks_dir, "Loading intblocks", INTBLOCK_FILES)
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1) from e
@@ -217,14 +238,16 @@ def build(
     try:
         with open(blocktypes_file, encoding="utf-8") as f:
             blocktypes_data = safe_load(f)
-            if blocktypes_data is None:
-                blocktypes_data = []
-            elif not isinstance(blocktypes_data, list):
-                typer.echo(f"Warning: blocktypes.yaml should contain a list, got {type(blocktypes_data)}", err=True)
-                blocktypes_data = []
     except Exception as e:
         typer.echo(f"Error loading {blocktypes_file}: {e}", err=True)
         raise typer.Exit(1) from e
+    # An empty or non-list taxonomy would ship empty blocktype exports, so it stops the build.
+    if not isinstance(blocktypes_data, list) or not blocktypes_data:
+        typer.echo(
+            f"Error: {blocktypes_file} must contain a non-empty list, got {type(blocktypes_data).__name__}",
+            err=True,
+        )
+        raise typer.Exit(1)
 
     typer.echo(f"   Loaded {len(blocktypes_data)} blocktypes")
 
@@ -367,8 +390,23 @@ def build(
     write_checksums(output_dir)
     typer.echo(f"✓ Saved checksums: {output_dir / 'SHA256SUMS'}")
 
-    typer.echo("\n✅ All datasets generated successfully!")
-    typer.echo(f"📂 Output location: {output_dir}")
+
+def _publish_staging(staging: Path, output_dir: Path) -> None:
+    """Move every file of a finished build from ``staging`` into ``output_dir``.
+
+    Files already in ``output_dir`` that this build did not write stay, but no checksum,
+    manifest or descriptor of this build lists them.
+    """
+    for path in sorted(staging.iterdir()):
+        target = output_dir / path.name
+        if path.is_dir():
+            if target.is_dir():
+                shutil.rmtree(target)
+            elif target.exists():
+                target.unlink()
+            shutil.move(str(path), target)
+        else:
+            os.replace(path, target)
 
 
 @app.command()

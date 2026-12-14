@@ -107,6 +107,15 @@ def _git(root: Path, *args: str) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
+def _git_required(root: Path, *args: str) -> str:
+    """``git`` output; raises RuntimeError when the command fails, so a broken diff cannot
+    look like "nothing changed" and skip the gate."""
+    output = _git(root, *args)
+    if output is None:
+        raise RuntimeError(f"git {' '.join(args)} failed in {root}")
+    return output
+
+
 def comparison_base(root: Path) -> str | None:
     """The ref changes are measured against: ``INTERNACIA_BASE_REF``, the pull request base
     (``GITHUB_BASE_REF``), else ``origin/main``; None if none exists."""
@@ -128,12 +137,14 @@ def changed_base_records(
 
     A file moved between category directories is compared with its record at the old path,
     so a move alone does not make a record look new.
+
+    Raises RuntimeError if a diff or listing fails, instead of reporting no changes.
     """
     merge_base = (_git(root, "merge-base", base, "HEAD") or "").strip() or base
-    changed = (_git(root, "diff", "--name-only", merge_base, "--", source_dir) or "").splitlines()
-    changed += (_git(root, "ls-files", "--others", "--exclude-standard", "--", source_dir) or "").splitlines()
+    changed = _git_required(root, "diff", "--name-only", merge_base, "--", source_dir).splitlines()
+    changed += _git_required(root, "ls-files", "--others", "--exclude-standard", "--", source_dir).splitlines()
     renamed_from: dict[str, str] = {}
-    for line in (_git(root, "diff", "--name-status", "-M", merge_base, "--", source_dir) or "").splitlines():
+    for line in _git_required(root, "diff", "--name-status", "-M", merge_base, "--", source_dir).splitlines():
         parts = line.split("\t")
         if len(parts) == 3 and parts[0].startswith("R"):
             renamed_from[parts[2]] = parts[1]
