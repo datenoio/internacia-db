@@ -146,13 +146,9 @@ parties:
 - id: NE
   type: country
   role: beneficiary
-  in_force: '2015-01-01'
-  note: Also a beneficiary from 2000-01-01 to 2012-01-01.
-- id: NG
-  type: country
-  role: beneficiary
-  in_force: '2012-01-01'
-  left: '2015-01-01'
+  in_force: '2000-01-01'
+  note: Annex 1 lists 니제르 (Niger), and never Nigeria, in the versions in force from 2009, 2012, 2013 and 2014. The PTA Database
+    version as of 2012-01-01 lists Nigeria instead of Niger, a coding error that this record no longer repeats.
 - id: NP
   type: country
   role: beneficiary
@@ -176,7 +172,10 @@ parties:
 - id: SN
   type: country
   role: beneficiary
-  in_force: '2012-01-01'
+  in_force: '2002-01-01'
+  note: Added to the least developed countries in Annex 1 of the Regulation on the Grant of Preferential Tariffs to the Least
+    Developed Countries by Presidential Decree No. 17469 (31 December 2001), in force 1 January 2002; its revision reason
+    cites the UN General Assembly's designation of Senegal. No later decree drops it. Was 2012-01-01, a PTA Database date.
 - id: SO
   type: country
   role: beneficiary
@@ -203,7 +202,10 @@ parties:
 - id: TL
   type: country
   role: beneficiary
-  in_force: '2012-01-01'
+  in_force: '2007-01-01'
+  note: Added to Annex 1 as 동티모르 (East Timor) by Presidential Decree No. 19810 (30 December 2006), in force 1 January 2007;
+    its revision reason cites the UN General Assembly's designation of Timor-Leste. No later decree drops it. Was 2012-01-01,
+    a PTA Database date.
 - id: TV
   type: country
   role: beneficiary
@@ -245,9 +247,13 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2020-0
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
   dates, not designation dates. 5 former beneficiaries are included. Graduates of the UN LDC category were checked against
   the versions of Annex 1 to the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries (Presidential
-  Decree) and their revision reasons on 2026-12-11. Their left dates come from those decrees, not the PTA Database.'
+  Decree) and their revision reasons on 2026-12-11. Their left dates come from those decrees, not the PTA Database. Nigeria
+  was removed and Niger''s dates joined on 2026-12-11, from the Annex 1 files of 2009 to 2014. Senegal''s and Timor-Leste''s
+  in_force dates come from the decrees that added them (No. 17469 of 2001 and No. 19810 of 2006); the revision reasons of
+  every version from 2000 to 2012 name no other change to the list except the removal of Cabo Verde (2009) and the Maldives
+  (2012).'
 verification: catalogue
-last_verified: '2026-12-11'
+last_verified: '2026-12-14'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2000-01-01 to 2020-07-08
@@ -266,3 +272,19 @@ provenance:
     대한 특혜관세 공여 규정), version history and Annex 1
   url: https://www.law.go.kr/LSW/lsHstListR.do?lsiSeq=280905&lsId=005246
   retrieved_at: '2026-12-11'
+- field: parties
+  source: Korea Law Information Center, Annex 1 to the Regulation on the Grant of Preferential Tariffs to the Least Developed
+    Countries, version in force from 2012 (lists 니제르, Niger)
+  url: https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=8245210&bylClsCd=110201
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Korea Law Information Center, revision reasons of Presidential Decree No. 17469 (31 December 2001, adds Senegal)
+    to the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries
+  url: https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=52699&chrClsCd=010202
+  retrieved_at: '2026-12-14'
+- field: parties
+  source: Korea Law Information Center, revision reasons of Presidential Decree No. 19810 (30 December 2006, adds Timor-Leste)
+    to the Regulation on the Grant of Preferential Tariffs to the Least Developed Countries; the revision reasons of Decrees
+    No. 20496, 21200, 21941, 22554 and 23428 (2008 to 2012) were also read
+  url: https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=76947&chrClsCd=010202
+  retrieved_at: '2026-12-14'

@@ -94,6 +94,10 @@ parties:
 - id: KE
   type: country
   role: beneficiary
+  left: '2023-01-01'
+  note: Moved from the list of other low-income countries with fewer than 75 million inhabitants (tollavgiftsforskriften §
+    3-1-2 second paragraph letter a, zero duty) to the list of lower-middle-income countries (letter b) by FOR-2022-12-19-2288,
+    in force 1 January 2023. It stays a beneficiary of the Norwegian GSP.
 - id: KG
   type: country
   role: beneficiary
@@ -215,6 +219,10 @@ parties:
 - id: TJ
   type: country
   role: beneficiary
+  left: '2023-01-01'
+  note: Moved from the list of other low-income countries with fewer than 75 million inhabitants (tollavgiftsforskriften §
+    3-1-2 second paragraph letter a, zero duty) to the list of lower-middle-income countries (letter b) by FOR-2022-12-19-2288,
+    in force 1 January 2023. It stays a beneficiary of the Norwegian GSP.
 - id: TL
   type: country
   role: beneficiary
@@ -268,7 +276,7 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   version that no longer lists it. They are no-later-than dates, not designation dates. 16 former beneficiaries are included.
   Graduates and current members of the UN LDC category were checked against tollforskriften (FOR-2008-12-17-1502) and tollavgiftsforskriften
   (FOR-2022-10-27-1938) and their amending regulations on 2026-12-11. Their dates come from those regulations, not the PTA
-  Database.'
+  Database. Kenya and Tajikistan, low-income beneficiaries, were checked against FOR-2022-12-19-2288 on 2026-12-11.'
 verification: catalogue
 last_verified: '2026-12-11'
 provenance:
@@ -299,4 +307,9 @@ provenance:
 - field: parties
   source: FOR-2015-09-08-1051, amending tollforskriften vedlegg 5
   url: https://lovdata.no/dokument/LTI/forskrift/2015-09-08-1051
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: FOR-2022-12-19-2288, amending tollavgiftsforskriften vedlegg 1 from 1 January 2023 (Kenya and Tajikistan moved to
+    the lower-middle-income list)
+  url: https://lovdata.no/dokument/LTI/forskrift/2022-12-19-2288
   retrieved_at: '2026-12-11'
