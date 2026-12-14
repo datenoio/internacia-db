@@ -9,7 +9,7 @@ from internacia_builder.partial_dates import DATE_BOUND_FIELDS, bound_columns
 from internacia_builder.paths import datasets_dir
 
 RECIPE = (
-    "SELECT intblock_id, country_code FROM {prefix}membership_periods "
+    "SELECT intblock_id, country_code FROM {prefix}membership_history "
     "WHERE start_basis <> 'unknown' AND end_basis <> 'unknown' "
     "AND start_latest <= DATE '{d}' AND (end_earliest IS NULL OR end_earliest > DATE '{d}')"
 )
