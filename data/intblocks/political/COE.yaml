@@ -106,7 +106,12 @@ includes:
   name: Greece
   type: country
   status: member
-  joined: '1949-08-09'
+  joined: '1974-11-28'
+  note: Founding member; notified its withdrawal under Article 7 of the Statute on 12 December 1969, effective 31
+    December 1970, and rejoined on 28 November 1974.
+  prior_periods:
+  - joined: '1949-08-09'
+    left: '1970-12-31'
 - id: TR
   name: Türkiye
   type: country
@@ -311,7 +316,7 @@ suborganizations:
 - id: PACE
   name: Parliamentary Assembly of the Council of Europe
 membership_count: 46
-last_verified: '2026-11-21'
+last_verified: '2026-12-14'
 wikidata_id: Q8908
 legal_status: intergovernmental
 official_documents:
@@ -375,6 +380,14 @@ other_names:
 - id: zh
   name: 欧洲理事会
 provenance:
+- field: includes
+  source: "Council of Europe, 70 years: 1969 Greece withdraws; 1974 Greece re-joins"
+  retrieved_at: '2026-12-14'
+  url: "https://70.coe.int/1974-greece-re-joins-en.html"
+- field: includes
+  source: "UN Treaty Series vol. 976, Statute of the Council of Europe (No. 1168): Greek withdrawal with effect from 31 December 1970 and accession with effect from 28 November 1974"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/doc/Publication/UNTS/Volume%20976/volume-976-A-1168-English_French.pdf"
 - field: includes
   source: "Council of Europe Treaty Office - Chart of signatures and ratifications of Treaty 001 (Statute of the Council of Europe)"
   retrieved_at: "2026-11-21"

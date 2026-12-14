@@ -371,6 +371,9 @@ includes:
   status: member
   joined: '2003-02-24'
   note: First member 1957; withdrew 1967; rejoined 24 February 2003.
+  prior_periods:
+  - joined: '1957-07-09'
+    left: '1967-06-19'
 - id: HR
   name: Croatia
   type: country
@@ -457,6 +460,9 @@ includes:
   status: member
   joined: '2009-11-23'
   note: First member 6 February 1958; withdrew 26 March 2003; rejoined 23 November 2009.
+  prior_periods:
+  - joined: '1958-02-06'
+    left: '2003-03-26'
 - id: KM
   name: Comoros
   type: country
@@ -655,6 +661,9 @@ includes:
   status: member
   joined: '1977-03-25'
   note: First member 1957; withdrew 1970; rejoined 25 March 1977.
+  prior_periods:
+  - joined: '1957-09-17'
+    left: '1970-12-14'
 - id: NL
   name: Netherlands
   type: country
@@ -1039,8 +1048,13 @@ other_names:
   name: 国际原子能委员会
 - id: zh
   name: 国际原子能总署
-last_verified: '2026-11-22'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "Wikipedia: Member states of the International Atomic Energy Agency, notes on original membership and withdrawal (citing IAEA INFCIRC/2 revisions and INFCIRC/42)"
+  retrieved_at: '2026-12-14'
+  url: "https://en.wikipedia.org/wiki/Member_states_of_the_International_Atomic_Energy_Agency"
+  license: CC-BY-SA
 - field: institutional_design
   source: "Statute of the International Atomic Energy Agency (text via University of Oslo)"
   retrieved_at: "2026-11-20"

@@ -58,98 +58,122 @@ includes:
   name: Albania
   type: country
   status: member
+  joined: '2003'
 - id: AD
   name: Andorra
   type: country
   status: member
+  joined: '2003'
 - id: AM
   name: Armenia
   type: country
   status: member
+  joined: '2005'
 - id: AT
   name: Austria
   type: country
   status: member
+  joined: '1999'
 - id: AZ
   name: Azerbaijan
   type: country
   status: member
+  joined: '2005'
 - id: BY
   name: Belarus
   type: country
   status: member
+  joined: '2015'
 - id: BE
   name: Belgium
   type: country
   status: member
+  joined: '1999'
 - id: BA
   name: Bosnia and Herzegovina
   type: country
   status: member
+  joined: '2003'
 - id: BG
   name: Bulgaria
   type: country
   status: member
+  joined: '1999'
 - id: HR
   name: Croatia
   type: country
   status: member
+  joined: '2001'
 - id: CY
   name: Cyprus
   type: country
   status: member
+  joined: '2001'
 - id: CZ
   name: Czech Republic
   type: country
   status: member
+  joined: '1999'
 - id: DK
   name: Denmark
   type: country
   status: member
+  joined: '1999'
 - id: EE
   name: Estonia
   type: country
   status: member
+  joined: '1999'
 - id: FI
   name: Finland
   type: country
   status: member
+  joined: '1999'
 - id: FR
   name: France
   type: country
   status: member
+  joined: '1998'
 - id: GE
   name: Georgia
   type: country
   status: member
+  joined: '2005'
 - id: DE
   name: Germany
   type: country
   status: member
+  joined: '1999'
 - id: GR
   name: Greece
   type: country
   status: member
+  joined: '1999'
 - id: VA
   name: Vatican City
   type: country
   status: member
+  joined: '2003'
 - id: HU
   name: Hungary
   type: country
   status: member
+  joined: '1999'
 - id: IS
   name: Iceland
   type: country
   status: member
+  joined: '1999'
 - id: IE
   name: Ireland
   type: country
   status: member
+  joined: '1999'
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '1999'
 - id: KZ
   name: Kazakhstan
   type: country
@@ -158,98 +182,122 @@ includes:
   name: Latvia
   type: country
   status: member
+  joined: '1999'
 - id: LI
   name: Liechtenstein
   type: country
   status: member
+  joined: '1999'
 - id: LT
   name: Lithuania
   type: country
   status: member
+  joined: '1999'
 - id: LU
   name: Luxembourg
   type: country
   status: member
+  joined: '1999'
 - id: MT
   name: Malta
   type: country
   status: member
+  joined: '1999'
 - id: MD
   name: Moldova
   type: country
   status: member
+  joined: '2005'
 - id: ME
   name: Montenegro
   type: country
   status: member
+  joined: '2003'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '1999'
 - id: MK
   name: North Macedonia
   type: country
   status: member
+  joined: '2003'
 - id: 'NO'
   name: Norway
   type: country
   status: member
+  joined: '1999'
 - id: PL
   name: Poland
   type: country
   status: member
+  joined: '1999'
 - id: PT
   name: Portugal
   type: country
   status: member
+  joined: '1999'
 - id: RO
   name: Romania
   type: country
   status: member
+  joined: '1999'
 - id: RU
   name: Russian Federation
   type: country
   status: member
+  joined: '2003'
 - id: SM
   name: San Marino
   type: country
   status: member
+  joined: '2020'
 - id: RS
   name: Serbia
   type: country
   status: member
+  joined: '2003'
 - id: SK
   name: Slovak Republic
   type: country
   status: member
+  joined: '1999'
 - id: SI
   name: Slovenia
   type: country
   status: member
+  joined: '1999'
 - id: ES
   name: Spain
   type: country
   status: member
+  joined: '1999'
 - id: SE
   name: Sweden
   type: country
   status: member
+  joined: '1999'
 - id: CH
   name: Switzerland
   type: country
   status: member
+  joined: '1999'
 - id: TR
   name: Türkiye
   type: country
   status: member
+  joined: '2001'
 - id: UA
   name: Ukraine
   type: country
   status: member
+  joined: '2005'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '1999'
 wikidata_id: Q1377863
 other_names:
 - id: ar
@@ -282,9 +330,15 @@ notes: >-
   April 2022, reaffirmed at the 2024 Tirana Ministerial Conference. Belgium
   participates through its Flemish and French Communities; the United Kingdom
   includes Scotland in BFUG representation — both are recorded as single country
-  entries.
-last_verified: '2026-07-29'
+  entries. joined is the year in 'Date of entry' on each member page (checked
+  2026-12-12); France's page gives 1998, the year of the Sorbonne Declaration, and
+  Kazakhstan's page gives no year.
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "EHEA - Members (member pages, Date of entry)"
+  retrieved_at: "2026-12-12"
+  url: "https://ehea.info/page-full_members"
 - field: includes
   source: official sources
   retrieved_at: '2026-07-29'

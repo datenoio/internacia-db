@@ -163,6 +163,11 @@ includes:
   type: country
   status: member
   joined: '2023-09-27'
+  prior_periods:
+  - joined: '2016-09-21'
+    left: '2023-09-27'
+    note: Denunciation notified on 27 October 2022, effective one year later; Bhutan acceded again on 27 September 2023,
+      so participation did not lapse; the period ends at the accession.
 - id: BW
   name: Botswana
   type: country
@@ -1022,8 +1027,12 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
   191.'
-last_verified: '2026-09-09'
+last_verified: '2026-12-14'
 provenance:
+- field: includes
+  source: "UN Treaty Collection, status of treaty XVIII-14: end note 1 (Bhutan's ratification, denunciation and accession)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-14&chapter=18&clang=_en"
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'

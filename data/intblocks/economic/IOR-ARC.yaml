@@ -17,94 +17,117 @@ includes:
   name: Australia
   type: country
   status: member
+  joined: '1997'
 - id: BD
   name: Bangladesh
   type: country
   status: member
+  joined: '1999'
 - id: KM
   name: Comoros
   type: country
   status: member
+  joined: '2012'
 - id: FR
   name: France
   type: country
   status: member
+  joined: '2020'
 - id: IN
   name: India
   type: country
   status: member
+  joined: '1997'
 - id: ID
   name: Indonesia
   type: country
   status: member
+  joined: '1997'
 - id: IR
   name: Iran, Islamic Rep.
   type: country
   status: member
+  joined: '1999'
 - id: KE
   name: Kenya
   type: country
   status: member
+  joined: '1997'
 - id: MG
   name: Madagascar
   type: country
   status: member
+  joined: '1997'
 - id: MY
   name: Malaysia
   type: country
   status: member
+  joined: '1997'
 - id: MV
   name: Maldives
   type: country
   status: member
+  joined: '2018'
 - id: MU
   name: Mauritius
   type: country
   status: member
+  joined: '1997'
 - id: MZ
   name: Mozambique
   type: country
   status: member
+  joined: '1997'
 - id: OM
   name: Oman
   type: country
   status: member
+  joined: '1997'
 - id: SC
   name: Seychelles
   type: country
   status: member
+  joined: '2011'
 - id: SG
   name: Singapore
   type: country
   status: member
+  joined: '1997'
 - id: SO
   name: Somalia
   type: country
   status: member
+  joined: '2014'
 - id: ZA
   name: South Africa
   type: country
   status: member
+  joined: '1997'
 - id: LK
   name: Sri Lanka
   type: country
   status: member
+  joined: '1997'
 - id: TZ
   name: Tanzania
   type: country
   status: member
+  joined: '1997'
 - id: TH
   name: Thailand
   type: country
   status: member
+  joined: '1999'
 - id: AE
   name: United Arab Emirates
   type: country
   status: member
+  joined: '1999'
 - id: YE
   name: Yemen, Rep.
   type: country
   status: member
+  joined: '1997'
 - id: CN
   name: China
   type: country
@@ -184,6 +207,7 @@ notes: >-
   The twelve Dialogue Partners and their admission years come from the IORA Dialogue Partners page (retrieved
   2026-11-24; undated). IORA's two observer organisations, the Indian Ocean Research Group (IORG, observer since August
   2010) and the Western Indian Ocean Marine Science Association (WIOMSA), have no Internacia record and are not listed.
+  The Member States' joined years are those given after their names on the IORA Member States page (checked 2026-12-12).
 tags:
 - IOR-ARC
 - aid
@@ -222,8 +246,12 @@ other_names:
   name: 环印度洋联盟
 - id: zh
   name: 环印度洋地区合作联盟
-last_verified: '2026-11-24'
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "IORA - Member States"
+  retrieved_at: "2026-12-12"
+  url: "https://www.iora.int/en/about/member-states"
 - field: includes
   source: Indian Ocean Rim Association
   retrieved_at: '2026-10-22'

@@ -50,11 +50,13 @@ other_names:
 - id: en
   name: ACWL
 wikidata_id: Q3664799
-membership_count: 59
-notes: 'Roster is the ACWL List of Members: 47 developing-country Members and 12 developed-country Members. Members
-  listed without a date are original Members, which accepted the Agreement when the ACWL was established; joined
-  for the others is the accession month the ACWL gives (a full date for Switzerland, Australia and Germany). The
-  43 least-developed countries entitled to the ACWL''s services without joining are not Members and are not listed.'
+membership_count: 61
+notes: 'Roster is the ACWL List of Members (47 developing-country Members and 12 developed-country Members) plus
+  Fiji and Tonga, which acceded on 31 August and 21 October 2026 according to the Treaty Database of the Netherlands.
+  joined is the accession month the ACWL gives (a full date for Switzerland, Australia and Germany); for the original
+  Members and the members the ACWL gives no month, it is the date the Agreement entered into force for them (15 July
+  2001 for the original Members that ratified before) from the same database. The 43 least-developed countries entitled
+  to the ACWL''s services without joining are not Members and are not listed.'
 includes:
 - id: AE
   name: United Arab Emirates
@@ -78,6 +80,7 @@ includes:
   name: Bolivia
   type: country
   status: member
+  joined: '2002-10-30'
   note: Developing-country Member, Category C
 - id: BZ
   name: Belize
@@ -89,6 +92,7 @@ includes:
   name: Canada
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: CH
   name: Switzerland
@@ -106,6 +110,7 @@ includes:
   name: Colombia
   type: country
   status: member
+  joined: '2002-08-24'
   note: Developing-country Member, Category B
 - id: CR
   name: Costa Rica
@@ -135,31 +140,43 @@ includes:
   name: Denmark
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: DO
   name: Dominican Republic
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: EC
   name: Ecuador
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: EG
   name: Egypt, Arab Rep.
   type: country
   status: member
+  joined: '2003-07-03'
   note: Developing-country Member, Category B
 - id: FI
   name: Finland
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
+- id: FJ
+  name: Fiji
+  type: country
+  status: member
+  joined: '2026-09-30'
+  note: Developing-country Member; acceded on 31 August 2026
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: GH
   name: Ghana
@@ -171,16 +188,19 @@ includes:
   name: Guatemala
   type: country
   status: member
+  joined: '2002-09-26'
   note: Developing-country Member, Category C
 - id: HK
   name: Hong Kong SAR, China
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category A; listed as Hong Kong, China
 - id: HN
   name: Honduras
   type: country
   status: member
+  joined: '2003-01-10'
   note: Developing-country Member, Category C
 - id: ID
   name: Indonesia
@@ -192,16 +212,19 @@ includes:
   name: Ireland
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: IN
   name: India
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category B
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: JO
   name: Jordan
@@ -213,6 +236,7 @@ includes:
   name: Kenya
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: KG
   name: Kyrgyz Republic
@@ -266,16 +290,19 @@ includes:
   name: Nicaragua
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: 'NO'
   name: Norway
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: OM
   name: Oman
@@ -287,26 +314,31 @@ includes:
   name: Panama
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: PE
   name: Peru
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category C
 - id: PH
   name: Philippines
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category B
 - id: PK
   name: Pakistan
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category B
 - id: PY
   name: Paraguay
   type: country
   status: member
+  joined: '2002-10-30'
   note: Developing-country Member, Category C
 - id: SC
   name: Seychelles
@@ -318,6 +350,7 @@ includes:
   name: Sweden
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developed-country Member (not entitled to the ACWL's services)
 - id: SV
   name: El Salvador
@@ -329,6 +362,7 @@ includes:
   name: Thailand
   type: country
   status: member
+  joined: '2001-07-15'
   note: Developing-country Member, Category B
 - id: TJ
   name: Tajikistan
@@ -340,7 +374,14 @@ includes:
   name: Tunisia
   type: country
   status: member
+  joined: '2001-11-18'
   note: Developing-country Member, Category C
+- id: TO
+  name: Tonga
+  type: country
+  status: member
+  joined: '2026-11-20'
+  note: Developing-country Member; acceded on 21 October 2026
 - id: TR
   name: Türkiye
   type: country
@@ -364,11 +405,13 @@ includes:
   name: Uruguay
   type: country
   status: member
+  joined: '2002-10-25'
   note: Developing-country Member, Category B
 - id: VE
   name: Venezuela, RB
   type: country
   status: member
+  joined: '2002-06-05'
   note: Developing-country Member, Category B
 - id: VN
   name: Vietnam
@@ -388,8 +431,12 @@ includes:
   status: member
   joined: 2017-04
   note: Developing-country Member, Category B
-last_verified: '2026-11-22'
+last_verified: '2026-12-11'
 provenance:
+- field: includes
+  source: "Treaty Database of the Netherlands - Agreement Establishing the Advisory Centre on WTO Law, parties"
+  retrieved_at: "2026-12-11"
+  url: "https://treatydatabase.overheid.nl/en/Treaty/Details/009244_p.html"
 - field: includes
   source: Advisory Centre on WTO Law, List of Members
   url: https://www.acwl.ch/members-introduction/

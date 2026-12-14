@@ -41,12 +41,23 @@ Works with Cursor, Claude Code, Copilot, Codex, and any coding agent in this rep
 - `includes[].status` must be a key from `data/schemas/includes_status.yaml`
 - Records without `includes` must set `membership_applicability: not_applicable` when membership is intentionally absent
 - Completeness priorities: see `data/schemas/intblocks_completeness.yaml` (high: includes; medium: wikidata_id, non-templated description; low: languages, headquarters, regions, other_names, provenance, links). `provenance` should list at least four field-level entries (`min_count: 4`; warns via `INSUFFICIENT_PROVENANCE`).
-- Dissolved orgs: `status: historical` + `dissolved` date; do not invent membership. `founded`/`dissolved` must be real dates (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`, or `YYYYs`) — **never `YYYY-00-00`** — and `dissolved` must not precede `founded`
+- Dissolved orgs: `status: historical` + `dissolved` date; do not invent membership. every date (`founded`, `dissolved`, `active_period`, `includes[].joined`/`left`, trade agreement dates) must be a real calendar date at the precision the source gives (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) — **never `YYYY-00-00` or `1990s`**; a founding known only to a decade is the interval `founded: 1990/1999` (only `founded` accepts it); `dissolved` must not precede `founded` (`PARTIAL_DATE_FORMAT` fails validation)
 - `predecessor`/`successor`/`suborganizations[].id` must resolve to an existing intblock `id` or alias; affiliated bodies without their own record go in `references.org_ref_allowlist` of `intblocks_completeness.yaml`
 - `headquarters.country` must resolve to a `data/countries/{code}.yaml` file
 - `wikidata_id` must be unique across all records; intentionally shared concept Q-ids go in `references.wikidata_duplicate_allowlist` with a reason comment
 - `membership_count`, when set, should match the `includes` count (total or member-class entries)
 - `includes[].joined`/`left` must be real dates, `left` not before `joined`, neither after `dissolved` (joining before `founded` is fine — ratification precedes entry into force)
+- A country that left and came back keeps **one** include: `joined`, `left` and `status` describe its latest period, and each earlier period goes in `prior_periods` (oldest first, `left` required, `joined` and `note` optional). Periods must not overlap and must end before the include's `joined`, which is then required (`PRIOR_PERIOD_ORDER` fails validation). A second include for the same country fails as `DUPLICATE_INCLUDE_ENTRY`. A suspension is not a departure: keep it in `note`.
+  ```yaml
+  - id: ES
+    type: country
+    status: member
+    joined: '1956-05-28'
+    prior_periods:
+    - joined: '1919'
+      left: '1941'
+      note: Withdrew in 1941.
+  ```
 - `founding_members` entries must resolve to country codes and appear in `includes` (use `former_member` for founders that left)
 - Historical entity countries (e.g. `AN`, `SU`) must not carry active statuses in non-historical blocks — use `former_member`
 - Topic keys must exist in `data/schemas/topics.yaml`; genuinely new keys are added to that catalog in the same PR

@@ -21,7 +21,7 @@ English: [AGENTS.md](AGENTS.md)
 ## 推荐数据访问方式
 
 - **先构建：** 生成的导出文件不提交到仓库；请运行 `python scripts/builder.py build`（约 1 分钟），或从最新 GitHub Release 下载 `internacia.duckdb`。
-- **DuckDB：** `data/datasets/internacia.duckdb`（表：`countries`、`intblocks`、`blocktypes`、`memberships`、`_meta`、别名表、`border_status`、`trade_agreements`、`trade_agreement_parties`、`trade_agreement_instruments`、`entity_names`（每个实体的全部名称，用于实体链接）；视图：`current_memberships`、`country_currencies`、`country_languages`、`country_timezones`、`country_borders`、`country_trade_agreements`，见 [数据契约](docs/data-contract.md)）
+- **DuckDB：** `data/datasets/internacia.duckdb`（表：`countries`、`intblocks`、`blocktypes`、`memberships`、`membership_prior_periods`、`_meta`、别名表、`border_status`、`trade_agreements`、`trade_agreement_parties`、`trade_agreement_instruments`、`entity_names`（每个实体的全部名称，用于实体链接）；视图：`current_memberships`、`membership_periods`、`membership_history`、`country_currencies`、`country_languages`、`country_timezones`、`country_borders`、`country_trade_agreements`；宏：`memberships_as_of(d)`（某日期的成员）、`partial_date_earliest`/`_latest`/`_precision`，见 [数据契约](docs/data-contract.md)）
 - **Parquet：** `data/datasets/{countries,intblocks,blocktypes,memberships}.parquet`
 - **远程：** [internacia-python](https://github.com/datenoio/internacia-python)（SDK；PyPI 上的 `internacia` 0.7.1 支持数据契约 3.x–5.x，并可用 `client.countries.normalize` 规范化杂乱的国家名称和代码，见 [SDK status](docs/llm-scenarios.md#sdk-status)）。本仓库之外的智能体：[internacia 插件](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) 包含 MCP 服务器 `internacia-mcp` 和一个 Agent Skills 技能。[internacia-api](https://github.com/datenoio/internacia-api) **开发中**，仅自托管 — 无公开 HTTP 实例。
 
