@@ -138,9 +138,13 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2020-12-04. Still a least-developed beneficiary developing country in HTSUS General Note
+    4(b)(i) when the GSP lapsed on 2020-12-31.
 - id: WS
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2014-01-01. Still a least-developed beneficiary developing country in HTSUS General Note
+    4(b)(i) when the GSP lapsed on 2020-12-31.
 - id: YE
   type: country
   role: beneficiary
@@ -153,9 +157,11 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   2022-02-02 (44 countries and territories), not checked against the grantor''s own list. Beneficiary dates come from the
   7 PTA Database versions with a beneficiary list, as of 2011-10-21 to 2022-02-02: in_force is the date of the version that
   first lists a beneficiary (none for those already listed on 2011-10-21, the earliest list) and left the date of the first
-  version that no longer lists it. They are no-later-than dates, not designation dates. 1 former beneficiary is included.'
+  version that no longer lists it. They are no-later-than dates, not designation dates. 1 former beneficiary is included.
+  Graduates of the UN LDC category were checked against HTSUS General Note 4(b)(i) (2020 and 2021 Preliminary editions) and
+  the GSP proclamations of 2012-2020 on 2026-12-11. None was removed before the GSP lapsed.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2011-10-21 to 2022-02-02
@@ -169,3 +175,7 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2011-10-21
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Harmonized Tariff Schedule of the United States, 2021 Preliminary edition, General Note 4(b)(i)
+  url: https://hts.usitc.gov/reststop/file?release=2021HTSAPreliminary&filename=General%20Notes
+  retrieved_at: '2026-12-11'

@@ -28,6 +28,8 @@ parties:
 - id: BT
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2023-12-13. Still in Schedule 2 (least developed countries) of the Tariff (Less Developed
+    Countries and Least Developed Countries) Order 2023 on 2026-12-11.
 - id: CD
   type: country
   role: beneficiary
@@ -37,6 +39,10 @@ parties:
 - id: CV
   type: country
   role: beneficiary
+  left: '2023-10-01'
+  note: Moved from the least developed to the less developed countries list by the Tariff (Less Developed Countries and Least
+    Developed Countries) Order 2023 (SL 2023/140), in force 1 October 2023. It stays a beneficiary of the New Zealand GSP
+    at the less developed rate.
 - id: DJ
   type: country
   role: beneficiary
@@ -55,6 +61,10 @@ parties:
 - id: GQ
   type: country
   role: beneficiary
+  left: '2023-10-01'
+  note: Moved from the least developed to the less developed countries list by the Tariff (Less Developed Countries and Least
+    Developed Countries) Order 2023 (SL 2023/140), in force 1 October 2023. It stays a beneficiary of the New Zealand GSP
+    at the less developed rate.
 - id: GW
   type: country
   role: beneficiary
@@ -73,6 +83,8 @@ parties:
 - id: LA
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2026-11-24. Still in Schedule 2 (least developed countries) of the Tariff (Less Developed
+    Countries and Least Developed Countries) Order 2023 on 2026-12-11.
 - id: LR
   type: country
   role: beneficiary
@@ -94,6 +106,10 @@ parties:
 - id: MV
   type: country
   role: beneficiary
+  left: '2023-10-01'
+  note: Moved from the least developed to the less developed countries list by the Tariff (Less Developed Countries and Least
+    Developed Countries) Order 2023 (SL 2023/140), in force 1 October 2023. It stays a beneficiary of the New Zealand GSP
+    at the less developed rate.
 - id: MW
   type: country
   role: beneficiary
@@ -124,9 +140,17 @@ parties:
 - id: SO
   type: country
   role: beneficiary
+- id: SS
+  type: country
+  role: beneficiary
+  in_force: '2023-10-01'
+  note: Listed in Schedule 2 (least developed countries) of the Tariff (Less Developed Countries and Least Developed Countries)
+    Order 2023 from 1 October 2023. The 2005 Order it replaced did not list South Sudan.
 - id: ST
   type: country
   role: beneficiary
+  note: Left the UN LDC category on 2024-12-13. Still in Schedule 2 (least developed countries) of the Tariff (Less Developed
+    Countries and Least Developed Countries) Order 2023 on 2026-12-11.
 - id: TD
   type: country
   role: beneficiary
@@ -148,9 +172,17 @@ parties:
 - id: VU
   type: country
   role: beneficiary
+  left: '2023-10-01'
+  note: Moved from the least developed to the less developed countries list by the Tariff (Less Developed Countries and Least
+    Developed Countries) Order 2023 (SL 2023/140), in force 1 October 2023. It stays a beneficiary of the New Zealand GSP
+    at the less developed rate.
 - id: WS
   type: country
   role: beneficiary
+  left: '2023-10-01'
+  note: Moved from the least developed to the less developed countries list by the Tariff (Less Developed Countries and Least
+    Developed Countries) Order 2023 (SL 2023/140), in force 1 October 2023. It stays a beneficiary of the New Zealand GSP
+    at the less developed rate.
 - id: YE
   type: country
   role: beneficiary
@@ -163,9 +195,11 @@ notes: 'The PTA Database gives no start date for the sub-scheme. in_force is the
   2018-01-01 (50 countries and territories), not checked against the grantor''s own list. Beneficiary dates come from the
   2 PTA Database versions with a beneficiary list, as of 2011-09-01 to 2018-01-01: in_force is the date of the version that
   first lists a beneficiary (none for those already listed on 2011-09-01, the earliest list) and left the date of the first
-  version that no longer lists it. They are no-later-than dates, not designation dates.'
+  version that no longer lists it. They are no-later-than dates, not designation dates. Graduates of the UN LDC category were
+  checked against the Tariff (Less Developed Countries and Least Developed Countries) Order 2023 and the 2005 Order it revoked
+  on 2026-12-11. Their left dates come from those Orders, not the PTA Database.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-11'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2011-09-01 to 2018-01-01
@@ -179,3 +213,11 @@ provenance:
   source: WTO Preferential Trade Arrangements Database, version as of 2011-09-01
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Tariff (Less Developed Countries and Least Developed Countries) Order 2023 (SL 2023/140)
+  url: https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2023/140/en/latest/
+  retrieved_at: '2026-12-11'
+- field: parties
+  source: Tariff (Less Developed Countries and Least Developed Countries) Order 2005 (SR 2005/18)
+  url: https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2005/18/en/latest/
+  retrieved_at: '2026-12-11'
