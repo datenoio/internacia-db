@@ -4,33 +4,36 @@ These examples are written for code-generating agents:
 
 - Prefer **DuckDB** (`internacia.duckdb` from the GitHub Release assets) — every
   scenario below has a SQL form that works on the current data.
-- Use the **Python SDK** only after checking [SDK status](#sdk-status).
+- Use the **Python SDK** 0.7.0 or later; see [SDK status](#sdk-status).
 - Remember join keys:
   - Intblock membership joins use `includes[].id` (country `code`) / `memberships.country_code`.
   - `countries.borders` contains **ISO alpha-3** neighbor codes; join on `countries.iso3code`.
 
 ## SDK status
 
-`internacia` 0.5.0 (the current PyPI release) reads data contracts 3.x and 4.x.
-Current Internacia releases are contract 5.x. Verified with `internacia==0.5.0`
-against the v5.2.0 DuckDB:
+`internacia` 0.7.0 (the current PyPI release) reads data contracts 3.x, 4.x and 5.x.
+Verified with `internacia==0.7.0` against the v5.3.0 DuckDB:
 
-- `InternaciaClient()` without `db_path` downloads the newest **4.x** release, not
-  the current data.
-- `InternaciaClient(db_path=...)` on a 5.x `internacia.duckdb` raises
-  `ContractError`. Pass `check_contract=False` to open it anyway: country and
-  intblock lookups, `get_by_acronym`, `search.fuzzy`, `resolve_id` and
-  `get_by_member(..., current_only=True)` work.
-- The SDK has no trade agreements accessor. For the two-party FTAs that left
-  `intblocks` in 5.0.0, `client.intblocks.resolve_id(...)` returns
-  `status: moved` but not the table that now holds the id (`trade_agreements`).
-  Use the SQL in [scenario 29](#29-trade-agreements-of-a-country).
+- `InternaciaClient()` without `db_path` opens the newest release fetched with
+  `download_database()`, which downloads the current 5.x `internacia.duckdb` into
+  `~/.internacia/`. Call it once before the snippets below.
+- `client.countries.normalize(value)` maps a messy country name or code to ISO codes with a
+  `match` type to review (`partial`, `ambiguous`, `none`); see
+  [scenario 6](#6-fuzzy-match-messy-names-multilingual).
+- `client.trade_agreements` reads the trade agreements registry, and
+  `client.intblocks.resolve_id(...)` returns `target_dataset: trade_agreements` for the
+  two-party FTAs that left `intblocks` in 5.0.0 (see
+  [scenario 29](#29-trade-agreements-of-a-country)).
 - `client.intblocks.get_by_member(...)` without `current_only=True` also returns
   organizations the country has **left** (for `US`: NAFTA, SEATO, TPP and more).
 
-SDK 0.6.0, which reads contract 5 and adds `client.trade_agreements`, is on the
-SDK's `main` branch but not yet on PyPI. Until it ships, treat the SDK snippets
-below as illustrations and run the DuckDB SQL next to them.
+`internacia` 0.5.0 and older read contracts 3.x–4.x only: they download the newest 4.x
+release and raise `ContractError` on a 5.x database. Upgrade with
+`pip install -U internacia`.
+
+For AI agents, the [internacia plugin](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia)
+bundles the SDK's MCP server (`internacia-mcp`) and an Agent Skills skill with the
+normalization workflow and these query patterns.
 
 ## 1. Country lookup by ISO alpha-2
 
@@ -150,6 +153,19 @@ client = InternaciaClient()
 results = client.search.fuzzy("欧盟", limit=5)
 for r in results:
     print(r["type"], r["name"])
+```
+
+To normalize a country column, match each distinct value with
+`client.countries.normalize` (SDK 0.7+). It returns ISO codes and a `match` type; review
+`partial`, `ambiguous` and `none` instead of using them as they are:
+
+```python
+from internacia import InternaciaClient
+
+client = InternaciaClient()
+for value in ["Korea, Republic of", "Côte d’Ivoire", "Congo", "England"]:
+    m = client.countries.normalize(value)
+    print(value, m["match"], m["code"], m["candidates"])
 ```
 
 DuckDB (exact and approximate matches over names, other-language names, and

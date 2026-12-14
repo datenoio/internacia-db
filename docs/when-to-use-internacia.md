@@ -36,7 +36,8 @@ If your task needs those, enrich with a separate dataset and treat Internacia as
 
 4. “Fuzzy match messy names (multilingual)”  
    Use Internacia names in DuckDB ([SQL recipe](llm-scenarios.md#6-fuzzy-match-messy-names-multilingual)).
-   `client.search.fuzzy(...)` in SDK 0.5.0 needs `check_contract=False` on current data.
+   To map a country column to ISO codes, use `client.countries.normalize(...)` (SDK 0.7+), which
+   returns a `match` type so uncertain values can be reviewed.
 
 5. “Time-varying facts (GDP by year, HDI series, etc.)”  
    Internacia is not an indicator time-series dataset. **Membership history is in scope:**
@@ -68,16 +69,14 @@ WHERE m.country_code = 'US'
 ORDER BY i.id;
 ```
 
-Python SDK: `internacia` 0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x. Without `db_path` it downloads the newest 4.x release,
-and it refuses a 5.x database with `ContractError` — see
-[SDK status](llm-scenarios.md#sdk-status). With a downloaded DuckDB file and the
-contract check turned off, the basic lookups work:
+Python SDK: `internacia` 0.7.0 on PyPI reads data contracts 3.x to 5.x (older releases
+cannot read current data — see [SDK status](llm-scenarios.md#sdk-status)):
 
 ```python
-from pathlib import Path
-from internacia import InternaciaClient
+from internacia import InternaciaClient, download_database
 
-client = InternaciaClient(db_path=Path("internacia.duckdb"), check_contract=False)
+download_database()  # once; cached in ~/.internacia/
+client = InternaciaClient()
 country = client.countries.get_by_code("US")
 ```
 

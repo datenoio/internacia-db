@@ -49,26 +49,28 @@ See the [AI consumer guide](ai-consumers.md#trade-agreements-registry).
 
 ## Lookups (internacia-python SDK)
 
-`internacia` 0.5.0 (the current PyPI release) reads data contracts 3.x and 4.x, not the
-current 5.x: without `db_path` it downloads the newest 4.x release, and it refuses a 5.x
-database with `ContractError`. SDK 0.6.0 with contract 5 support is not yet on PyPI. See
-[SDK status](llm-scenarios.md#sdk-status) for the SQL equivalents. With `internacia.duckdb`
-downloaded from a [GitHub Release](https://github.com/datenoio/internacia-db/releases/latest)
-and the contract check turned off, basic lookups work:
+`internacia` 0.7.0 (the current PyPI release) reads data contracts 3.x to 5.x, including
+the trade agreements registry, and normalizes messy country names and codes
+(`client.countries.normalize`). Older releases cannot read current data; see
+[SDK status](llm-scenarios.md#sdk-status). `download_database()` fetches the latest
+`internacia.duckdb` from the [GitHub Releases](https://github.com/datenoio/internacia-db/releases/latest):
 
 ```bash
 pip install internacia
 ```
 
 ```python
-from pathlib import Path
-from internacia import InternaciaClient
+from internacia import InternaciaClient, download_database
 
-client = InternaciaClient(db_path=Path("internacia.duckdb"), check_contract=False)
+download_database()  # once; cached in ~/.internacia/
+client = InternaciaClient()
 
 # Country lookup (ISO 3166-1 alpha-2)
 country = client.countries.get_by_code("US")
 print(country["name"])
+
+# Messy country value -> ISO codes, with a match type to review
+print(client.countries.normalize("Korea, Republic of"))
 ```
 
 Prefer DuckDB/Parquet over parsing YAML under `data/countries/` or `data/intblocks/`.

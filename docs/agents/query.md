@@ -20,7 +20,8 @@ Works with Cursor, Claude Code, Copilot, Codex, and any agent with file or API a
 | DuckDB (preferred) | `data/datasets/internacia.duckdb` after `python scripts/builder.py build`, or the latest Release asset (exports are not committed) |
 | Parquet | `data/datasets/countries.parquet`, `intblocks.parquet`, `blocktypes.parquet`, `memberships.parquet`, `trade_agreements.parquet`, `trade_agreement_parties.parquet`, `trade_agreement_instruments.parquet` |
 | Version check | `SELECT * FROM _meta;` or `data/datasets/*.manifest.json` |
-| Python SDK (no full checkout) | https://github.com/datenoio/internacia-python (`internacia` 0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x — see [SDK status](../llm-scenarios.md#sdk-status)) |
+| Python SDK (no full checkout) | https://github.com/datenoio/internacia-python (`internacia` 0.7.0 on PyPI reads data contracts 3.x–5.x; `client.countries.normalize` maps messy country values to ISO codes — see [SDK status](../llm-scenarios.md#sdk-status)) |
+| Agent plugin / skill / MCP | [internacia plugin](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia): MCP server `internacia-mcp` and the `internacia` Agent Skills skill (`/plugin install internacia --marketplace datenoio/internacia-python` in Claude Code) |
 | HTTP API | https://github.com/datenoio/internacia-api (**in development**, self-host only; no public hosted instance) |
 
 ## Join keys

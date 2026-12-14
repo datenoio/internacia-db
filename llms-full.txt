@@ -25,28 +25,28 @@ Do NOT expect HDI, GDP, government type, internet penetration, or similar indica
   - Columns: intblock_id, country_code, include_type, status, joined, left, role (route role on pipelines and corridors, else NULL)
 - Plain JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl
 - Compressed JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl.zst (decompress with zstd -d)
-- Python SDK: https://github.com/datenoio/internacia-python (internacia 0.5.0 on PyPI reads data contracts 3.x-4.x, not the current 5.x; see SDK status below)
+- Python SDK: https://github.com/datenoio/internacia-python (internacia 0.7.0 on PyPI reads data contracts 3.x-5.x; see SDK status below)
+- Agent plugin, skill and MCP server: https://github.com/datenoio/internacia-python/tree/main/plugins/internacia (Claude Code: /plugin install internacia --marketplace datenoio/internacia-python; MCP: pip install internacia[mcp], then internacia-mcp)
 - REST API: https://github.com/datenoio/internacia-api (in development; self-host only; no public hosted instance; no installable release yet)
 
 ## Python SDK status
 
-internacia 0.5.0 (the current PyPI release) reads data contracts 3.x and 4.x; current
-releases are 5.x. InternaciaClient() without db_path downloads the newest 4.x release, and a
-5.x database raises ContractError unless you pass check_contract=False. It has no trade
-agreements accessor; get_by_member returns former memberships unless current_only=True.
-SDK 0.6.0 (contract 5, client.trade_agreements) is not yet on PyPI, so prefer DuckDB SQL.
-SQL equivalents for every SDK call: docs/llm-scenarios.md (section "SDK status").
-
-With internacia.duckdb downloaded from a GitHub Release, basic lookups work:
+internacia 0.7.0 (the current PyPI release) reads data contracts 3.x to 5.x, including the
+trade agreements registry (client.trade_agreements). client.countries.normalize(value) maps
+messy country names and codes to ISO codes with a match type (review partial, ambiguous and
+none). get_by_member returns former memberships unless current_only=True. Releases 0.5.0 and
+older cannot read current 5.x data. SQL equivalents for every SDK call: docs/llm-scenarios.md
+(section "SDK status").
 
 ```python
-from pathlib import Path
-from internacia import InternaciaClient
+from internacia import InternaciaClient, download_database
 
-client = InternaciaClient(db_path=Path("internacia.duckdb"), check_contract=False)
+download_database()  # once; cached in ~/.internacia/
+client = InternaciaClient()
 
 country = client.countries.get_by_code("US")
 print(country["name"])
+print(client.countries.normalize("Korea, Republic of")["code"])  # KR
 ```
 
 

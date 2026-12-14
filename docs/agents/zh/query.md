@@ -21,7 +21,8 @@ English: [../query.md](../query.md)
 | DuckDB（推荐） | 运行 `python scripts/builder.py build` 后的 `data/datasets/internacia.duckdb`，或最新 Release 资产（导出文件不提交到仓库） |
 | Parquet | `data/datasets/countries.parquet`、`intblocks.parquet`、`blocktypes.parquet`、`memberships.parquet`、`trade_agreements.parquet`、`trade_agreement_parties.parquet`、`trade_agreement_instruments.parquet` |
 | 版本检查 | `SELECT * FROM _meta;` 或 `data/datasets/*.manifest.json` |
-| Python SDK（无需完整 checkout） | https://github.com/datenoio/internacia-python（PyPI 上的 `internacia` 0.5.0 只读数据契约 3.x 和 4.x，不读当前的 5.x，见 [SDK status](../../llm-scenarios.md#sdk-status)） |
+| Python SDK（无需完整 checkout） | https://github.com/datenoio/internacia-python（PyPI 上的 `internacia` 0.7.0 读取数据契约 3.x–5.x；`client.countries.normalize` 把杂乱的国家值映射为 ISO 代码，见 [SDK status](../../llm-scenarios.md#sdk-status)） |
+| 智能体插件 / 技能 / MCP | [internacia 插件](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia)：MCP 服务器 `internacia-mcp` 和 `internacia` Agent Skills 技能（Claude Code 中：`/plugin install internacia --marketplace datenoio/internacia-python`） |
 | HTTP API | https://github.com/datenoio/internacia-api（**开发中**，仅自托管；无公开托管实例） |
 
 ## 关联键

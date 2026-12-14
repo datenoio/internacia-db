@@ -23,7 +23,7 @@ English: [AGENTS.md](AGENTS.md)
 - **先构建：** 生成的导出文件不提交到仓库；请运行 `python scripts/builder.py build`（约 1 分钟），或从最新 GitHub Release 下载 `internacia.duckdb`。
 - **DuckDB：** `data/datasets/internacia.duckdb`（表：`countries`、`intblocks`、`blocktypes`、`memberships`、`_meta`、别名表、`border_status`、`trade_agreements`、`trade_agreement_parties`、`trade_agreement_instruments`；视图：`current_memberships`、`country_currencies`、`country_languages`、`country_timezones`、`country_borders`、`country_trade_agreements`，见 [数据契约](docs/data-contract.md)）
 - **Parquet：** `data/datasets/{countries,intblocks,blocktypes,memberships}.parquet`
-- **远程：** [internacia-python](https://github.com/datenoio/internacia-python)（SDK；PyPI 上的 `internacia` 0.5.0 只支持数据契约 3.x 和 4.x，不支持当前的 5.x，见 [SDK status](docs/llm-scenarios.md#sdk-status)）。[internacia-api](https://github.com/datenoio/internacia-api) **开发中**，仅自托管 — 无公开 HTTP 实例。
+- **远程：** [internacia-python](https://github.com/datenoio/internacia-python)（SDK；PyPI 上的 `internacia` 0.7.0 支持数据契约 3.x–5.x，并可用 `client.countries.normalize` 规范化杂乱的国家名称和代码，见 [SDK status](docs/llm-scenarios.md#sdk-status)）。本仓库之外的智能体：[internacia 插件](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia) 包含 MCP 服务器 `internacia-mcp` 和一个 Agent Skills 技能。[internacia-api](https://github.com/datenoio/internacia-api) **开发中**，仅自托管 — 无公开 HTTP 实例。
 
 升级前检查版本：`SELECT dataset, version, schema_hash FROM _meta;` 或读 `data/datasets/*.manifest.json`。
 

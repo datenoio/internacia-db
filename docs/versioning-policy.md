@@ -87,7 +87,7 @@ repository. Prefer:
    the repository commits only a few text descriptors (such as `contract.json`),
    so query a Release asset or a local `python scripts/builder.py build`
 2. [internacia-python](https://github.com/datenoio/internacia-python) — `internacia`
-   0.5.0 on PyPI reads data contracts 3.x and 4.x, not the current 5.x; see
+   0.7.0 on PyPI reads data contracts 3.x to 5.x; see
    [SDK status](llm-scenarios.md#sdk-status)
 3. Self-host internacia-api only for experiments until it has a release
 
