@@ -42,12 +42,23 @@ English: [../contribute.md](../contribute.md)
 - `includes[].status` 必须是 `data/schemas/includes_status.yaml` 中的键
 - 无 `includes` 且确实无成员制：设 `membership_applicability: not_applicable`
 - 完整度优先级见 `data/schemas/intblocks_completeness.yaml`（高：includes；中：wikidata_id、非模板化 description；低：languages、headquarters、regions、other_names、provenance、links）。`provenance` 应至少列出 4 条字段级条目（`min_count: 4`；不足时报 `INSUFFICIENT_PROVENANCE`）
-- 已解散组织：`status: historical` + `dissolved` 日期；不要编造成员列表。`founded`/`dissolved` 必须是真实日期（`YYYY`、`YYYY-MM`、`YYYY-MM-DD` 或 `YYYYs`）— **禁止 `YYYY-00-00`** — 且 `dissolved` 不得早于 `founded`
+- 已解散组织：`status: historical` + `dissolved` 日期；不要编造成员列表。所有日期（`founded`、`dissolved`、`active_period`、`includes[].joined`/`left`、贸易协定日期）必须是真实的日历日期，并保留来源给出的精度（`YYYY`、`YYYY-MM`、`YYYY-MM-DD`）— **禁止 `YYYY-00-00` 和 `1990s`**；只知道年代的成立日期写成区间 `founded: 1990/1999`（仅 `founded` 接受区间）；`dissolved` 不得早于 `founded`（`PARTIAL_DATE_FORMAT` 会使校验失败）
 - `partof` / `predecessor` / `successor` / `suborganizations[].id` 必须能解析到已有 intblock `id` 或别名；没有独立记录的附属机构写入 `intblocks_completeness.yaml` 的 `references.org_ref_allowlist`
 - `headquarters.country` 必须对应 `data/countries/{code}.yaml`
 - `wikidata_id` 全局唯一；有意共用的概念 Q 号写入 `references.wikidata_duplicate_allowlist`，并附注释说明原因
 - 设置了 `membership_count` 时，应与 `includes` 数量（全部条目或成员类条目）一致
 - `includes[].joined`/`left` 必须是真实日期，`left` 不得早于 `joined`，二者都不得晚于 `dissolved`（早于 `founded` 加入是允许的 — 批准先于生效）
+- 退出后又重新加入的国家只保留**一个** include：`joined`、`left` 和 `status` 描述最近一期，每个更早的时期写进 `prior_periods`（从早到晚，`left` 必填，`joined` 和 `note` 可选）。各期不得重叠，且必须在该 include 的 `joined` 之前结束，此时 `joined` 必填（`PRIOR_PERIOD_ORDER` 会使校验失败）。同一国家的第二个 include 会报 `DUPLICATE_INCLUDE_ENTRY`。暂停成员资格不算退出：写在 `note` 里。
+  ```yaml
+  - id: ES
+    type: country
+    status: member
+    joined: '1956-05-28'
+    prior_periods:
+    - joined: '1919'
+      left: '1941'
+      note: Withdrew in 1941.
+  ```
 - `founding_members` 条目必须能解析到国家 code 且出现在 `includes` 中（已退出的创始成员用 `former_member`）
 - 历史实体国家（如 `AN`、`SU`）在非历史组织中不得带有效成员状态 — 用 `former_member`
 - 主题键必须存在于 `data/schemas/topics.yaml`；确属新增的键在同一个 PR 中加入该目录

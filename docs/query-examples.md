@@ -295,6 +295,131 @@ ORDER BY country_code;
 
 **Expected:** 32 rows.
 
+### Members on a past date
+
+`memberships_as_of(d)` returns the membership edges in effect on `d`. Each row carries
+`as_of_certainty`, and by default only `stated` and `inferred` rows are returned:
+
+```sql
+SELECT country_code, joined, as_of_certainty
+FROM memberships_as_of('1990-01-01')
+WHERE intblock_id = 'NATO' AND status IN ('member', 'founding_member')
+ORDER BY country_code;
+```
+
+**Expected:** 16 rows.
+
+| `as_of_certainty` | Meaning | Default |
+|-------------------|---------|---------|
+| `stated` | the stated `joined`, and `left` or `dissolved` if any, put `d` inside the membership | returned |
+| `inferred` | a founding member with no `joined` date, dated by the organization's `founded` | returned |
+| `partial` | a date is too coarse to decide: `joined: 1995` and `d` = 1995-06-01 | `include_uncertain := true` |
+| `unknown` | no `joined` date, or a former member with no `left` date | `include_uncertain := true` |
+
+About half of all edges have no `joined` date, so the default answer is a lower bound and
+`include_uncertain := true` an upper bound:
+
+```sql
+SELECT as_of_certainty, count(*) AS edges
+FROM memberships_as_of('2000-01-01', include_uncertain := true)
+GROUP BY ALL ORDER BY 1;
+```
+
+A membership counts from its `joined` date up to, not including, its `left` date. The macro
+does not cut a membership off at the organization's `founded` date, because several rosters
+count membership of a predecessor (`AFUNION` from the OAU, `EU` from the EEC). Clip it
+yourself with `start_earliest >= i.founded_earliest` on `membership_history` if you need that.
+
+A country that left and rejoined has one row per membership period. The macro reads
+`membership_history`, so a date inside an earlier period returns that period (`period`,
+`is_latest` false, `status` `former_member`), and a date inside the gap returns nothing.
+Earlier periods are recorded only where a source gives them (`includes[].prior_periods`),
+so most re-admissions still show one period until they are backfilled.
+
+Limits: `status` is the current status for every date of the latest period. A roster that
+omits former members gives too few members for past dates; the organization's
+`former_member` rows show which departures it records.
+
+### Members who left and came back
+
+`membership_history` lists every recorded membership period of an edge. Edges with more
+than one period are the re-admissions:
+
+```sql
+SELECT intblock_id, country_code, period, joined, "left", is_latest
+FROM membership_history
+WHERE (intblock_id, country_code) IN (SELECT intblock_id, country_code FROM membership_prior_periods)
+ORDER BY intblock_id, country_code, period;
+```
+
+**Expected:** one row per period of each re-admitted member (no rows until prior periods
+are recorded).
+
+### Members on a past date, database attached under another name
+
+A table macro looks up its view in the calling database, so after
+`ATTACH 'internacia.duckdb' AS i` the call `i.memberships_as_of(...)` fails with a catalog
+error. Query the `membership_history` view instead; this returns the same rows as the
+default macro call:
+
+```sql
+SELECT intblock_id, country_code, period
+FROM membership_history
+WHERE intblock_id = 'NATO' AND status IN ('member', 'founding_member')
+  AND start_basis <> 'unknown' AND end_basis <> 'unknown'
+  AND start_latest <= DATE '1990-01-01'
+  AND (end_earliest IS NULL OR end_earliest > DATE '1990-01-01');
+```
+
+**Expected:** 16 rows. On an attached database, write `i.membership_history`.
+
+### Members on a past date from Parquet
+
+Without `internacia.duckdb`, the bounds columns in `memberships.parquet`,
+`intblocks.parquet` and `membership_prior_periods.parquet` give the same rows as the default
+macro call. The second part adds the earlier periods of members that left and came back:
+
+```sql
+SELECT m.intblock_id, m.country_code
+FROM 'data/datasets/memberships.parquet' m
+JOIN 'data/datasets/intblocks.parquet' i ON i.id = m.intblock_id
+WHERE m.intblock_id = 'NATO' AND m.status IN ('member', 'founding_member')
+  AND coalesce(m.joined_latest,
+               CASE WHEN m.status = 'founding_member' THEN i.founded_latest END) <= DATE '1990-01-01'
+  AND (m."left" IS NOT NULL OR i.dissolved IS NOT NULL
+       OR (m.status IS DISTINCT FROM 'former_member' AND i.status IS DISTINCT FROM 'historical'))
+  AND coalesce(m.left_earliest, i.dissolved_earliest, DATE '9999-12-31') > DATE '1990-01-01'
+UNION ALL
+SELECT p.intblock_id, p.country_code
+FROM 'data/datasets/membership_prior_periods.parquet' p
+WHERE p.intblock_id = 'NATO'
+  AND p.joined_latest <= DATE '1990-01-01' AND p.left_earliest > DATE '1990-01-01';
+```
+
+**Expected:** 16 rows.
+
+### Partial dates without casts
+
+Dates keep the precision of their source (`1995`, `1995-06`, `1995-06-01`). Each date of
+`memberships`, `intblocks` (`founded`, `dissolved`), `trade_agreements` and
+`trade_agreement_parties` has `<field>_earliest` and `<field>_latest` DATE columns (the
+first and last day the value allows) and `<field>_precision` (`day`, `month`, `year`,
+`range`). They are in Parquet too:
+
+```sql
+SELECT id, founded, founded_earliest, founded_latest, founded_precision
+FROM intblocks
+WHERE id IN ('PIGS', 'NINEEYES', 'ISESCO')
+ORDER BY id;
+```
+
+**Expected:** 3 rows; `PIGS` is `1990/1999`, from 1990-01-01 to 1999-12-31, precision `range`.
+
+For any other date column, the macros `partial_date_earliest(s)`,
+`partial_date_latest(s)` and `partial_date_precision(s)` give the same bounds:
+`SELECT partial_date_latest(since) FROM border_status`. `last_verified` is always a full
+date, so `CAST(last_verified AS DATE)` works.
+
 ### Countries using a currency
 
 ```sql
@@ -325,6 +450,24 @@ LEFT JOIN intblocks_aliases a ON a.alias = x.id AND a.reason <> 'disambiguated';
 
 **Expected:** `USAN` → `UNASUR`, `EU` → `EU`. Do not follow `disambiguated` aliases
 blindly: the old ID now names a different organization.
+
+### Look up an entity by any name
+
+`entity_names` is a table, not a view: one row per name of every country, intblock and
+trade agreement, with its `lang`, `name_type` and `source_field`. Normalize both sides of
+the match with the same function:
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Mercosul'))
+ORDER BY ALL;
+```
+
+**Expected:** `intblock` `MERCOSUR` and `trade_agreement` `MERCOSUR`. The same query finds
+`Côte d'Ivoire` (country `CI`, accents ignored), `Congo` (countries `CD` and `CG`) and the
+retired id `USAN` (intblock `UNASUR`, `name_type = 'former_id'`). One name can belong to
+several entities, so keep every candidate and disambiguate by context.
 
 ## Intblocks and membership
 
@@ -530,7 +673,7 @@ WHERE b.un_members_in_roster > u.n * 0.5
 ORDER BY pct_un_members DESC, b.name;
 ```
 
-**Expected:** 80 rows — 46 missing the US only (e.g. `CBD`, `UNCLOS`, `BBNJ`), 14 missing China
+**Expected:** 81 rows — 47 missing the US only (e.g. `CBD`, `UNCLOS`, `BBNJ`, `PARISAGREEMENT`), 14 missing China
 only (e.g. `EGMONTGROUP`, `FLORENCE`, `PTBT`, `PSI`, `HCOC`, `ITPGRFA`), 20 missing both (`NAM`, `ICW`, `APMINEBANCONVENTION`, `EGDDS`, `ISA`, `CTBT`).
 
 Filter to a single exclusion pattern:
