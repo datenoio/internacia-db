@@ -10,6 +10,11 @@
 
 - `OPEC`/`ID` follows the latest-period rule: `joined` is now `2016-01` (reactivation), with
   1962 to January 2009 as a prior period.
+- Six edges that kept the first membership period now follow the latest-period rule, with the
+  first period under `prior_periods`: `COMMONWEALTH`/`ZA` (1931 to 1961, back on 1994-06-01),
+  `PK` (1947 to January 1972, back on 1989-10-01), `GM` (1965 to 2013, back on 2018-02-08)
+  and `MV` (1982 to 2016, back on 2020-02-01), `COE`/`GR` (1949 to 1970-12-31, back on
+  1974-11-28) and `PIF`/`KI` (1977 to 2022-07-09, back in February 2023).
 
 ### Fixed
 
