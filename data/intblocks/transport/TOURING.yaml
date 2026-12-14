@@ -376,8 +376,10 @@ includes:
 - id: SG
   name: Singapore
   type: country
-  status: member
+  status: former_member
   joined: '1966-11-22'
+  left: '2001-02-03'
+  note: Denunciation notified on 3 November 1999, effective 3 February 2001 under article 17(2).
 - id: SI
   name: Slovenia
   type: country
@@ -448,7 +450,7 @@ includes:
   type: country
   status: member
   joined: '1956-01-31'
-membership_count: 81
+membership_count: 80
 topics:
 - key: transport
   name: Transport
@@ -456,9 +458,6 @@ topics:
   name: Trade
 - key: law
   name: Law
-acronyms:
-- lang: en
-  value: TOURING
 official_documents:
 - url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-A-6&chapter=11&clang=_en
   type: document
@@ -467,16 +466,20 @@ notes: 'States parties (members) are countries that have ratified, acceded, or s
   per the UN Treaty Collection status table for XI-A-6, retrieved 2026-09-09. Signature-only
   participants are omitted. Regional economic integration organizations (for example
   the European Union) are recorded in notes rather than includes. Country-member count:
-  81.'
-last_verified: '2026-09-09'
+  80. Parties that withdrew are kept as former_member with a left date.'
+last_verified: '2026-12-14'
 provenance:
 - field: includes
   source: United Nations Treaty Collection
   retrieved_at: '2026-09-09'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-A-6&chapter=11&clang=_en
+- field: includes
+  source: "UN Treaty Collection, status of treaty XI-A-6: end note 1 (Singapore denunciation)"
+  retrieved_at: '2026-12-14'
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-A-6&chapter=11&clang=_en"
 - field: membership_count
   source: United Nations Treaty Collection
-  retrieved_at: '2026-09-09'
+  retrieved_at: '2026-12-14'
   url: https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XI-A-6&chapter=11&clang=_en
 - field: description
   source: United Nations Treaty Collection / official treaty text

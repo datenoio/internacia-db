@@ -1125,3 +1125,48 @@ def test_hq_coordinates_allowlist_suppresses():
     countries = {"CH": {"code": "CH", "centroid": {"lat": 47.0, "lng": 8.0}, "area": {"value": 41284}}}
     config = {"geography": {"hq_distance": {"allowlist": ["X"]}}}
     assert cross_rules.check_hq_coordinates(recs, paths, countries, config) == []
+
+
+def _acronym_issues(*pairs):
+    record = {"id": "X", "acronyms": [{"lang": lang, "value": value} for lang, value in pairs]}
+    return [(i["issue_type"], i["current_value"]) for i in intblock_rules.check_intblock_acronyms(record)]
+
+
+def test_acronym_in_a_script_its_lang_does_not_use_reported():
+    assert _acronym_issues(("en", "나토"), ("ru", "ԵԱՀԿ")) == [
+        ("ACRONYM_SCRIPT_MISMATCH", "en: 나토"),
+        ("ACRONYM_SCRIPT_MISMATCH", "ru: ԵԱՀԿ"),
+    ]
+
+
+def test_acronym_scripts_matching_lang_or_latin_pass():
+    assert _acronym_issues(
+        ("ko", "나토"), ("hy", "ԵԱՀԿ"), ("zh", "NATO"), ("zh", "北约"), ("ru", "НАТО"),
+        ("zh-hant", "北約"), ("ar", "ناتو"), ("ja", "ラムサール"),
+        ("os", "АЦ"), ("kk", "ەقىۇ"), ("xmf", "ეუწო"), ("yi", 'נאַט"אָ'),
+    ) == []
+
+
+def test_full_names_under_acronyms_reported():
+    assert _acronym_issues(
+        ("en", "Warsaw Pact"), ("de", "Weltraumvertrag"), ("ar", "مجلس التعاون الخليجي"), ("zh", "红十字会与红新月会国际联合会"),
+    ) == [
+        ("ACRONYM_LOOKS_LIKE_NAME", "en: Warsaw Pact"),
+        ("ACRONYM_LOOKS_LIKE_NAME", "de: Weltraumvertrag"),
+        ("ACRONYM_LOOKS_LIKE_NAME", "ar: مجلس التعاون الخليجي"),
+        ("ACRONYM_LOOKS_LIKE_NAME", "zh: 红十字会与红新月会国际联合会"),
+    ]
+
+
+def test_short_forms_with_spaces_pass():
+    assert _acronym_issues(
+        ("en", "NATO PA"), ("en", "Paris MoU"), ("en", "AP II"), ("en", "Ph. Eur."), ("es", "ACE 33"),
+        ("ru", "МПА СНГ"), ("en", "EU-SADC EPA"), ("en", "EUROCONTROL"), ("zh", "亚太经合组织"),
+    ) == []
+
+
+def test_acronym_form_rule_is_report_only():
+    from internacia_builder.validate import registry
+
+    rule = next(r for r in registry.INTBLOCK_RULES if r.name == "acronym form")
+    assert rule.severity is registry.REPORT

@@ -468,6 +468,7 @@ def write_datapackage(output_dir: Path, version: str) -> None:
         ("trade_agreement_parties", "parquet", "trade_agreement_parties.parquet"),
         ("trade_agreement_instruments", "jsonl", "trade_agreement_instruments.jsonl"),
         ("trade_agreement_instruments", "parquet", "trade_agreement_instruments.parquet"),
+        ("entity_names", "parquet", "entity_names.parquet"),
     ):
         file_path = output_dir / path
         if not file_path.exists():

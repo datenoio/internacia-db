@@ -529,3 +529,17 @@ def get_country_trade_agreements_schema() -> pa.Schema:
             ("provisional_application", pa.string()),
         ]
     )
+
+
+def get_entity_names_schema() -> pa.Schema:
+    """Schema for the ``entity_names`` table (one row per name of an entity and source field)."""
+    return pa.schema(
+        [
+            pa.field("entity_kind", pa.string(), nullable=False),
+            pa.field("entity_id", pa.string(), nullable=False),
+            pa.field("name", pa.string(), nullable=False),
+            pa.field("lang", pa.string(), nullable=False),
+            pa.field("name_type", pa.string(), nullable=False),
+            pa.field("source_field", pa.string(), nullable=False),
+        ]
+    )

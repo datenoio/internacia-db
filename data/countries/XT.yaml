@@ -39,6 +39,19 @@ lendingType:
   id: LNX
   value: Not classified
 native_names: {}
+other_names:
+- id: ar
+  name: ترانسنيستريا
+- id: zh
+  name: 德涅斯特河沿岸
+- id: en
+  name: Transnistria
+- id: fr
+  name: Transnistrie
+- id: ru
+  name: Приднестровье
+- id: es
+  name: Transnistria
 common_names:
 - Transnistria
 - Pridnestrovian Moldavian Republic
@@ -76,6 +89,12 @@ provenance:
   url: https://www.wikidata.org/wiki/Q907112
   license: CC0
   note: Preferred P1082 value with point-in-time qualifier
+- field: other_names
+  source: 'Wikidata labels (ar, zh-hans, en, fr, es) and ru alias, cross-checked with UN document A/61/785'
+  retrieved_at: '2026-12-11'
+  url: https://www.wikidata.org/wiki/Q907112
+  license: CC0
+  note: 'The Wikidata ru label is the formal Приднестровская Молдавская Республика; the alias Приднестровье matches the en register. A/61/785 (2007) uses the same ar, en, fr, ru and es names; its zh is 德涅斯特河左岸, a Wikidata alias. No UN M49 code.'
 capital_city:
   name: Tiraspol
   lng: 29.6433

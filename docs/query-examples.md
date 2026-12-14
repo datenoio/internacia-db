@@ -326,6 +326,24 @@ LEFT JOIN intblocks_aliases a ON a.alias = x.id AND a.reason <> 'disambiguated';
 **Expected:** `USAN` → `UNASUR`, `EU` → `EU`. Do not follow `disambiguated` aliases
 blindly: the old ID now names a different organization.
 
+### Look up an entity by any name
+
+`entity_names` is a table, not a view: one row per name of every country, intblock and
+trade agreement, with its `lang`, `name_type` and `source_field`. Normalize both sides of
+the match with the same function:
+
+```sql
+SELECT DISTINCT entity_kind, entity_id
+FROM entity_names
+WHERE lower(strip_accents(name)) = lower(strip_accents('Mercosul'))
+ORDER BY ALL;
+```
+
+**Expected:** `intblock` `MERCOSUR` and `trade_agreement` `MERCOSUR`. The same query finds
+`Côte d'Ivoire` (country `CI`, accents ignored), `Congo` (countries `CD` and `CG`) and the
+retired id `USAN` (intblock `UNASUR`, `name_type = 'former_id'`). One name can belong to
+several entities, so keep every candidate and disambiguate by context.
+
 ## Intblocks and membership
 
 Join on `includes[].id` (usually country alpha-2). **`includes[].name` is a display label
@@ -972,7 +990,7 @@ WHERE m.status = 'former_member'
 ORDER BY i.id, country_code;
 ```
 
-**Expected:** 339 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
+**Expected:** 352 rows — e.g. `CISSTAT` / `UA` (joined 1991, left 2014), `COE` / `RU`
 (joined 1996-02-28, left 2022-03-16), `WESTERNBLOC` /
 `US` (joined 1947, left 1991).
 
@@ -1028,7 +1046,7 @@ ORDER BY ABS(membership_count - len(includes)) DESC, id
 LIMIT 20;
 ```
 
-**Expected:** 20 displayed rows out of 281 mismatches total; largest positive deltas are non-country memberships
+**Expected:** 20 displayed rows out of 290 mismatches total; largest positive deltas are non-country memberships
 counted in `membership_count` (e.g. `IGA`, `GEIDCO`). Records where the count measures
 institutions, companies, or individuals rather than countries declare it via
 `membership_count_type` and are exempt from the roster-comparison validation rule.
