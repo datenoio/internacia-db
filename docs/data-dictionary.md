@@ -53,7 +53,7 @@ For consumption contracts and join keys, see [ai-consumers.md](ai-consumers.md).
 | `rail_gauges` | array |  | yes | Railway track gauge(s); ids from data/vocabs/rail_gauges.yaml. |
 | `start_of_week` | string |  | yes | First day of the working week (e.g. 'monday', 'sunday'). Values: `monday`, `saturday`, `sunday`. |
 | `demonyms` | object |  | yes | Demonyms as \{female, male\} strings in English. |
-| `other_names` | array |  | yes | Names in multiple languages (UN official languages) |
+| `other_names` | array |  | yes | Common names in the UN official languages ('ar', 'zh', 'en', 'fr', 'ru', 'es'). 'zh' is Simplified Chinese (Wikidata zh-hans label); Traditional names of TW, HK and MO are in native_names |
 | `common_names` | array |  | yes | Common English names and alternative names for the country |
 | `m49_code` | string |  | yes | UN M49 numeric code (3-digit code for countries) |
 | `entity_type` | string | yes | yes | Entity classification: sovereign_state, dependent_territory, special_administrative_region, disputed_territory, historical_entity, supranational_grouping, or statistical_area. Values: `sovereign_state`, `dependent_territory`, `special_administrative_region`, `disputed_territory`, `historical_entity`, `supranational_grouping`, `statistical_area`. |
