@@ -11,8 +11,8 @@ These examples are written for code-generating agents:
 
 ## SDK status
 
-`internacia` 0.7.0 (the current PyPI release) reads data contracts 3.x, 4.x and 5.x.
-Verified with `internacia==0.7.0` against the v5.3.0 DuckDB:
+`internacia` 0.7.1 (the current PyPI release) reads data contracts 3.x, 4.x and 5.x.
+Verified with `internacia==0.7.1` against the v5.3.0 DuckDB:
 
 - `InternaciaClient()` without `db_path` opens the newest release fetched with
   `download_database()`, which downloads the current 5.x `internacia.duckdb` into

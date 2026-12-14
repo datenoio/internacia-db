@@ -69,7 +69,7 @@ WHERE m.country_code = 'US'
 ORDER BY i.id;
 ```
 
-Python SDK: `internacia` 0.7.0 on PyPI reads data contracts 3.x to 5.x (older releases
+Python SDK: `internacia` 0.7.1 on PyPI reads data contracts 3.x to 5.x (older releases
 cannot read current data — see [SDK status](llm-scenarios.md#sdk-status)):
 
 ```python

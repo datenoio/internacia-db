@@ -49,7 +49,7 @@ See the [AI consumer guide](ai-consumers.md#trade-agreements-registry).
 
 ## Lookups (internacia-python SDK)
 
-`internacia` 0.7.0 (the current PyPI release) reads data contracts 3.x to 5.x, including
+`internacia` 0.7.1 (the current PyPI release) reads data contracts 3.x to 5.x, including
 the trade agreements registry, and normalizes messy country names and codes
 (`client.countries.normalize`). Older releases cannot read current data; see
 [SDK status](llm-scenarios.md#sdk-status). `download_database()` fetches the latest

@@ -715,7 +715,7 @@ blocks["id"] = blocks["id"].map(lambda x: aliases.get(x, x))
 | `internacia.duckdb` | SQL analytics, multi-table joins, version check via `_meta` |
 | Parquet | Pandas/Polars/Arrow pipelines |
 | JSONL.zst | Streaming, language-agnostic JSON consumers |
-| [internacia-python](https://github.com/datenoio/internacia-python) | Typed lookups and filters, country name normalization, MCP server and [agent plugin](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia); 0.7.0 on PyPI reads data contracts 3.x–5.x — see [SDK status](llm-scenarios.md#sdk-status) |
+| [internacia-python](https://github.com/datenoio/internacia-python) | Typed lookups and filters, country name normalization, MCP server and [agent plugin](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia); 0.7.1 on PyPI reads data contracts 3.x–5.x — see [SDK status](llm-scenarios.md#sdk-status) |
 | [internacia-api](https://github.com/datenoio/internacia-api) | **In development**, self-host only — no installable release and no public hosted Internacia HTTP API |
 | Source YAML | **Maintainers only** — editing and validation |
 

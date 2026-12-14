@@ -23,13 +23,13 @@
 - Plain JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl
 - Compressed JSONL: data/datasets/{countries,intblocks,blocktypes}.jsonl.zst (decompress with zstd -d)
 - Lite Parquet: data/datasets/{countries,intblocks}-lite.parquet (identifier + classification columns)
-- Python SDK: https://github.com/datenoio/internacia-python（PyPI 上的 internacia 0.7.0 读取数据契约 3.x–5.x；见下方 SDK 状态）
+- Python SDK: https://github.com/datenoio/internacia-python（PyPI 上的 internacia 0.7.1 读取数据契约 3.x–5.x；见下方 SDK 状态）
 - 智能体插件、技能与 MCP 服务器：https://github.com/datenoio/internacia-python/tree/main/plugins/internacia（Claude Code：/plugin install internacia --marketplace datenoio/internacia-python；MCP：pip install internacia[mcp]，然后运行 internacia-mcp）
 - REST API: https://github.com/datenoio/internacia-api（开发中；仅自托管；无公开托管实例；尚无可安装版本）
 
 ## Python SDK 状态
 
-internacia 0.7.0（当前 PyPI 版本）读取数据契约 3.x 到 5.x，包括贸易协定注册表（client.trade_agreements）。
+internacia 0.7.1（当前 PyPI 版本）读取数据契约 3.x 到 5.x，包括贸易协定注册表（client.trade_agreements）。
 client.countries.normalize(value) 把杂乱的国家名称和代码映射为 ISO 代码，并给出匹配类型（partial、
 ambiguous、none 需人工复核）。get_by_member 默认也返回已退出的成员身份，需传 current_only=True。
 0.5.0 及更早版本无法读取当前的 5.x 数据。每个 SDK 调用的 SQL 等价写法：docs/llm-scenarios.md
