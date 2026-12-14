@@ -3,11 +3,10 @@
 ## Purpose
 
 Record every free trade, preferential and customs union agreement in the world, bilateral ones included, and every non-reciprocal preference scheme, as one source file per legal instrument in `data/trade_agreements/`. Each record has its parties, status, dates, catalogue identifiers (WTO RTA-IS, ADB ARIC, WTO PTA Database) and provenance. A multilateral agreement that is signed or in force keeps its roster in a linked intblock, so a roster is never stored twice. The records are exported as the `trade_agreements` and `trade_agreement_parties` tables and the `country_trade_agreements` view. These are reference data, not indicators: no trade values, tariff lines, depth scores or rankings.
-
 ## Requirements
 ### Requirement: Trade agreement source records
 
-The repository SHALL keep trade agreements in `data/trade_agreements/<ID>.yaml`, one file per legal instrument, validated by `data/schemas/trade_agreements.schema.json`. Each record SHALL have `id`, `name`, `agreement_type`, `status`, `verification`, `last_verified` and a non-empty `provenance` list. `agreement_type` SHALL be one of `fta`, `customs_union`, `pta`, `preference_scheme`, `services`, `digital`, `framework` or `other`. `status` SHALL be one of `proposed`, `negotiating`, `signed`, `in_force`, `terminated`, `abandoned` or `superseded`. `verification` SHALL be `official` or `catalogue`. After a linked record reads its intblock, an agreement SHALL have `signed` when its status is `signed`, `in_force` when its status is `in_force`, `terminated` or `superseded`, and `ended` when its status is `terminated` or `superseded`; a `superseded` record SHALL name `superseded_by`. A `proposed`, `negotiating`, `signed` or `abandoned` agreement SHALL NOT have an `in_force` date. `ended` SHALL NOT be earlier than `signed` or `in_force`; `in_force` MAY be earlier than `signed`, because an agreement can apply retroactively.
+The repository SHALL keep trade agreements in `data/trade_agreements/<ID>.yaml`, one file per legal instrument, validated by `data/schemas/trade_agreements.schema.json`. Each record SHALL have `id`, `name`, `agreement_type`, `status`, `verification`, `last_verified` and a non-empty `provenance` list. `agreement_type` SHALL be one of `fta`, `customs_union`, `pta`, `preference_scheme`, `services`, `investment`, `digital`, `framework` or `other`. `status` SHALL be one of `proposed`, `negotiating`, `suspended`, `signed`, `in_force`, `terminated`, `abandoned` or `superseded`. `suspended` SHALL mean that negotiations were launched and then suspended, paused or put on hold without being formally ended; an agreement in force whose application is suspended SHALL keep `in_force`. `verification` SHALL be `official` or `catalogue`. After a linked record reads its intblock, an agreement SHALL have `signed` when its status is `signed`, `in_force` when its status is `in_force`, `terminated` or `superseded`, and `ended` when its status is `terminated` or `superseded`; a `superseded` record SHALL name `superseded_by`. A `proposed`, `negotiating`, `suspended`, `signed` or `abandoned` agreement SHALL NOT have an `in_force` date, and a `suspended` agreement SHALL NOT have `provisional_application` either. `ended` SHALL NOT be earlier than `signed` or `in_force`; `in_force` MAY be earlier than `signed`, because an agreement can apply retroactively.
 
 #### Scenario: Valid bilateral record
 
@@ -29,11 +28,22 @@ The repository SHALL keep trade agreements in `data/trade_agreements/<ID>.yaml`,
 - **WHEN** a record has `signed: '1983-03-28'` and `in_force: '1983-01-01'`
 - **THEN** validation passes
 
+#### Scenario: Suspended negotiations
+
+- **WHEN** a record `EFTATSOUZ` has `status: suspended`, no dates, seven country parties and provenance
+- **THEN** validation passes
+- **AND** the quality report does not list it as an intblock candidate
+
+#### Scenario: Suspended with an entry-into-force date
+
+- **WHEN** a record has `status: suspended` and an `in_force` date
+- **THEN** the validator reports a `TRADE_AGREEMENT_STATUS_DATE` error
+
 ### Requirement: Parties and intblock link
 
 A record SHALL have either `parties` or `intblock`, not both. Each party SHALL have `id` and `type` (`country` or `intblock`), SHALL resolve to an existing country `code` or intblock `id`, and SHALL appear once. A record SHALL NOT link an intblock with fewer than three party entries.
 
-The build SHALL derive the parties of a linked record from the intblock's `includes` entries whose status makes them parties. These statuses are `member`, `founding_member`, `former_member`, `participant` and the associate statuses, and `contributor` and `recipient` on preference schemes. The build SHALL take the record's name, links and Wikidata id from the intblock, and its dates too unless the record sets them.
+The build SHALL derive the parties of a linked record from the intblock's `includes` entries whose status makes them parties. These statuses are `member`, `founding_member`, `former_member`, `participant` and the associate statuses, and `contributor` and `recipient` on preference schemes. The build SHALL take the record's name and Wikidata id from the intblock, its links from the intblock followed by the record's own `links` (a URL listed once), and its dates unless the record sets them.
 
 A signed or in-force record that lists three or more current parties and has no `intblock` SHALL be reported by the quality report as an intblock candidate. Records with `agreement_type: preference_scheme` are not reported: a non-reciprocal scheme is a set of grantor–beneficiary links, not a country group.
 
@@ -66,6 +76,11 @@ A signed or in-force record that lists three or more current parties and has no 
 
 - **WHEN** the record `EAEU` links the `EAEU` intblock, whose `founded` is the entry into force, and sets `signed: '2014-05-29'`
 - **THEN** `trade_agreements` has `signed = '2014-05-29'` for `EAEU`
+
+#### Scenario: Linked record adds a text link
+
+- **WHEN** the record `SAFTA` links the `SAFTA` intblock and lists a `treaty_text` link
+- **THEN** the exported `links` of `SAFTA` hold the intblock's links followed by the `treaty_text` link
 
 ### Requirement: Trade agreement identifiers
 
@@ -106,7 +121,7 @@ The registry SHALL record agreements, parties, status, dates, catalogue identifi
 
 ### Requirement: Catalogue-level records
 
-Records taken only from a catalogue (WTO RTA-IS, the WTO Preferential Trade Arrangements Database or ADB ARIC) SHALL set `verification: catalogue` and SHALL cite the catalogue row in `provenance`. When the catalogue dates its roster, as the PTA Database does with "As of" versions, the provenance `source` SHALL include that date. Records linked to an intblock, and records moved from intblocks, SHALL set `verification: official`. The quality report SHALL count records by verification level.
+Records taken only from a catalogue (WTO RTA-IS, the WTO Preferential Trade Arrangements Database, ADB ARIC or GPTAD) SHALL set `verification: catalogue` and SHALL cite the catalogue row in `provenance`. When the catalogue dates its roster, as the PTA Database does with "As of" versions, the provenance `source` SHALL include that date. Records linked to an intblock, and records moved from intblocks, SHALL set `verification: official`. The quality report SHALL count records by verification level. A record created from GPTAD SHALL NOT take its status from GPTAD alone, because GPTAD statuses date from around 2010: the status, and any `ended` date and successor, SHALL cite another source in `provenance`.
 
 #### Scenario: ARIC row imported
 
@@ -122,6 +137,11 @@ Records taken only from a catalogue (WTO RTA-IS, the WTO Preferential Trade Arra
 
 - **WHEN** a record sets `intblock: RCEP` and `verification: catalogue`
 - **THEN** the validator reports an error
+
+#### Scenario: GPTAD agreement missing from the registry
+
+- **WHEN** the GPTAD agreement Croatia - Lithuania (`gptad_id: 463`) has no registry record
+- **THEN** the new record has `verification: catalogue`, a provenance entry citing the GPTAD text for its parties, and a provenance entry citing another source for its status
 
 ### Requirement: Preference scheme party roles
 
@@ -280,4 +300,221 @@ The history walk SHALL NOT edit the `includes` of an intblock that a preference 
 
 - **WHEN** the AGOA versions list a country that the `AGOA` intblock does not include
 - **THEN** the review report lists that country with its suggested dates, and `data/intblocks/pta/AGOA.yaml` is unchanged
+
+### Requirement: DESTA identifiers
+
+A trade agreement record MAY set `desta_id`, the `number` of its base treaty in the DESTA (Design of Trade Agreements) list of treaties, as an integer of at least 1. The build SHALL export it as a nullable `int64` column `desta_id` of `trade_agreements`. `desta_id` SHALL be a catalogue identifier like `wto_rta_id`, `aric_id` and `gptad_id`: a value SHALL appear on at most one record, and the validator SHALL report a repeated value as `DUPLICATE_IDENTIFIER`. A DESTA row that is not a base treaty (an accession, withdrawal, protocol or amendment, consolidated version or negotiation) SHALL map to no record. The registry SHALL NOT store DESTA's design coding or depth indices.
+
+#### Scenario: DESTA id exported
+
+- **WHEN** the record `ARCR-1983` sets `desta_id: 37`
+- **THEN** `trade_agreements` has `desta_id = 37` for `ARCR-1983`
+
+#### Scenario: Repeated DESTA id
+
+- **WHEN** two records set `desta_id: 37`
+- **THEN** the validator reports `DUPLICATE_IDENTIFIER` on the second record
+
+#### Scenario: Accession row
+
+- **WHEN** DESTA lists `MERCOSUR Venezuela accession` with number `604+1`
+- **THEN** no record takes that number, and Venezuela's dates on `MERCOSUR` come from an official source
+
+### Requirement: Records created from DESTA
+
+A record created because DESTA lists an agreement the registry lacks SHALL NOT take its status or dates from DESTA. Its status, its dates and any `ended` date or successor SHALL cite another source in `provenance`: a depositary, a party government, the UN Treaty Series, EUR-Lex or the WTO. An agreement without such a source SHALL NOT be added.
+
+#### Scenario: ALADI agreement listed by DESTA
+
+- **WHEN** DESTA lists `Argentina Costa Rica` of 1983 (number 37) and the registry has no record for AAP.A25TM 2
+- **THEN** the new record `ARCR-1983` cites the ALADI record of AAP.A25TM 2 for its status and dates, and DESTA only for listing it
+
+#### Scenario: No official source
+
+- **WHEN** DESTA lists `Armenia Belarus` of 2000 and no official source found gives its dates
+- **THEN** no record is added, and the match report lists the treaty as held
+
+### Requirement: DTA identifiers
+
+A trade agreement record MAY set `dta_id`, the agreement id (`WB ID`) of the World Bank Deep Trade Agreements database (DTA), as an integer of at least 1. The build SHALL export it as a nullable `int64` column `dta_id` of `trade_agreements`. `dta_id` SHALL be a catalogue identifier like `wto_rta_id`, `aric_id` and `gptad_id`: a value SHALL appear on at most one record, and the validator SHALL report a repeated value as `DUPLICATE_IDENTIFIER`. A DTA row for an accession or an EC/EU enlargement SHALL map to no record. The registry SHALL NOT store the DTA content data (policy-area coverage, legal enforceability, provision coding).
+
+#### Scenario: DTA id exported
+
+- **WHEN** the record `AANZFTA` sets `dta_id: 183`
+- **THEN** `trade_agreements` has `dta_id = 183` for `AANZFTA`
+
+#### Scenario: Repeated DTA id
+
+- **WHEN** two records set `dta_id: 183`
+- **THEN** the validator reports `DUPLICATE_IDENTIFIER` on the second record
+
+#### Scenario: Agreement with a placeholder RTA ID
+
+- **WHEN** DTA lists RCEP with `WB ID` 395 and RTA ID `999A1`
+- **THEN** the record `RCEP` sets `dta_id: 395`, and its `wto_rta_id` is unchanged
+
+#### Scenario: Accession row
+
+- **WHEN** DTA lists `Eurasian Economic Union (EAEU) - Accession of Armenia` with `Accession?` set to `Yes`
+- **THEN** no record takes its `WB ID`
+
+### Requirement: EDIT walk
+
+A registry record that matches an EDIT (Electronic Database of Investment Treaties) document SHALL keep its dates, status and verification level. It MAY gain a `treaty_text` link to the EDIT document page when EDIT has the text, and SHALL note in `notes` each date of signature, entry into force or termination where EDIT differs, citing EDIT in `provenance`. A treaty that only EDIT lists MAY be added at `verification: catalogue` with EDIT cited for every field only when EDIT gives its date of entry into force; its status SHALL be `terminated` with `ended` when EDIT gives a termination date, else `in_force`. A treaty that EDIT lists apart from an agreement that one record already covers (an investment agreement under a framework agreement, a protocol of a bloc) SHALL NOT get its own record.
+
+#### Scenario: Record keeps UNCTAD's date
+
+- **WHEN** UNCTAD gives 2013-06-15 and EDIT gives 2016-06-15 as the entry into force of the BLEU–Côte d'Ivoire BIT
+- **THEN** `BLEUCI-BIT` keeps `in_force: '2013-06-15'`, gains a `treaty_text` link to its EDIT page, and its notes give EDIT's date
+
+#### Scenario: EDIT-only treaty with an entry into force
+
+- **WHEN** EDIT lists the Singapore–Taiwan BIT of 1990 with signature and entry into force on 1990-04-09, and the registry has no record of the pair
+- **THEN** `SGTW-BIT` is added as `in_force` at `verification: catalogue`, citing EDIT
+
+#### Scenario: EDIT-only treaty without an entry into force
+
+- **WHEN** EDIT lists the Bahrain–Switzerland BIT of 2026 with no date of entry into force
+- **THEN** no record is added, and the match report lists the treaty as held
+
+#### Scenario: Investment agreement under a framework
+
+- **WHEN** EDIT lists the ASEAN–China Investment Agreement of 2009
+- **THEN** no record is added, because `ACFTA` covers the agreements under the framework agreement
+
+### Requirement: EDIT identifiers
+
+A trade agreement record MAY set `edit_uuid`, the uuid of its EDIT document, as a lower-case uuid string. The build SHALL export it as a nullable string column `edit_uuid` of `trade_agreements`. One `edit_uuid` MAY be set on several records only when they have the same date of signature (a treaty of a former federation that the registry records once per successor state); otherwise the validator SHALL warn.
+
+#### Scenario: EDIT uuid exported
+
+- **WHEN** the record `SGTW-BIT` sets `edit_uuid: fb0f5613-9129-452c-960e-0eea7fa95df0`
+- **THEN** `trade_agreements` has that `edit_uuid` for `SGTW-BIT`
+
+#### Scenario: Successor-state records
+
+- **WHEN** `CZDE-BIT` and `DESK-BIT`, both signed on 1990-10-02, set the uuid of EDIT's Czech and Slovak Republic – Germany BIT
+- **THEN** the validator reports nothing
+
+#### Scenario: Same uuid on unrelated records
+
+- **WHEN** two records with different dates of signature set the same `edit_uuid`
+- **THEN** the validator warns on the second record
+
+### Requirement: Trade relations agreement type
+
+`agreement_type` SHALL also accept `trade_relations`, for a bilateral agreement or treaty that grants most-favoured-nation or normal trade relations treatment without preferential tariff commitments. A `trade_relations` record SHALL follow every other registry rule (parties, dates by status, verification, provenance).
+
+#### Scenario: Trade relations record
+
+- **WHEN** a record `AMUS-TRA` has `agreement_type: trade_relations`, `status: in_force`, `signed`, `in_force`, two country parties and provenance citing Treaties in Force
+- **THEN** validation passes
+
+#### Scenario: Unknown type rejected
+
+- **WHEN** a record declares `agreement_type: mfn`
+- **THEN** JSON Schema validation rejects the record
+
+### Requirement: Instrument suffix for trade relations records
+
+A new `trade_relations` record between two parties SHALL use the sorted alpha-2 pair followed by `-TRA`, or by the year of signature for an older treaty of commerce (`-1881`), so that the bare pair id stays available for a trade agreement between the same parties.
+
+#### Scenario: Trade relations id
+
+- **WHEN** a contributor adds the 1992 Armenia–United States agreement on trade relations
+- **THEN** its id is `AMUS-TRA`, not `AMUS`
+
+### Requirement: Provisional application
+
+A trade agreement record and each of its parties MAY have `provisional_application`, the date from which at least two parties, or that party, applied the agreement provisionally. `in_force` SHALL mean the definitive entry into force. A record whose agreement applies only provisionally SHALL keep `status: in_force` and MAY leave out `in_force`. After a linked record reads its intblock, a record with `status` `in_force`, `terminated` or `superseded` SHALL have `in_force` or `provisional_application`. A `proposed`, `negotiating`, `signed` or `abandoned` record SHALL NOT have `provisional_application`. `ended` SHALL NOT be earlier than `provisional_application`. A linked record that sets `provisional_application` SHALL take `in_force` only from itself. The `trade_agreements`, `trade_agreement_parties` and `country_trade_agreements` exports SHALL carry a nullable `provisional_application` column, and `trade_agreement_parties.joined` SHALL be the earlier of the party's provisional application and entry into force, else its signature.
+
+#### Scenario: Applied provisionally only
+
+- **WHEN** a record has `status: in_force`, `provisional_application: '2021-01-01'` and no `in_force`
+- **THEN** validation passes and the exported row has an empty `in_force` and `provisional_application = '2021-01-01'`
+
+#### Scenario: Provisional date on a signed agreement
+
+- **WHEN** a record has `status: signed` and `provisional_application: '2024-01-01'`
+- **THEN** the validator reports a `TRADE_AGREEMENT_STATUS_DATE` error
+
+#### Scenario: Party applied before entry into force
+
+- **WHEN** a party has `provisional_application: '2021-12-01'` and `in_force: '2022-09-01'`
+- **THEN** its `trade_agreement_parties` row has `joined = '2021-12-01'`
+
+#### Scenario: Linked record applied provisionally
+
+- **WHEN** a record linked to an intblock whose `active_period.start` is `2021-01-01` sets `provisional_application: '2021-01-01'` and no `in_force`
+- **THEN** the exported `in_force` is empty
+
+### Requirement: UN Treaty Series registration number
+
+A trade agreement record MAY set `unts_registration`, the registration number of the treaty in the United Nations Treaty Series (`I-<number>` for registered treaties, `II-<number>` for treaties filed and recorded). The `trade_agreements` export SHALL carry it as a nullable string column. Two records SHALL NOT share a registration number.
+
+#### Scenario: Registration number exported
+
+- **WHEN** a record sets `unts_registration: I-7494`
+- **THEN** its `trade_agreements` row has `unts_registration = 'I-7494'`
+
+#### Scenario: Malformed registration number
+
+- **WHEN** a record sets `unts_registration: 7494`
+- **THEN** JSON Schema validation rejects the record
+
+### Requirement: Trade relations walk status policy
+
+`trade_relations` records from the world walk SHALL take their status from a party government's treaty database (`verification: official`) when one lists the agreement. A record found only in the UN Treaty Series SHALL be written, at `verification: catalogue`, only when it was concluded in 2000 or later and neither party is a current member state of the European Union (whose member states' own trade agreements gave way to the common commercial policy); its status SHALL be `in_force` when the UNTS gives an entry-into-force date and `signed` otherwise, with a note that the UNTS records no termination. Older UNTS-only agreements SHALL be listed in the import report as candidates, not written.
+
+#### Scenario: Agreement confirmed by a national database
+
+- **WHEN** the Swiss classified compilation lists a 2011 trade and economic cooperation agreement with Tajikistan as in force, and the UNTS registers it
+- **THEN** the record is `official`, `in_force`, and carries the UNTS registration number
+
+#### Scenario: Old UNTS-only agreement
+
+- **WHEN** the UNTS registers a 1958 trade agreement that no national database lists
+- **THEN** no record is written and the import report lists it as a candidate
+
+### Requirement: UNCTAD IIA Navigator walk
+
+The walk of the UNCTAD IIA Navigator SHALL import every BIT row whose two parties resolve to a country or intblock record as an `investment` record at `verification: catalogue`, unless it maps to an existing investment record. A row maps to an existing record with the same two parties and the same signature date or year, or with the same signature date and a party list that contains both parties (a treaty UNCTAD splits by successor state). A mapped record gains `unctad_iia_id`, keeps its own dates and status, and notes the UNCTAD values that differ. Status SHALL map as `In force` → `in_force`, `Signed (not in force)` → `signed`, and `Terminated` → `terminated` with the termination date as `ended`, or `abandoned` with a note when the Navigator gives no date of entry into force.
+
+#### Scenario: Official record keeps its dates
+
+- **WHEN** the Navigator gives 1999-12-11 as the entry into force of the Georgia–United States BIT and trade.gov gives 1997-08-17
+- **THEN** `GEUS-BIT` keeps `in_force: '1997-08-17'`, gains `unctad_iia_id`, and its notes give the UNCTAD date
+
+#### Scenario: Treaty split by successor state
+
+- **WHEN** the Navigator lists the 1990 Canada–Czechoslovakia BIT as a Czech and a Slovak row, and the registry has `CACZSK-BIT` with parties CA, CZ and SK signed on the same date
+- **THEN** the first row maps to `CACZSK-BIT`, the second is reported, and no new record is written
+
+#### Scenario: Terminated without entry into force
+
+- **WHEN** the Navigator lists a treaty as terminated and gives no date of entry into force
+- **THEN** the record is `abandoned` with a note giving the termination date
+
+### Requirement: GPTAD identifiers
+
+A trade agreement record MAY set `gptad_id`, the agreement id of the World Bank Global Preferential Trade Agreements Database (GPTAD), as an integer of at least 1. The build SHALL export it as a nullable `int64` column `gptad_id` of `trade_agreements`. Each catalogue identifier (`wto_rta_id`, `aric_id`, `gptad_id`) SHALL appear on at most one record, and the validator SHALL report a repeated value as `DUPLICATE_IDENTIFIER`. A GPTAD agreement that duplicates another GPTAD agreement for the same instrument SHALL map to no record.
+
+#### Scenario: GPTAD id exported
+
+- **WHEN** the record `AFIN` sets `gptad_id: 459`
+- **THEN** `trade_agreements` has `gptad_id = 459` for `AFIN`
+
+#### Scenario: Repeated catalogue identifier
+
+- **WHEN** two records set `gptad_id: 459`
+- **THEN** the validator reports `DUPLICATE_IDENTIFIER` on the second record
+
+### Requirement: Treaty text links
+
+`links[].type` SHALL accept `treaty_text`: a URL of the full text of the agreement, published by a depositary, a party government or a catalogue (such as a GPTAD PDF). The registry SHALL store the URL and SHALL NOT store the text.
+
+#### Scenario: GPTAD text link
+
+- **WHEN** a record lists `{url: 'https://wits.worldbank.org/GPTAD/PDF/archive/Afghanistan-India.pdf', type: treaty_text}`
+- **THEN** the record validates and the exported `links` hold that entry
 
