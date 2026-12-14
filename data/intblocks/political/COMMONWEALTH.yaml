@@ -56,7 +56,11 @@ includes:
   name: South Africa
   type: country
   status: member
-  joined: '1931'
+  joined: '1994-06-01'
+  note: Original Dominion; left on 31 May 1961 on becoming a republic and rejoined on 1 June 1994.
+  prior_periods:
+  - joined: '1931'
+    left: '1961-05-31'
 - id: SG
   name: Singapore
   type: country
@@ -176,7 +180,12 @@ includes:
   name: Maldives
   type: country
   status: member
-  joined: '1982-07-09'
+  joined: '2020-02-01'
+  note: Special member from 9 July 1982 and full member from 20 July 1985; withdrew on 13 October 2016 and rejoined on 1
+    February 2020.
+  prior_periods:
+  - joined: '1982-07-09'
+    left: '2016-10-13'
 - id: MY
   name: Malaysia
   type: country
@@ -186,7 +195,12 @@ includes:
   name: Pakistan
   type: country
   status: member
-  joined: '1947'
+  joined: '1989-10-01'
+  note: Joined on independence in 1947; left in January 1972 after the recognition of Bangladesh and rejoined on 1
+    October 1989. Suspended in 1999-2004 and 2007-2008 without leaving.
+  prior_periods:
+  - joined: '1947'
+    left: '1972-01'
 - id: LK
   name: Sri Lanka
   type: country
@@ -231,7 +245,11 @@ includes:
   name: Gambia, The
   type: country
   status: member
-  joined: '1965-02-18'
+  joined: '2018-02-08'
+  note: Withdrew on 3 October 2013 and rejoined on 8 February 2018.
+  prior_periods:
+  - joined: '1965-02-18'
+    left: '2013-10-03'
 - id: CM
   name: Cameroon
   type: country
@@ -360,6 +378,19 @@ other_names:
   name: 英联邦
 provenance:
 - field: includes
+  source: "Commonwealth Secretariat, member country profiles (South Africa, Pakistan, The Gambia, Maldives)"
+  retrieved_at: '2026-12-14'
+  url: "https://thecommonwealth.org/our-member-countries"
+- field: includes
+  source: "Wikipedia: Member states of the Commonwealth of Nations (withdrawal and rejoining dates)"
+  retrieved_at: '2026-12-14'
+  url: "https://en.wikipedia.org/wiki/Member_states_of_the_Commonwealth_of_Nations"
+  license: CC-BY-SA
+- field: includes
+  source: "UK Pakistan Act 1990 (in force from 1 October 1989, Pakistan's return to the Commonwealth)"
+  retrieved_at: '2026-12-14'
+  url: "https://www.legislation.gov.uk/ukpga/1990/14"
+- field: includes
   source: "Commonwealth Secretariat - Our history (timeline)"
   retrieved_at: "2026-11-21"
   url: "https://thecommonwealth.org/history"
@@ -398,7 +429,7 @@ provenance:
   source: Commonwealth Secretariat
   retrieved_at: '2026-10-22'
   url: https://thecommonwealth.org/our-member-countries
-last_verified: '2026-11-21'
+last_verified: '2026-12-14'
 acronyms:
 - lang: ar
   value: كومنولث
