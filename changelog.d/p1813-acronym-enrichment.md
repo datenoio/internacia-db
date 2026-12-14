@@ -7,4 +7,4 @@
   statements, Chinese other than `zh-hans`/`zh-cn`, and values without a single language
   (`mul`) are skipped, and an acronym already listed under the same language is not repeated.
   The enricher now fetches entity claims for this and backs off and retries when Wikidata
-  answers HTTP 429 (openspec: `add-p1813-acronym-enrichment`, awaiting approval).
+  answers HTTP 429 (openspec: `add-p1813-acronym-enrichment`).
