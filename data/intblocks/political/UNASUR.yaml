@@ -95,7 +95,11 @@ includes:
   type: country
   status: member
   joined: '2023'
-  note: Rejoined in 2023; original founding membership dates from 2011.
+  note: Denounced the Constitutive Treaty on 12 April 2019 (effective six months later under Article 24); rejoined in
+    2023.
+  prior_periods:
+  - joined: '2011'
+    left: '2019'
 - id: BO
   name: Bolivia
   type: country
@@ -106,7 +110,11 @@ includes:
   type: country
   status: member
   joined: '2023-05-06'
-  note: Rejoined in 2023; original founding membership dates from 2011.
+  note: Denounced the Constitutive Treaty on 15 April 2019 (effective six months later under Article 24); deposited a
+    new instrument of ratification on 6 April 2023, in force for Brazil from 6 May 2023.
+  prior_periods:
+  - joined: '2011'
+    left: '2019'
 - id: CL
   name: Chile
   type: country
@@ -118,7 +126,11 @@ includes:
   type: country
   status: member
   joined: '2023'
-  note: Rejoined in 2023; original founding membership dates from 2011.
+  note: Notified its denunciation of the Constitutive Treaty in August 2018 (effective six months later under Article
+    24); rejoined in 2023.
+  prior_periods:
+  - joined: '2011'
+    left: '2019'
 - id: EC
   name: Ecuador
   type: country
@@ -175,7 +187,7 @@ notes: Evolved from the South American Community of Nations proclaimed by the Cu
   planned for Cochabamba, Bolivia. USAN is retained as an alias of this canonical
   record. The count covers treaty membership; Peru suspended participation, which
   is distinct from a confirmed treaty withdrawal.
-last_verified: '2026-07-12'
+last_verified: '2026-12-14'
 tags:
 - UNASUL
 - UNASUR
@@ -221,6 +233,22 @@ other_names:
 - id: zh
   name: 南美洲国家联盟
 provenance:
+- field: includes
+  source: "Cancilleria Argentina, La Argentina se retira de la UNASUR (12 April 2019)"
+  retrieved_at: '2026-12-14'
+  url: "https://www.cancilleria.gob.ar/es/actualidad/noticias/la-argentina-se-retira-de-la-unasur"
+- field: includes
+  source: "Agencia Brasil, Brazil officially leaves Unasur to join Prosur (April 2019)"
+  retrieved_at: '2026-12-14'
+  url: "https://agenciabrasil.ebc.com.br/en/internacional/noticia/2019-04/brazil-officially-leaves-unasur-join-prosur"
+- field: includes
+  source: "Semana, Colombia se retira de Unasur: envian carta oficial (August 2018)"
+  retrieved_at: '2026-12-14'
+  url: "https://www.semana.com/nacion/articulo/colombia-se-retira-de-unasur-envian-carta-oficial/581024"
+- field: includes
+  source: "Brazil, Decree 11.475 of 6 April 2023 promulgating the UNASUR Constitutive Treaty (Article 24, denunciation)"
+  retrieved_at: '2026-12-14'
+  url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/decreto/d11475.htm"
 - field: description
   source: Wikipedia
   retrieved_at: '2026-07-12'

@@ -48,6 +48,17 @@ English: [../contribute.md](../contribute.md)
 - `wikidata_id` 全局唯一；有意共用的概念 Q 号写入 `references.wikidata_duplicate_allowlist`，并附注释说明原因
 - 设置了 `membership_count` 时，应与 `includes` 数量（全部条目或成员类条目）一致
 - `includes[].joined`/`left` 必须是真实日期，`left` 不得早于 `joined`，二者都不得晚于 `dissolved`（早于 `founded` 加入是允许的 — 批准先于生效）
+- 退出后又重新加入的国家只保留**一个** include：`joined`、`left` 和 `status` 描述最近一期，每个更早的时期写进 `prior_periods`（从早到晚，`left` 必填，`joined` 和 `note` 可选）。各期不得重叠，且必须在该 include 的 `joined` 之前结束，此时 `joined` 必填（`PRIOR_PERIOD_ORDER` 会使校验失败）。同一国家的第二个 include 会报 `DUPLICATE_INCLUDE_ENTRY`。暂停成员资格不算退出：写在 `note` 里。
+  ```yaml
+  - id: ES
+    type: country
+    status: member
+    joined: '1956-05-28'
+    prior_periods:
+    - joined: '1919'
+      left: '1941'
+      note: Withdrew in 1941.
+  ```
 - `founding_members` 条目必须能解析到国家 code 且出现在 `includes` 中（已退出的创始成员用 `former_member`）
 - 历史实体国家（如 `AN`、`SU`）在非历史组织中不得带有效成员状态 — 用 `former_member`
 - 主题键必须存在于 `data/schemas/topics.yaml`；确属新增的键在同一个 PR 中加入该目录

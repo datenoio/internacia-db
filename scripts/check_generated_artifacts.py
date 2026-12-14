@@ -26,6 +26,7 @@ from internacia_builder.contract import CONTRACT_FILE, MACROS, file_digest, rend
 from internacia_builder.export import (
     COUNTRIES_LITE_FIELDS,
     INTBLOCKS_LITE_FIELDS,
+    build_membership_prior_period_rows,
     build_membership_rows,
     fill_country_include_names,
     flatten_country,
@@ -46,6 +47,7 @@ from internacia_builder.schemas import (
     get_countries_schema,
     get_country_aliases_schema,
     get_intblocks_schema,
+    get_membership_prior_periods_schema,
     get_memberships_schema,
     get_trade_agreement_instruments_schema,
     get_trade_agreement_parties_schema,
@@ -175,13 +177,15 @@ def _expected_views(source: dict[str, list[dict]]) -> dict[str, list[dict]]:
         row["id"] for row in source["intblocks"] if row.get("status") == "historical" or row.get("dissolved") is not None
     }
     memberships = _arrow_rows(source["memberships"], get_memberships_schema())
+    periods = _expected_membership_periods(source, memberships)
     current = [
         m for m in memberships
         if m["status"] != "former_member" and m["left"] is None and m["intblock_id"] not in ended
     ]
     return {
         "current_memberships": current,
-        "membership_periods": _expected_membership_periods(source, memberships),
+        "membership_periods": periods,
+        "membership_history": _expected_membership_history(source, periods),
         "country_trade_agreements": _expected_country_trade_agreements(source, current),
         "country_currencies": [
             {"country_code": c["code"], "currency_code": x["code"], "currency_name": x["name"], "currency_symbol": x["symbol"]}
@@ -229,6 +233,31 @@ def _expected_membership_periods(source: dict[str, list[dict]], memberships: lis
             "start_basis": start[0], "start_earliest": start[1], "start_latest": start[2],
             "end_basis": end[0], "end_earliest": end[1], "end_latest": end[2],
         })
+    return rows
+
+
+def _expected_membership_history(source: dict[str, list[dict]], periods: list[dict]) -> list[dict]:
+    """membership_history rows: prior periods as former_member rows, then the membership_periods row."""
+    founded = {b["id"]: b["founded_earliest"] for b in add_date_bounds("intblocks", source["intblocks"])}
+    prior: dict[tuple[str, str], list[dict]] = {}
+    for row in _arrow_rows(source["membership_prior_periods"], get_membership_prior_periods_schema()):
+        prior.setdefault((row["intblock_id"], row["country_code"]), []).append(row)
+    rows = []
+    for p in periods:
+        earlier = sorted(prior.get((p["intblock_id"], p["country_code"]), []), key=lambda r: r["period"])
+        for r in earlier:
+            dated = r["joined"] is not None
+            rows.append({
+                **p,
+                "status": "former_member",
+                **{k: r[k] for k in r if k.startswith(("joined", "left"))},
+                "start_basis": "joined" if dated else "unknown",
+                "start_earliest": r["joined_earliest"] if dated else founded[p["intblock_id"]],
+                "start_latest": r["joined_latest"],
+                "end_basis": "left", "end_earliest": r["left_earliest"], "end_latest": r["left_latest"],
+                "period": r["period"], "is_latest": False,
+            })
+        rows.append({**p, "period": len(earlier) + 1, "is_latest": True})
     return rows
 
 
@@ -284,6 +313,7 @@ def check_artifacts(datasets_dir: Path, root: Path) -> list[str]:
     source = {name: clean_data(_source_rows(spec, root), name) for name, spec in DATASETS.items()}
     fill_country_include_names(source["intblocks"], source["countries"])
     source["memberships"] = build_membership_rows(source["intblocks"])
+    source["membership_prior_periods"] = build_membership_prior_period_rows(source["intblocks"])
     source["border_status"] = load_border_status(root)
     trade_agreement_records = load_trade_agreement_records(root)
     source["trade_agreements"], source["trade_agreement_parties"] = build_trade_agreement_rows(
@@ -347,6 +377,13 @@ def check_artifacts(datasets_dir: Path, root: Path) -> list[str]:
             _compare(pq.read_table(datasets_dir / f"{name}-lite.parquet").to_pylist(), lite, f"{name}-lite.parquet", problems)
             _compare(json.loads(_decompress(datasets_dir / f"{name}.json.zst")), source[name], f"{name}.json.zst", problems, DATASETS[name]["key"])
         _compare(_csv_rows(datasets_dir / "memberships.csv.zst"), _csv_expected(source["memberships"]), "memberships.csv.zst", problems)
+        prior = _arrow_rows(source["membership_prior_periods"], get_membership_prior_periods_schema())
+        _compare(pq.read_table(datasets_dir / "membership_prior_periods.parquet").to_pylist(), prior,
+                 "membership_prior_periods.parquet", problems)
+        _compare(con.sql("SELECT * FROM membership_prior_periods").to_arrow_table().to_pylist(), prior,
+                 "membership_prior_periods.duckdb", problems)
+        _compare(_csv_rows(datasets_dir / "membership_prior_periods.csv.zst"),
+                 _csv_expected(source["membership_prior_periods"]), "membership_prior_periods.csv.zst", problems)
         for name, loader in (("countries_aliases", load_country_aliases), ("intblocks_aliases", load_intblock_aliases)):
             expected = loader(root)
             _compare(json.loads((datasets_dir / f"{name}.json").read_text()), expected, f"{name}.json", problems, "alias")

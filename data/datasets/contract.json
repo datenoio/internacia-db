@@ -617,6 +617,94 @@
       ]
     },
     {
+      "name": "membership_prior_periods",
+      "kind": "table",
+      "in_duckdb": true,
+      "primary_key": [
+        "intblock_id",
+        "country_code",
+        "period"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "intblock_id",
+            "country_code"
+          ],
+          "references": {
+            "table": "memberships",
+            "columns": [
+              "intblock_id",
+              "country_code"
+            ]
+          }
+        }
+      ],
+      "schema_hash": "62231329fb9db8dd009a8b59d85b528d5ff6c8e910b3585a15d979c13dcb3c12",
+      "columns": [
+        {
+          "name": "intblock_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "period",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "joined",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    {
       "name": "_meta",
       "kind": "table",
       "in_duckdb": true,
@@ -1529,8 +1617,129 @@
           "nullable": true
         }
       ],
-      "description": "One row per membership edge with its effective start and end bounds. start_basis is joined, founding (a founding_member with no joined date starts at the intblock's founded date) or unknown; end_basis is left, dissolved (the intblock's dissolved date), open, or unknown (a former_member with no left date). A membership is half-open: a member on its start date, not on its end date. Use it for point-in-time queries on an attached database, where memberships_as_of cannot bind.",
+      "description": "One row per membership edge with its effective start and end bounds. start_basis is joined, founding (a founding_member with no joined date starts at the intblock's founded date) or unknown; end_basis is left, dissolved (the intblock's dissolved date), open, or unknown (a former_member with no left date). A membership is half-open: a member on its start date, not on its end date. Use it for one row per edge; membership_history adds the edge's earlier periods.",
       "definition": "SELECT m.*, CASE WHEN m.joined IS NOT NULL THEN 'joined' WHEN m.status = 'founding_member' AND i.founded IS NOT NULL THEN 'founding' ELSE 'unknown' END AS start_basis, CASE WHEN m.joined IS NOT NULL THEN m.joined_earliest ELSE i.founded_earliest END AS start_earliest, CASE WHEN m.joined IS NOT NULL THEN m.joined_latest WHEN m.status = 'founding_member' THEN i.founded_latest END AS start_latest, CASE WHEN m.\"left\" IS NOT NULL THEN 'left' WHEN i.dissolved IS NOT NULL THEN 'dissolved' WHEN m.status = 'former_member' OR i.status = 'historical' THEN 'unknown' ELSE 'open' END AS end_basis, coalesce(m.left_earliest, i.dissolved_earliest) AS end_earliest, coalesce(m.left_latest, i.dissolved_latest) AS end_latest FROM memberships m JOIN intblocks i ON i.id = m.intblock_id ORDER BY m.intblock_id, m.country_code"
+    },
+    {
+      "name": "membership_history",
+      "kind": "view",
+      "in_duckdb": true,
+      "primary_key": [
+        "intblock_id",
+        "country_code",
+        "period"
+      ],
+      "foreign_keys": [],
+      "schema_hash": "18cfa7c2b4e947f4d844de5eb5118fba11363d6e443768ec1acaa95878c4b076",
+      "columns": [
+        {
+          "name": "intblock_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "include_type",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "joined_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "joined_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "left_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "left_precision",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "start_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "start_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_basis",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "end_earliest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "end_latest",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "period",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "is_latest",
+          "type": "boolean",
+          "nullable": false
+        }
+      ],
+      "description": "One row per membership period: the edge's prior periods (membership_prior_periods) as former_member rows with end_basis left, then its membership_periods row. period counts from 1 for the earliest; is_latest marks the membership_periods row. Without prior periods an edge has one row, equal to its membership_periods row. Use it for point-in-time queries on an attached database, where memberships_as_of cannot bind.",
+      "definition": "SELECT pp.intblock_id, pp.country_code, m.include_type, 'former_member' AS status, pp.joined, pp.\"left\", m.role, pp.joined_earliest, pp.joined_latest, pp.joined_precision, pp.left_earliest, pp.left_latest, pp.left_precision, CASE WHEN pp.joined IS NOT NULL THEN 'joined' ELSE 'unknown' END AS start_basis, CASE WHEN pp.joined IS NOT NULL THEN pp.joined_earliest ELSE i.founded_earliest END AS start_earliest, pp.joined_latest AS start_latest, 'left' AS end_basis, pp.left_earliest AS end_earliest, pp.left_latest AS end_latest, pp.period, false AS is_latest FROM membership_prior_periods pp JOIN memberships m ON m.intblock_id = pp.intblock_id AND m.country_code = pp.country_code JOIN intblocks i ON i.id = pp.intblock_id UNION ALL SELECT p.*, coalesce(c.n, 0) + 1 AS period, true AS is_latest FROM membership_periods p LEFT JOIN (SELECT intblock_id, country_code, count(*) AS n FROM membership_prior_periods GROUP BY intblock_id, country_code) c ON c.intblock_id = p.intblock_id AND c.country_code = p.country_code ORDER BY intblock_id, country_code, period"
     },
     {
       "name": "country_currencies",
@@ -2128,6 +2337,95 @@
       "open": true
     },
     {
+      "table": "membership_history",
+      "column": "end_basis",
+      "values": [
+        "left",
+        "dissolved",
+        "open",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "include_type",
+      "values": [
+        "country",
+        "organization",
+        "territory",
+        "historical-country"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "role",
+      "values": [
+        "origin",
+        "transit",
+        "destination",
+        "terminal"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "start_basis",
+      "values": [
+        "joined",
+        "founding",
+        "unknown"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_history",
+      "column": "status",
+      "values": [
+        "member",
+        "observer",
+        "associated",
+        "associated_observer",
+        "associate",
+        "associate_member",
+        "founding_member",
+        "former_member",
+        "participant",
+        "recipient",
+        "contributor",
+        "represented",
+        "funder",
+        "cooperating",
+        "partner",
+        "validation",
+        "extension"
+      ],
+      "open": true
+    },
+    {
       "table": "membership_periods",
       "column": "end_basis",
       "values": [
@@ -2213,6 +2511,28 @@
         "partner",
         "validation",
         "extension"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_prior_periods",
+      "column": "joined_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
+      ],
+      "open": true
+    },
+    {
+      "table": "membership_prior_periods",
+      "column": "left_precision",
+      "values": [
+        "day",
+        "month",
+        "year",
+        "range"
       ],
       "open": true
     },
@@ -2626,9 +2946,9 @@
           "default": false
         }
       ],
-      "description": "membership_periods rows in effect on date d (cast to DATE), with as_of_certainty: stated (the dates put d inside the membership), inferred (a founding member dated by the intblock's founded date), partial (a date's precision straddles d) or unknown (no start or no end date, and nothing rules d out). Returns stated and inferred rows; include_uncertain := true adds partial and unknown. Every participation status is kept. On a database attached under another name, query membership_periods instead: a macro binds its view in the caller's catalog.",
-      "definition": "SELECT * FROM (SELECT p.*, CASE WHEN p.start_basis = 'unknown' OR p.end_basis = 'unknown' THEN 'unknown' WHEN p.start_latest > CAST(d AS DATE) OR (p.end_basis IN ('left', 'dissolved') AND p.end_earliest <= CAST(d AS DATE)) THEN 'partial' WHEN p.start_basis = 'founding' THEN 'inferred' ELSE 'stated' END AS as_of_certainty FROM membership_periods p WHERE (p.start_earliest IS NULL OR p.start_earliest <= CAST(d AS DATE)) AND (p.end_latest IS NULL OR p.end_latest > CAST(d AS DATE))) x WHERE include_uncertain OR as_of_certainty IN ('stated', 'inferred') ORDER BY intblock_id, country_code",
-      "schema_hash": "b31bd99ef4445409d21fc111be7bf1e0016770dab7887fe7410702b11355741e",
+      "description": "membership_history rows in effect on date d (cast to DATE), with as_of_certainty: stated (the dates put d inside the membership), inferred (a founding member dated by the intblock's founded date), partial (a date's precision straddles d) or unknown (no start or no end date, and nothing rules d out). Returns stated and inferred rows; include_uncertain := true adds partial and unknown. Every participation status is kept. period and is_latest say which membership period of the edge matched; the default call returns at most one row per edge. On a database attached under another name, query membership_history instead: a macro binds its view in the caller's catalog.",
+      "definition": "SELECT * FROM (SELECT p.* EXCLUDE (period, is_latest), CASE WHEN p.start_basis = 'unknown' OR p.end_basis = 'unknown' THEN 'unknown' WHEN p.start_latest > CAST(d AS DATE) OR (p.end_basis IN ('left', 'dissolved') AND p.end_earliest <= CAST(d AS DATE)) THEN 'partial' WHEN p.start_basis = 'founding' THEN 'inferred' ELSE 'stated' END AS as_of_certainty, p.period, p.is_latest FROM membership_history p WHERE (p.start_earliest IS NULL OR p.start_earliest <= CAST(d AS DATE)) AND (p.end_latest IS NULL OR p.end_latest > CAST(d AS DATE))) x WHERE include_uncertain OR as_of_certainty IN ('stated', 'inferred') ORDER BY intblock_id, country_code, period",
+      "schema_hash": "a42a8d2683549c6417cfffc76ea6ed703a66b3ef085f036f74fdaf96916de00c",
       "columns": [
         {
           "name": "intblock_id",
@@ -2729,6 +3049,16 @@
           "name": "as_of_certainty",
           "type": "string",
           "nullable": true
+        },
+        {
+          "name": "period",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "is_latest",
+          "type": "boolean",
+          "nullable": false
         }
       ]
     }

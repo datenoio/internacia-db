@@ -28,7 +28,9 @@ from internacia_builder.schemas import (
     get_country_timezones_schema,
     get_country_trade_agreements_schema,
     get_intblocks_schema,
+    get_membership_history_schema,
     get_membership_periods_schema,
+    get_membership_prior_periods_schema,
     get_memberships_as_of_schema,
     get_memberships_schema,
     get_meta_schema,
@@ -93,6 +95,15 @@ TABLES: list[dict[str, Any]] = [
                 "references": {"table": "countries", "columns": ["code"]},
                 "note": "Rows with include_type 'historical-country' may reference codes that are not in countries (e.g. SU).",
             },
+        ],
+    },
+    {
+        "name": "membership_prior_periods",
+        "schema": get_membership_prior_periods_schema,
+        "in_duckdb": True,
+        "primary_key": ["intblock_id", "country_code", "period"],
+        "foreign_keys": [
+            {"columns": ["intblock_id", "country_code"], "references": {"table": "memberships", "columns": ["intblock_id", "country_code"]}},
         ],
     },
     {
@@ -203,7 +214,7 @@ VIEWS: list[dict[str, Any]] = [
             "founding (a founding_member with no joined date starts at the intblock's founded date) or unknown; "
             "end_basis is left, dissolved (the intblock's dissolved date), open, or unknown (a former_member with "
             "no left date). A membership is half-open: a member on its start date, not on its end date. Use it "
-            "for point-in-time queries on an attached database, where memberships_as_of cannot bind."
+            "for one row per edge; membership_history adds the edge's earlier periods."
         ),
         "sql": (
             "SELECT m.*, "
@@ -220,6 +231,39 @@ VIEWS: list[dict[str, Any]] = [
             "coalesce(m.left_latest, i.dissolved_latest) AS end_latest "
             "FROM memberships m JOIN intblocks i ON i.id = m.intblock_id "
             "ORDER BY m.intblock_id, m.country_code"
+        ),
+    },
+    {
+        "name": "membership_history",
+        "schema": get_membership_history_schema,
+        "primary_key": ["intblock_id", "country_code", "period"],
+        "description": (
+            "One row per membership period: the edge's prior periods (membership_prior_periods) as former_member "
+            "rows with end_basis left, then its membership_periods row. period counts from 1 for the earliest; "
+            "is_latest marks the membership_periods row. Without prior periods an edge has one row, equal to its "
+            "membership_periods row. Use it for point-in-time queries on an attached database, where "
+            "memberships_as_of cannot bind."
+        ),
+        "sql": (
+            "SELECT pp.intblock_id, pp.country_code, m.include_type, 'former_member' AS status, "
+            "pp.joined, pp.\"left\", m.role, "
+            "pp.joined_earliest, pp.joined_latest, pp.joined_precision, "
+            "pp.left_earliest, pp.left_latest, pp.left_precision, "
+            "CASE WHEN pp.joined IS NOT NULL THEN 'joined' ELSE 'unknown' END AS start_basis, "
+            "CASE WHEN pp.joined IS NOT NULL THEN pp.joined_earliest ELSE i.founded_earliest END AS start_earliest, "
+            "pp.joined_latest AS start_latest, "
+            "'left' AS end_basis, pp.left_earliest AS end_earliest, pp.left_latest AS end_latest, "
+            "pp.period, false AS is_latest "
+            "FROM membership_prior_periods pp "
+            "JOIN memberships m ON m.intblock_id = pp.intblock_id AND m.country_code = pp.country_code "
+            "JOIN intblocks i ON i.id = pp.intblock_id "
+            "UNION ALL "
+            "SELECT p.*, coalesce(c.n, 0) + 1 AS period, true AS is_latest "
+            "FROM membership_periods p LEFT JOIN ("
+            "SELECT intblock_id, country_code, count(*) AS n FROM membership_prior_periods "
+            "GROUP BY intblock_id, country_code) c "
+            "ON c.intblock_id = p.intblock_id AND c.country_code = p.country_code "
+            "ORDER BY intblock_id, country_code, period"
         ),
     },
     {
@@ -395,25 +439,26 @@ MACROS: list[dict[str, Any]] = [
         "parameters": [{"name": "d"}, {"name": "include_uncertain", "default": False}],
         "schema": get_memberships_as_of_schema,
         "description": (
-            "membership_periods rows in effect on date d (cast to DATE), with as_of_certainty: stated (the "
+            "membership_history rows in effect on date d (cast to DATE), with as_of_certainty: stated (the "
             "dates put d inside the membership), inferred (a founding member dated by the intblock's founded "
             "date), partial (a date's precision straddles d) or unknown (no start or no end date, and nothing "
             "rules d out). Returns stated and inferred rows; include_uncertain := true adds partial and unknown. "
-            "Every participation status is kept. On a database attached under another name, query "
-            "membership_periods instead: a macro binds its view in the caller's catalog."
+            "Every participation status is kept. period and is_latest say which membership period of the edge "
+            "matched; the default call returns at most one row per edge. On a database attached under another "
+            "name, query membership_history instead: a macro binds its view in the caller's catalog."
         ),
         "sql": (
-            "SELECT * FROM (SELECT p.*, CASE "
+            "SELECT * FROM (SELECT p.* EXCLUDE (period, is_latest), CASE "
             "WHEN p.start_basis = 'unknown' OR p.end_basis = 'unknown' THEN 'unknown' "
             "WHEN p.start_latest > CAST(d AS DATE) "
             "OR (p.end_basis IN ('left', 'dissolved') AND p.end_earliest <= CAST(d AS DATE)) THEN 'partial' "
             "WHEN p.start_basis = 'founding' THEN 'inferred' "
-            "ELSE 'stated' END AS as_of_certainty "
-            "FROM membership_periods p "
+            "ELSE 'stated' END AS as_of_certainty, p.period, p.is_latest "
+            "FROM membership_history p "
             "WHERE (p.start_earliest IS NULL OR p.start_earliest <= CAST(d AS DATE)) "
             "AND (p.end_latest IS NULL OR p.end_latest > CAST(d AS DATE))) x "
             "WHERE include_uncertain OR as_of_certainty IN ('stated', 'inferred') "
-            "ORDER BY intblock_id, country_code"
+            "ORDER BY intblock_id, country_code, period"
         ),
     },
 ]
@@ -447,6 +492,9 @@ DERIVED_ENUMS = [
     ("membership_periods", "include_type", "intblocks", "includes[].type"),
     ("membership_periods", "status", "intblocks", "includes[].status"),
     ("membership_periods", "role", "intblocks", "includes[].role"),
+    ("membership_history", "include_type", "intblocks", "includes[].type"),
+    ("membership_history", "status", "intblocks", "includes[].status"),
+    ("membership_history", "role", "intblocks", "includes[].role"),
     ("memberships_as_of", "include_type", "intblocks", "includes[].type"),
     ("memberships_as_of", "status", "intblocks", "includes[].status"),
     ("memberships_as_of", "role", "intblocks", "includes[].role"),
@@ -515,12 +563,12 @@ def _enums(schemas_dir: Path) -> list[dict[str, Any]]:
     # Partial-date bounds (add-point-in-time-memberships). Memberships columns also appear in the
     # views and the table macro that select m.*.
     bound_tables = dict(DATE_BOUND_FIELDS)
-    for name in ("current_memberships", "membership_periods", "memberships_as_of"):
+    for name in ("current_memberships", "membership_periods", "membership_history", "memberships_as_of"):
         bound_tables[name] = DATE_BOUND_FIELDS["memberships"]
     for table, fields in bound_tables.items():
         for field in fields:
             enums.append({"table": table, "column": bound_columns(field)[2], "values": list(PRECISIONS), "open": True})
-    for table in ("membership_periods", "memberships_as_of"):
+    for table in ("membership_periods", "membership_history", "memberships_as_of"):
         enums.append({"table": table, "column": "start_basis", "values": ["joined", "founding", "unknown"], "open": True})
         enums.append(
             {"table": table, "column": "end_basis", "values": ["left", "dissolved", "open", "unknown"], "open": True}

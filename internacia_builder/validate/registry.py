@@ -447,6 +447,8 @@ INTBLOCK_RULES: tuple[Rule, ...] = (
     _record("lifecycle", INTBLOCKS, W, lambda ctx, r, p: intblock_rules.check_intblock_lifecycle(r)),
     _record("partial dates", INTBLOCKS, E, lambda ctx, r, p: intblock_rules.check_intblock_partial_dates(r),
             message=lambda i: f"{i['file_path']}: {i['field']}: {i['suggested_action']}"),
+    _record("prior periods", INTBLOCKS, E, lambda ctx, r, p: intblock_rules.check_intblock_prior_periods(r),
+            message=lambda i: f"{i['file_path']}: {i['field']}: {i['suggested_action']}"),
     _record("chronology", INTBLOCKS, W, lambda ctx, r, p: intblock_rules.check_intblock_chronology(r)),
     _record("include dates", INTBLOCKS, W, lambda ctx, r, p: intblock_rules.check_intblock_include_dates(r),
             message=lambda i: f"{i['file_path']}: {i['field']}: {i['suggested_action']}"),

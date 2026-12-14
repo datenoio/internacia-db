@@ -164,8 +164,9 @@ ORDER BY c.agreement_id;
 | 中文模糊匹配 includes[].name | 成员关联只用 `includes[].id` |
 | 忽略别名重映射 | 按 intblock `id` 关联前先加载 `intblocks_aliases.json` |
 | `CAST(joined AS DATE)` 或 `left(joined, 4)` | 用 `joined_earliest` / `joined_latest`（DATE）；日期为 `YYYY`、`YYYY-MM` 或 `YYYY-MM-DD` |
-| 用 `joined <= '1990'` 过滤历史成员 | `SELECT * FROM memberships_as_of('1990-01-01')`（附加数据库时用 `membership_periods`） |
+| 用 `joined <= '1990'` 过滤历史成员 | `SELECT * FROM memberships_as_of('1990-01-01')`（附加数据库时用 `membership_history`） |
 | 把没有日期的边算作某日期的成员 | 它们是 `unknown`；默认的 `memberships_as_of` 不返回它们 |
+| 从 `joined` 读取重新加入成员的早期成员资格 | `joined` 是最近一期；早期各期见 `membership_history` / `membership_prior_periods` |
 | 在 `intblocks` 里找双边 FTA | 查 `trade_agreements` / `country_trade_agreements`；`reason = 'moved'` 的别名指向那里 |
 
 ## DuckDB 结构体列表

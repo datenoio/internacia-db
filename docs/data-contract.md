@@ -42,6 +42,7 @@ FROM read_json('contract.json') AS c, UNNEST(c.tables) AS u(t);
 | Name | Kind | Contents |
 |------|------|----------|
 | `countries`, `intblocks`, `blocktypes`, `memberships` | table | The datasets |
+| `membership_prior_periods` | table | One row per earlier membership period of an edge (`includes[].prior_periods`): `intblock_id`, `country_code`, `period` (1 for the earliest), `joined`, `left`, `note`. A country that left and rejoined keeps one `memberships` row for its latest period; its earlier periods are here. No rows for an edge means no earlier period is recorded. Also `membership_prior_periods.parquet` and `.csv.zst` |
 | `_meta` | table | One row per dataset: version, build identity, `schema_hash`, `contract_version` |
 | `intblocks_aliases`, `countries_aliases` | table | Retired or renamed IDs (`alias` → `target`, `reason`, `since`). `intblocks_aliases.target_dataset` is `trade_agreements` for `reason = moved`: the id left intblocks for the trade agreements registry, with the same id |
 | `attribute_intblock_migrations` | table | Retired attribute intblocks → country fields |
@@ -50,7 +51,8 @@ FROM read_json('contract.json') AS c, UNNEST(c.tables) AS u(t);
 | `trade_agreement_parties` | table | One row per agreement and party: `party_type` (`country`, `territory`, `historical-country`, `intblock`), `role` (`grantor` or `beneficiary` on a non-reciprocal preference scheme, `party` on every other agreement), `status` (`party`, `former_party`), `signed`, `in_force`, `joined` (the earlier of provisional application and entry into force for the party, else signature), `left`, `source` (`record`, or `intblock` when read from the linked intblock's `includes`), `provisional_application` |
 | `trade_agreement_instruments` | table | One row per agreement and instrument that amends or adds to it (upgrade and amending protocols, CEPA Supplements, supplementary agreements, early harvest arrangements, Joint Committee decisions): `agreement_id`, `instrument_id` (stable within the agreement), `kind` (`amending_protocol`, `supplementary_agreement`, `early_harvest`, `joint_committee_decision`, `exchange_of_letters`, `other`), `name`, `status` (`negotiating`, `signed`, `in_force`, `terminated`, `abandoned`), `signed`, `in_force`, `ended`, `coverage` (`goods`, `services`, `investment`), `other_names`, `notes`, `provenance`. Source: the `instruments` list of `data/trade_agreements/*.yaml`. An instrument never changes the agreement's own `status` or dates. No rows for an agreement means none recorded, not none exist |
 | `current_memberships` | view | Membership edges that are current: not `former_member`, no `left` date, and the intblock is neither `historical` nor dissolved. All participation statuses are kept; filter `status` for full members. |
-| `membership_periods` | view | One row per `memberships` row, plus its effective start and end: `start_basis` (`joined`; `founding` for a `founding_member` with no `joined`, dated by the intblock's `founded`; `unknown`), `start_earliest`, `start_latest`, `end_basis` (`left`; `dissolved`, the intblock's date; `open`; `unknown` for a `former_member` with no `left`), `end_earliest`, `end_latest`. A membership counts from its start up to, not including, its end. The start is not clipped to `founded`. Works on an attached database, unlike `memberships_as_of` |
+| `membership_periods` | view | One row per `memberships` row, plus its effective start and end: `start_basis` (`joined`; `founding` for a `founding_member` with no `joined`, dated by the intblock's `founded`; `unknown`), `start_earliest`, `start_latest`, `end_basis` (`left`; `dissolved`, the intblock's date; `open`; `unknown` for a `former_member` with no `left`), `end_earliest`, `end_latest`. A membership counts from its start up to, not including, its end. The start is not clipped to `founded`. One row per edge, for its latest period |
+| `membership_history` | view | One row per membership period: an edge's `membership_prior_periods` rows as `former_member` rows (`start_basis` `joined`, or `unknown` with no `joined`; `end_basis` `left`), then its `membership_periods` row. The `membership_periods` columns plus `period` (1 for the earliest) and `is_latest`. Primary key (`intblock_id`, `country_code`, `period`). Works on an attached database, unlike `memberships_as_of` |
 | `country_currencies` | view | `country_code`, `currency_code`, `currency_name`, `currency_symbol` |
 | `country_languages` | view | `country_code`, `language_code`, `language_name`, `official` |
 | `country_timezones` | view | `country_code`, `timezone` |
@@ -67,7 +69,8 @@ have three derived columns, after the table's other columns, in Parquet, DuckDB 
 
 | Table | Dates |
 |-------|-------|
-| `memberships` (and `current_memberships`, `membership_periods`) | `joined`, `left` |
+| `memberships` (and `current_memberships`, `membership_periods`, `membership_history`) | `joined`, `left` |
+| `membership_prior_periods` | `joined`, `left` |
 | `intblocks` | `founded`, `dissolved` |
 | `trade_agreements` | `signed`, `in_force`, `provisional_application`, `ended` |
 | `trade_agreement_parties` | `joined`, `left` |
@@ -80,14 +83,14 @@ are NULL when the date is NULL. `1995-06` gives 1995-06-01, 1995-06-30, `month`.
 
 | Macro | Kind | Returns |
 |-------|------|---------|
-| `memberships_as_of(d, include_uncertain := false)` | table | The `membership_periods` rows in effect on `d` (cast to DATE), plus `as_of_certainty`: `stated` (the dates put `d` inside the membership), `inferred` (a founding member dated by `founded`), `partial` (a date's precision straddles `d`), `unknown` (no start or no end date, and nothing rules `d` out). By default only `stated` and `inferred` rows; `include_uncertain := true` adds the others. Rows the dates rule out are never returned. Every status is kept |
+| `memberships_as_of(d, include_uncertain := false)` | table | The `membership_history` rows in effect on `d` (cast to DATE), plus `as_of_certainty`: `stated` (the dates put `d` inside the membership), `inferred` (a founding member dated by `founded`), `partial` (a date's precision straddles `d`), `unknown` (no start or no end date, and nothing rules `d` out). By default only `stated` and `inferred` rows; `include_uncertain := true` adds the others. Rows the dates rule out are never returned. Every status is kept. The last columns, `period` and `is_latest`, say which period of the edge matched; the default call returns at most one row per edge, and `include_uncertain := true` may return two adjacent periods when coarse dates leave the change date uncertain (one of them `partial`) |
 | `partial_date_earliest(s)`, `partial_date_latest(s)` | scalar | First or last day of a partial date string (including the interval form); NULL for NULL or any other string |
 | `partial_date_precision(s)` | scalar | `day`, `month`, `year` or `range`; NULL for NULL or any other string |
 
 Macro parameters are untyped: DuckDB stores typed macro parameters only from storage
 version `v1.4.0`, and `internacia.duckdb` is written for `v1.0.0`. A table macro looks up
 its tables in the calling database, so after `ATTACH 'internacia.duckdb' AS i`,
-`i.memberships_as_of(...)` fails with a catalog error; query `i.membership_periods` instead
+`i.memberships_as_of(...)` fails with a catalog error; query `i.membership_history` instead
 ([recipe](query-examples.md#members-on-a-past-date-database-attached-under-another-name)).
 Scalar macros work qualified: `i.partial_date_earliest('1990')`. The SQL of every macro is
 in `contract.json` (`definition`).

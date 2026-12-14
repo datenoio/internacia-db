@@ -70,7 +70,9 @@ def test_add_date_bounds_rejects_a_value_it_cannot_bound():
 def test_add_date_bounds_leaves_other_tables_alone():
     rows = [{"code": "FR", "name": "France"}]
     assert add_date_bounds("countries", rows) == rows
-    assert set(DATE_BOUND_FIELDS) == {"intblocks", "memberships", "trade_agreements", "trade_agreement_parties"}
+    assert set(DATE_BOUND_FIELDS) == {
+        "intblocks", "memberships", "membership_prior_periods", "trade_agreements", "trade_agreement_parties"
+    }
 
 
 def test_trade_agreement_impossible_date_reported():

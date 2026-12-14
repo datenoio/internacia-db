@@ -732,12 +732,78 @@ def check_intblock_partial_dates(record: dict[str, Any]) -> list[dict[str, Any]]
         if isinstance(inc, dict):
             candidates += [(f"includes[{idx}].joined", inc.get("joined"), False),
                            (f"includes[{idx}].left", inc.get("left"), False)]
+            periods = inc.get("prior_periods")
+            for k, period in enumerate(periods if isinstance(periods, list) else []):
+                if isinstance(period, dict):
+                    candidates += [(f"includes[{idx}].prior_periods[{k}].{field}", period.get(field), False)
+                                   for field in ("joined", "left")]
     return [
         _partial_date_issue(field, raw, interval_ok=interval_ok)
         for field, raw, interval_ok in candidates
         if not is_valid_partial_date(raw, allow_interval=interval_ok)
     ]
 
+
+
+def _prior_period_issue(field: str, value: Any, action: str) -> dict[str, Any]:
+    return {
+        "issue_type": "PRIOR_PERIOD_ORDER",
+        "field": field,
+        "current_value": None if value is None else str(value),
+        "suggested_action": action,
+    }
+
+
+def check_intblock_prior_periods(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """includes[].prior_periods must be ordered and end before the include's latest period.
+
+    Each prior period needs ``left``; the include itself needs ``joined``. Periods are
+    compared on the bounds of their partial dates, so values that only touch or overlap
+    within their precision pass (a period that ends ``1972`` may be followed by one that
+    starts ``1972-05``). A period without ``joined`` starts no later than its ``left``.
+    Values outside the partial-date grammar are reported by
+    ``check_intblock_partial_dates`` and skipped here.
+    """
+    issues: list[dict[str, Any]] = []
+    for idx, inc in enumerate(record.get("includes") or []):
+        if not isinstance(inc, dict) or inc.get("prior_periods") in (None, []):
+            continue
+        periods = inc["prior_periods"]
+        base = f"includes[{idx}].prior_periods"
+        if not isinstance(periods, list) or not all(isinstance(p, dict) for p in periods):
+            issues.append(_prior_period_issue(
+                base, periods, "prior_periods must be a list of mappings with joined, left and note"))
+            continue
+        latest = parse_partial_date(inc.get("joined"))
+        if inc.get("joined") in (None, ""):
+            issues.append(_prior_period_issue(
+                f"includes[{idx}].joined", None,
+                f"'{inc.get('id')}' has prior_periods but no joined date for its latest period; add joined"))
+        previous: tuple[PartialDate, Any] | None = None
+        for k, period in enumerate(periods):
+            field = f"{base}[{k}]"
+            joined = parse_partial_date(period.get("joined"))
+            left = parse_partial_date(period.get("left"))
+            if period.get("left") in (None, ""):
+                issues.append(_prior_period_issue(
+                    f"{field}.left", None, "a prior period has no left date; it must end with a departure"))
+            if joined and left and joined.earliest > left.latest:
+                issues.append(_prior_period_issue(
+                    f"{field}.joined", period.get("joined"),
+                    f"joined '{period.get('joined')}' is after left '{period.get('left')}'"))
+            start = joined or left
+            if previous and start and previous[0].earliest > start.latest:
+                issues.append(_prior_period_issue(
+                    f"{field}.{'joined' if joined else 'left'}", period.get("joined") or period.get("left"),
+                    f"prior period {k + 1} starts before prior period {k} ends ('{previous[1]}'); "
+                    "list periods oldest first without overlaps"))
+            if left:
+                previous = (left, period.get("left"))
+        if previous and latest and previous[0].earliest > latest.latest:
+            issues.append(_prior_period_issue(
+                f"includes[{idx}].joined", inc.get("joined"),
+                f"joined '{inc.get('joined')}' precedes the end of the last prior period ('{previous[1]}')"))
+    return issues
 
 def check_intblock_founding_members(
     record: dict[str, Any],
@@ -834,7 +900,10 @@ def check_intblock_membership_consistency(
                 "issue_type": "DUPLICATE_INCLUDE_ENTRY",
                 "field": f"includes[{idx}]",
                 "current_value": str(inc.get("id")),
-                "suggested_action": f"'{inc.get('id')}' appears more than once in includes; remove the duplicate entry",
+                "suggested_action": (
+                    f"'{inc.get('id')}' appears more than once in includes; remove the duplicate entry "
+                    "(record an earlier membership period under prior_periods)"
+                ),
             })
         seen.add(key)
 

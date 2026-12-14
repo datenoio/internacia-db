@@ -224,9 +224,9 @@ LEFT JOIN countries c ON c.code = m.country_code;
 row `stated`, `inferred`, `partial` or `unknown` (see
 [query examples](query-examples.md#members-on-a-past-date)). Half of all edges have no
 `joined` date, so the default answer (`stated` and `inferred` only) is a lower bound;
-`include_uncertain := true` gives the upper bound. A rejoined country keeps one entry, and
-`status` is today's status for every date. On an attached database, query
-`membership_periods` instead. Date columns are strings at their source precision; use the
+`include_uncertain := true` gives the upper bound. A country that left and rejoined has one
+row per recorded period (`period`, `is_latest`), and `status` is today's status for every
+date of the latest period. On an attached database, query `membership_history` instead. Date columns are strings at their source precision; use the
 `*_earliest`/`*_latest` DATE columns rather than casting `joined` or `founded`.
 
 A missing country row on a known historical edge is expected. Unknown historical

@@ -278,7 +278,7 @@ ORDER BY b.id
     [
         (
             "(NOT b.has_china OR NOT b.has_usa)",
-            80,
+            81,
             {"CBD", "NAM", "EGMONTGROUP", "APMINEBANCONVENTION"},
         ),
         (
@@ -288,8 +288,8 @@ ORDER BY b.id
         ),
         (
             "b.has_china AND NOT b.has_usa",
-            46,
-            {"CBD", "UNCLOS", "BASEL"},
+            47,
+            {"CBD", "UNCLOS", "BASEL", "PARISAGREEMENT"},
         ),
         (
             "NOT b.has_china AND NOT b.has_usa",
@@ -615,7 +615,7 @@ def test_former_members_with_join_and_left(con):
           AND m.joined IS NOT NULL
         """
     ).fetchone()[0]
-    assert count == 330
+    assert count == 332
 
 
 def test_world_bank_region_filter_uses_region_id(con):
@@ -783,9 +783,19 @@ def test_parquet_as_of_recipe_equals_default_macro(con, d):
     sql = _documented_sql("Members on a past date from Parquet")
     sql = sql.replace("'data/datasets/", f"'{DUCKDB_PATH.parent}/").replace("DATE '1990-01-01'", f"DATE '{d}'")
     sql = sql.replace("m.intblock_id = 'NATO' AND m.status IN ('member', 'founding_member')\n  AND ", "")
+    sql = sql.replace("p.intblock_id = 'NATO'\n  AND ", "")
     assert "NATO" not in sql
     recipe = set(con.execute(sql).fetchall())
     assert recipe == set(con.execute("SELECT intblock_id, country_code FROM memberships_as_of(?)", [d]).fetchall())
+
+
+def test_readmitted_members_recipe(con):
+    rows = con.execute(_documented_sql("Members who left and came back")).fetchall()
+    prior, edges = con.execute(
+        "SELECT count(*), count(DISTINCT (intblock_id, country_code)) FROM membership_prior_periods"
+    ).fetchone()
+    assert len(rows) == prior + edges
+    assert sum(1 for r in rows if r[-1]) == edges
 
 
 def test_partial_date_recipe_values(con):

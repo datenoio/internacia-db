@@ -374,6 +374,23 @@ def get_memberships_schema() -> pa.Schema:
         ),
     )
 
+def get_membership_prior_periods_schema() -> pa.Schema:
+    """Schema for ``membership_prior_periods``: one row per ``includes[].prior_periods`` entry."""
+    return _with_date_bounds(
+        "membership_prior_periods",
+        pa.schema(
+            [
+                pa.field("intblock_id", pa.string(), nullable=False),
+                pa.field("country_code", pa.string(), nullable=False),
+                pa.field("period", pa.int64(), nullable=False),
+                ("joined", pa.string()),
+                ("left", pa.string()),
+                ("note", pa.string()),
+            ]
+        ),
+    )
+
+
 def get_membership_periods_schema() -> pa.Schema:
     """Schema for the ``membership_periods`` view: memberships plus effective start and end bounds."""
     return pa.schema(
@@ -389,9 +406,28 @@ def get_membership_periods_schema() -> pa.Schema:
     )
 
 
+def get_membership_history_schema() -> pa.Schema:
+    """Schema for the ``membership_history`` view: one row per membership period."""
+    return pa.schema(
+        list(get_membership_periods_schema())
+        + [pa.field("period", pa.int64(), nullable=False), pa.field("is_latest", pa.bool_(), nullable=False)]
+    )
+
+
 def get_memberships_as_of_schema() -> pa.Schema:
-    """Columns returned by the ``memberships_as_of`` table macro."""
-    return pa.schema(list(get_membership_periods_schema()) + [pa.field("as_of_certainty", pa.string())])
+    """Columns returned by the ``memberships_as_of`` table macro.
+
+    ``period`` and ``is_latest`` (add-membership-history) follow ``as_of_certainty`` so that
+    existing column positions do not move.
+    """
+    return pa.schema(
+        list(get_membership_periods_schema())
+        + [
+            pa.field("as_of_certainty", pa.string()),
+            pa.field("period", pa.int64(), nullable=False),
+            pa.field("is_latest", pa.bool_(), nullable=False),
+        ]
+    )
 
 
 def get_border_status_schema() -> pa.Schema:
