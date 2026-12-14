@@ -9,4 +9,4 @@
   - `STATELESS1954` (UNTC V-3): Nauru (`NR`) acceded on 2026-11-18 and is added.
   - `KYOTOPROTOCOL` (UNTC XXVII-7-a): the Cook Islands (`CK`, ratified 2001-08-27), Niue (`NU`,
     ratified 1999-05-06) and Guinea-Bissau (`GW`, acceded 2005-11-18) are added.
-    `membership_count` is 191 (the 192 parties less the European Union), up from 188.
+    `membership_count` is 192 (191 states and the European Union, which the roster lists), up from 188.

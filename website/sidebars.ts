@@ -41,6 +41,7 @@ const sidebars: SidebarsConfig = {
         'entity-classification-policy',
         'intblock-inclusion-policy',
         'discovery',
+        'data-quality-roadmap',
         'intblock-sources',
       ],
     },
