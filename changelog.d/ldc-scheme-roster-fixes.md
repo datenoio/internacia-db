@@ -25,6 +25,10 @@
     2014-01-01 (was 2018-06-29). Cabo Verde left on 2013-01-01 and Maldives on 2014-01-01 (both
     were 2018-06-29), Samoa on 2019-01-01 (was 2019-09-16) and Vanuatu on 2025-01-01 (was
     2026-01-01).
+  - `KR-LDC`: Senegal is a beneficiary from 2002-01-01 (Presidential Decree No. 17469) and
+    Timor-Leste from 2007-01-01 (Decree No. 19810), not 2012-01-01.
+  - `MA-LDC`: the Democratic Republic of the Congo replaces the Republic of the Congo, per the
+    33-country list of Article 6 of Finance Law No. 55-00 for 2001 as notified in WTO G/C/6.
   - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
     Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
     into force (was 2006-03-29, the date it was adopted).

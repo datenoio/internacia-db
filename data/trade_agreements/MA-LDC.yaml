@@ -23,11 +23,15 @@ parties:
   type: country
   role: beneficiary
   in_force: '2001-01-01'
-- id: CF
+- id: CD
   type: country
   role: beneficiary
   in_force: '2001-01-01'
-- id: CG
+  note: Listed as République démocratique du Congo in Article 6-I of Finance Law No. 55-00 for 2001 (Dahir No. 1-00-351, Bulletin
+    officiel No. 4861 bis, 1 January 2001), as reproduced in Morocco's communication to the WTO, G/C/6 - WT/LDC/SWG/IF/18
+    (9 May 2001). The PTA Database versions give the Republic of the Congo (CG), which is not in the list and was never a
+    least developed country.
+- id: CF
   type: country
   role: beneficiary
   in_force: '2001-01-01'
@@ -115,6 +119,9 @@ parties:
   type: country
   role: beneficiary
   in_force: '2018-03-21'
+  note: Not in the 33 countries of Article 6-I of Finance Law No. 55-00 for 2001 (Dahir No. 1-00-351, Bulletin officiel No.
+    4861 bis, 1 January 2001), as reproduced in Morocco's communication to the WTO, G/C/6 - WT/LDC/SWG/IF/18 (9 May 2001).
+    The decree or finance law that added Senegal was not found; in_force is the PTA Database date (no later than).
 - id: SO
   type: country
   role: beneficiary
@@ -149,9 +156,13 @@ notes: 'Current beneficiaries are those of the PTA Database version as of 2018-0
   against the grantor''s own list. Beneficiary dates come from the 2 PTA Database versions with a beneficiary list, as of
   2001-01-01 to 2018-03-21: in_force is the date of the version that first lists a beneficiary (those listed on 2001-01-01,
   the scheme''s first version, have that date) and left the date of the first version that no longer lists it. They are no-later-than
-  dates, not designation dates. Notified under paragraph 1(b) of the Transparency Mechanism for PTAs (WT/L/806).'
+  dates, not designation dates. Notified under paragraph 1(b) of the Transparency Mechanism for PTAs (WT/L/806). The 2001
+  list of 33 countries was checked on 2026-12-14 against Article 6-I of Finance Law No. 55-00 for 2001 (Dahir No. 1-00-351,
+  Bulletin officiel No. 4861 bis, 1 January 2001), as reproduced in Morocco''s communication to the WTO, G/C/6 - WT/LDC/SWG/IF/18
+  (9 May 2001): it has the Democratic Republic of the Congo, which replaces the Republic of the Congo, and not Senegal. Later
+  decrees amending the list were not found; Finance Law No. 45-02 for 2003 and the finance laws before 2011 were not read.'
 verification: catalogue
-last_verified: '2026-11-23'
+last_verified: '2026-12-14'
 provenance:
 - field: parties
   source: WTO Preferential Trade Arrangements Database, versions as of 2001-01-01 to 2018-03-21
@@ -165,3 +176,9 @@ provenance:
   source: WTO Preferential Trade Arrangements Database
   url: https://ptadb.wto.org/ptaList.aspx
   retrieved_at: '2026-11-23'
+- field: parties
+  source: Morocco, communication to the WTO Council for Trade in Goods and Sub-Committee on Least-Developed Countries, G/C/6
+    - WT/LDC/SWG/IF/18 (9 May 2001), reproducing Article 6-I of Finance Law No. 55-00 for 2001 (Dahir No. 1-00-351, Bulletin
+    officiel No. 4861 bis, 1 January 2001); copy on mcinet.gov.ma, archived by the Wayback Machine on 2026-05-11
+  url: https://web.archive.org/web/20260511152047/https://www.mcinet.gov.ma/sites/default/files/documents/Initiative%20PMA%20d%27Afrique.pdf
+  retrieved_at: '2026-12-14'
