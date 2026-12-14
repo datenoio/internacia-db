@@ -17,3 +17,7 @@
   Article 7 (Article 9 for Djibouti) provides; `CNZW` stays `signed` because its text makes
   entry into force subject to domestic laws and procedures. The notes of the early harvest
   records `CGCN`, `CNSC` and `CNGA` now date their framework agreements to 2024-09-06.
+- `AOCN` (China–Angola framework agreement) is dated 2025-06-11, signed in Changsha, from a
+  press note of the Angolan Ministry of External Relations; it stays `signed`. `CNZA` adds the
+  South African title, Framework Agreement on Economic Partnership for Shared Prosperity, and
+  its acronym CAEPA.
