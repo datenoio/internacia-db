@@ -1,4 +1,4 @@
-"""Tests for the ``entity_names`` derivation (openspec/changes/add-entity-names-table)."""
+"""Tests for the ``entity_names`` derivation (openspec/changes/archive/2026-12-15-add-entity-names-table)."""
 
 import pyarrow as pa
 import pytest
