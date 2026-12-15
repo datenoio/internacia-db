@@ -104,7 +104,7 @@ The baseline was computed by hand. The figures need to be tracked before the wor
   summary of every pull request. The report is advisory and fails no check.
 - The quality reports of [issue 20](https://github.com/datenoio/internacia-db/issues/20) can no
   longer go stale in the repository: `/dataquality/` is ignored by git and CI uploads the report
-  as an artifact. The issue can be closed.
+  as an artifact. The issue was closed on 2026-12-15.
 
 ## Stage 1. Quality of existing records
 
@@ -182,10 +182,9 @@ These steps add no records. They are cheap and raise the value of every country 
    overall, 47.3% for 26–60; 699 blocs have none. A twentieth batch (2026-12-14) read the 89
    IUCN State Members from the IUCN Members Directory: 64.5% overall, 79.2% for >120; 698 blocs
    have none. The `IUCN` roster (198 countries) is wider than its State Members and needs a
-   review against the directory. Still
-   open in this
-   group: the withdrawals of the United States and Argentina
-   from `WHO`, the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
+   review against the directory. The withdrawals of the United States and Argentina from `WHO`
+   are annotated, with both kept as members while WHO counts them (PR 307). Still open in this
+   group: the UN programmes whose membership follows the UN's (`UNEP`, `UNHABITAT`,
    `UNCTAD`), which need their own membership dates, not the UN admission date, and bodies
    with no treaty at all (the sports federations, `ICSU`, `IPU`, `EGMONTGROUP`).
 2. **Official check of investment treaties.** Use the national treaty registers that were already
@@ -244,8 +243,9 @@ These steps add no records. They are cheap and raise the value of every country 
 
 ## Stage 4. Process
 
-- Close the OpenSpec tasks that later changes already carried out. `add-investment-agreements`
-  lists 8 open tasks, several of them done by `add-unctad-bit-walk`.
+- **Done, 2026-12-15:** the OpenSpec tasks that later changes had already carried out are
+  closed, and the 15 completed changes are archived. `add-investment-agreements` keeps 3 open
+  tasks: the `UAIA` record, the DFAT investment treaties and the EFTA investment agreements.
 - Publish a machine-readable release diff (item A4 in
   [strategy-and-user-needs.md](strategy-and-user-needs.md)), so that consumers see coverage
   changes per release.

@@ -31,7 +31,9 @@ Every intblock `other_names` entry in Chinese SHALL use `id: zh` and hold a name
 Enrichment SHALL backfill multilingual `other_names` (keyed by language code) and acronym aliases
 from Wikidata labels and aliases for records with a resolved `wikidata_id`, without removing existing
 entries. The `zh` entry SHALL be filled from the Wikidata `zh-hans` label, or the `zh-cn` label when
-there is no `zh-hans` label, and never from the Wikidata `zh` label.
+there is no `zh-hans` label, and never from the Wikidata `zh` label. An alias with no upper-case
+letter (Chinese, Arabic and other scripts without letter case) SHALL count as an acronym only when it
+has at most four characters.
 
 #### Scenario: Other-name added for a UN language
 
@@ -52,3 +54,8 @@ there is no `zh-hans` label, and never from the Wikidata `zh` label.
 
 - **WHEN** a record has no `zh` entry and Wikidata has a `zh` label but no `zh-hans` or `zh-cn` label
 - **THEN** enrichment adds no `zh` entry
+
+#### Scenario: Long caseless alias not imported as an acronym
+
+- **WHEN** Wikidata lists 北大西洋公约组织 as a Chinese alias of a record
+- **THEN** enrichment does not add it to `acronyms`

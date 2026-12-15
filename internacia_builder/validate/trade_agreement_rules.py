@@ -3,7 +3,8 @@
 Cross-record rules: the JSON Schema, file names and ids, the shared id namespace with
 intblocks, party and intblock resolution, status and date consistency, supersession links,
 preference-scheme roles and sub-schemes, WTO PTA ids, instruments, and record freshness. See
-``openspec/specs/trade-agreements/spec.md`` and ``openspec/changes/add-trade-agreement-instruments``.
+``openspec/specs/trade-agreements/spec.md`` and
+``openspec/changes/archive/2026-12-15-add-trade-agreement-instruments``.
 """
 
 from __future__ import annotations

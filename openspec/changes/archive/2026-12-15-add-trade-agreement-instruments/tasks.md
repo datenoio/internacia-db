@@ -14,7 +14,7 @@
 - [x] 2.1 Build `trade_agreement_instruments` rows in `internacia_builder/trade_agreements.py` (linked records included)
 - [x] 2.2 Add `get_trade_agreement_instruments_schema` to `schemas.py`, export Parquet, JSONL and DuckDB, and list the resource in `contract.json`, `datapackage.json` and the manifests (primary and foreign keys, open enums)
 - [x] 2.3 Cover the table in `scripts/check_generated_artifacts.py` and in the contract tests
-- [ ] 2.4 Bump the contract to 5.1 (MINOR) through the release train (at release time)
+- [x] 2.4 Bump the contract to 5.1 (MINOR) through the release train (at release time). Released in v5.1.0 on 2026-11-23.
 
 ## 3. Backfill
 
