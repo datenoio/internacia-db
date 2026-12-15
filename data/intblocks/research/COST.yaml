@@ -29,8 +29,6 @@ headquarters:
 acronyms:
 - lang: en
   value: COST
-- lang: zh
-  value: 欧洲科技合作组织
 membership_count: 41
 wikidata_id: Q1024175
 description: Intergovernmental organization established to enhance collaboration among European researchers and innovators
@@ -38,6 +36,8 @@ description: Intergovernmental organization established to enhance collaboration
 notes: >-
   COST comprises 41 Full Members (voting in the Committee of Senior Officials), one Cooperating Member
   (Israel, non-voting in CSO), and one Partner Member (South Africa, observer rights in Actions).
+  joined is the year in 'Member since' on each COST country page (checked 2026-12-12); the page of
+  South Africa gives none.
 tags:
 - COST
 - research
@@ -61,170 +61,212 @@ includes:
   name: Albania
   type: country
   status: member
+  joined: '2018'
 - id: AM
   name: Armenia
   type: country
   status: member
+  joined: '2022'
 - id: AT
   name: Austria
   type: country
   status: member
+  joined: '1971'
 - id: BE
   name: Belgium
   type: country
   status: member
+  joined: '1971'
 - id: BA
   name: Bosnia and Herzegovina
   type: country
   status: member
+  joined: '2009'
 - id: BG
   name: Bulgaria
   type: country
   status: member
+  joined: '1999'
 - id: HR
   name: Croatia
   type: country
   status: member
+  joined: '1992'
 - id: CY
   name: Cyprus
   type: country
   status: member
+  joined: '1999'
 - id: CZ
   name: Czech Republic
   type: country
   status: member
+  joined: '1993'
 - id: DK
   name: Denmark
   type: country
   status: member
+  joined: '1971'
 - id: EE
   name: Estonia
   type: country
   status: member
+  joined: '1997'
 - id: FI
   name: Finland
   type: country
   status: member
+  joined: '1971'
 - id: FR
   name: France
   type: country
   status: member
+  joined: '1971'
 - id: GE
   name: Georgia
   type: country
   status: member
+  joined: '2022'
 - id: DE
   name: Germany
   type: country
   status: member
+  joined: '1971'
 - id: GR
   name: Greece
   type: country
   status: member
+  joined: '1971'
 - id: HU
   name: Hungary
   type: country
   status: member
+  joined: '1991'
 - id: IS
   name: Iceland
   type: country
   status: member
+  joined: '1991'
 - id: IE
   name: Ireland
   type: country
   status: member
+  joined: '1971'
 - id: IT
   name: Italy
   type: country
   status: member
+  joined: '1971'
 - id: LV
   name: Latvia
   type: country
   status: member
+  joined: '1999'
 - id: LT
   name: Lithuania
   type: country
   status: member
+  joined: '1999'
 - id: LU
   name: Luxembourg
   type: country
   status: member
+  joined: '1971'
 - id: MT
   name: Malta
   type: country
   status: member
+  joined: '1997'
 - id: MD
   name: Moldova
   type: country
   status: member
+  joined: '2018'
 - id: ME
   name: Montenegro
   type: country
   status: member
+  joined: '2015'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '1971'
 - id: MK
   name: North Macedonia
   type: country
   status: member
+  joined: '2002'
 - id: 'NO'
   name: Norway
   type: country
   status: member
+  joined: '1971'
 - id: PL
   name: Poland
   type: country
   status: member
+  joined: '1991'
 - id: PT
   name: Portugal
   type: country
   status: member
+  joined: '1971'
 - id: RO
   name: Romania
   type: country
   status: member
+  joined: '1997'
 - id: RS
   name: Serbia
   type: country
   status: member
+  joined: '1991'
 - id: SK
   name: Slovak Republic
   type: country
   status: member
+  joined: '1993'
 - id: SI
   name: Slovenia
   type: country
   status: member
+  joined: '1992'
 - id: ES
   name: Spain
   type: country
   status: member
+  joined: '1971'
 - id: SE
   name: Sweden
   type: country
   status: member
+  joined: '1971'
 - id: CH
   name: Switzerland
   type: country
   status: member
+  joined: '1971'
 - id: TR
   name: Türkiye
   type: country
   status: member
+  joined: '1971'
 - id: GB
   name: United Kingdom
   type: country
   status: member
+  joined: '1971'
 - id: UA
   name: Ukraine
   type: country
   status: member
+  joined: '2022'
 - id: IL
   name: Israel
   type: country
   status: cooperating
+  joined: '2000'
 - id: ZA
   name: South Africa
   type: country
@@ -242,7 +284,9 @@ other_names:
   name: Европейское сотрудничество в области науки и технологии
 - id: zh
   name: 欧盟科研
-last_verified: '2026-07-30'
+- id: zh
+  name: 欧洲科技合作组织
+last_verified: '2026-12-12'
 provenance:
 - field: includes
   source: COST

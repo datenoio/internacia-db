@@ -32,9 +32,11 @@ from internacia_builder.clean import (
     clean_data,
 )
 from internacia_builder.contract import write_checksums, write_contract
+from internacia_builder.entity_names import build_entity_name_rows
 from internacia_builder.export import (
     COUNTRIES_LITE_FIELDS,
     INTBLOCKS_LITE_FIELDS,
+    build_membership_prior_period_rows,
     build_membership_rows,
     create_duckdb_database,
     fill_country_include_names,
@@ -67,6 +69,7 @@ from internacia_builder.manifest import (
     write_manifest,
     write_meta_sidecar,
 )
+from internacia_builder.partial_dates import add_date_bounds
 from internacia_builder.paths import project_root as package_project_root
 from internacia_builder.quality_report import (
     extract_country_codes,
@@ -83,7 +86,9 @@ from internacia_builder.schemas import (
     get_border_status_schema,
     get_countries_schema,
     get_country_aliases_schema,
+    get_entity_names_schema,
     get_intblocks_schema,
+    get_membership_prior_periods_schema,
     get_memberships_schema,
     get_trade_agreement_instruments_schema,
     get_trade_agreement_parties_schema,
@@ -292,7 +297,16 @@ def _build_datasets(project_root: Path, output_dir: Path, requested_formats: lis
 
     # Flattened membership edges derived from country-coded includes entries.
     memberships_data = build_membership_rows(intblocks_data)
-    typer.echo(f"   Derived {len(memberships_data)} membership edge(s)")
+    prior_periods_data = build_membership_prior_period_rows(intblocks_data)
+    typer.echo(
+        f"   Derived {len(memberships_data)} membership edge(s) and {len(prior_periods_data)} prior period(s)"
+    )
+
+    # One row per name variant of every country, intblock and trade agreement.
+    entity_names = build_entity_name_rows(
+        countries_data, intblocks_data, trade_agreements, intblock_aliases, country_aliases
+    )
+    typer.echo(f"   Derived {len(entity_names)} entity name(s)")
 
     # Generate datasets
     typer.echo("\n💾 Generating datasets...\n")
@@ -324,12 +338,25 @@ def _build_datasets(project_root: Path, output_dir: Path, requested_formats: lis
 
     if "parquet" in requested_formats:
         save_parquet(countries_data, output_dir / "countries.parquet", schema=countries_schema)
-        save_parquet(intblocks_data, output_dir / "intblocks.parquet", schema=intblocks_schema)
+        save_parquet(
+            add_date_bounds("intblocks", intblocks_data), output_dir / "intblocks.parquet", schema=intblocks_schema
+        )
         save_parquet(blocktypes_data, output_dir / "blocktypes.parquet", schema=blocktypes_schema)
         save_parquet(memberships_data, output_dir / "memberships.parquet", schema=get_memberships_schema())
+        save_parquet(entity_names, output_dir / "entity_names.parquet", schema=get_entity_names_schema())
         save_parquet(countries_lite_rows, output_dir / "countries-lite.parquet")
         save_parquet(intblocks_lite_rows, output_dir / "intblocks-lite.parquet")
         save_memberships_csv(memberships_data, output_dir / "memberships.csv.zst")
+        save_parquet(
+            prior_periods_data,
+            output_dir / "membership_prior_periods.parquet",
+            schema=get_membership_prior_periods_schema(),
+        )
+        save_memberships_csv(
+            prior_periods_data,
+            output_dir / "membership_prior_periods.csv.zst",
+            schema=get_membership_prior_periods_schema(),
+        )
         write_meta_sidecar(output_dir, "countries", countries_schema, len(countries_data))
         write_meta_sidecar(output_dir, "intblocks", intblocks_schema, len(intblocks_data))
         write_meta_sidecar(output_dir, "blocktypes", blocktypes_schema, len(blocktypes_data))
@@ -348,6 +375,7 @@ def _build_datasets(project_root: Path, output_dir: Path, requested_formats: lis
             reference_tables=[
                 ("intblocks_aliases", intblock_aliases, get_aliases_schema()),
                 ("countries_aliases", country_aliases, get_country_aliases_schema()),
+                ("membership_prior_periods", prior_periods_data, get_membership_prior_periods_schema()),
                 ("attribute_intblock_migrations", attribute_migrations, get_attribute_migration_schema()),
                 ("border_status", border_status, get_border_status_schema()),
                 ("trade_agreements", trade_agreements, get_trade_agreements_schema()),
@@ -357,6 +385,7 @@ def _build_datasets(project_root: Path, output_dir: Path, requested_formats: lis
                     trade_agreement_instruments,
                     get_trade_agreement_instruments_schema(),
                 ),
+                ("entity_names", entity_names, get_entity_names_schema()),
             ],
         )
 

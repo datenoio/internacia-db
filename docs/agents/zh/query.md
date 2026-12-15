@@ -19,7 +19,7 @@ English: [../query.md](../query.md)
 | 方式 | 路径 / URL |
 |------|------------|
 | DuckDB（推荐） | 运行 `python scripts/builder.py build` 后的 `data/datasets/internacia.duckdb`，或最新 Release 资产（导出文件不提交到仓库） |
-| Parquet | `data/datasets/countries.parquet`、`intblocks.parquet`、`blocktypes.parquet`、`memberships.parquet`、`trade_agreements.parquet`、`trade_agreement_parties.parquet`、`trade_agreement_instruments.parquet` |
+| Parquet | `data/datasets/countries.parquet`、`intblocks.parquet`、`blocktypes.parquet`、`memberships.parquet`、`trade_agreements.parquet`、`trade_agreement_parties.parquet`、`trade_agreement_instruments.parquet`、`entity_names.parquet`（名称查找） |
 | 版本检查 | `SELECT * FROM _meta;` 或 `data/datasets/*.manifest.json` |
 | Python SDK（无需完整 checkout） | https://github.com/datenoio/internacia-python（PyPI 上的 `internacia` 0.7.1 读取数据契约 3.x–5.x；`client.countries.normalize` 把杂乱的国家值映射为 ISO 代码，见 [SDK status](../../llm-scenarios.md#sdk-status)） |
 | 智能体插件 / 技能 / MCP | [internacia 插件](https://github.com/datenoio/internacia-python/tree/main/plugins/internacia)：MCP 服务器 `internacia-mcp` 和 `internacia` Agent Skills 技能（Claude Code 中：`/plugin install internacia --marketplace datenoio/internacia-python`） |
@@ -164,6 +164,10 @@ ORDER BY c.agreement_id;
 | 在本数据集找 GDP/HDI | 超出范围，请下游 enrichment |
 | 中文模糊匹配 includes[].name | 成员关联只用 `includes[].id` |
 | 忽略别名重映射 | 按 intblock `id` 关联前先加载 `intblocks_aliases.json` |
+| `CAST(joined AS DATE)` 或 `left(joined, 4)` | 用 `joined_earliest` / `joined_latest`（DATE）；日期为 `YYYY`、`YYYY-MM` 或 `YYYY-MM-DD` |
+| 用 `joined <= '1990'` 过滤历史成员 | `SELECT * FROM memberships_as_of('1990-01-01')`（附加数据库时用 `membership_history`） |
+| 把没有日期的边算作某日期的成员 | 它们是 `unknown`；默认的 `memberships_as_of` 不返回它们 |
+| 从 `joined` 读取重新加入成员的早期成员资格 | `joined` 是最近一期；早期各期见 `membership_history` / `membership_prior_periods` |
 | 在 `intblocks` 里找双边 FTA | 查 `trade_agreements` / `country_trade_agreements`；`reason = 'moved'` 的别名指向那里 |
 
 ## DuckDB 结构体列表

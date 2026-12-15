@@ -20,6 +20,7 @@ includes:
   name: Australia
   type: country
   status: member
+  joined: '1997-04-09'
 - id: BB
   name: Barbados
   type: country
@@ -40,22 +41,27 @@ includes:
   name: Brazil
   type: country
   status: member
+  joined: '2016-04-12'
 - id: CA
   name: Canada
   type: country
   status: member
+  joined: '1997-12-05'
 - id: CV
   name: Cabo Verde
   type: country
   status: member
+  joined: '2004-06-17'
 - id: CL
   name: Chile
   type: country
   status: member
+  joined: '1995-12-12'
 - id: CR
   name: Costa Rica
   type: country
   status: member
+  joined: '1999-09-14'
 - id: DO
   name: Dominican Republic
   type: country
@@ -68,6 +74,7 @@ includes:
   name: Finland
   type: country
   status: member
+  joined: '1995-10-25'
 - id: FR
   name: France
   type: country
@@ -76,14 +83,17 @@ includes:
   name: Germany
   type: country
   status: member
+  joined: '2003-04-03'
 - id: GH
   name: Ghana
   type: country
   status: member
+  joined: '2008-02-14'
 - id: IN
   name: India
   type: country
   status: member
+  joined: '1995-09-18'
 - id: ID
   name: Indonesia
   type: country
@@ -96,26 +106,32 @@ includes:
   name: Mauritius
   type: country
   status: member
+  joined: '2002-01-18'
 - id: MX
   name: Mexico
   type: country
   status: member
+  joined: '2003-04-23'
 - id: MN
   name: Mongolia
   type: country
   status: member
+  joined: '2011-02-22'
 - id: NA
   name: Namibia
   type: country
   status: member
+  joined: '1997-07-03'
 - id: NL
   name: Netherlands
   type: country
   status: member
+  joined: '1997-10-15'
 - id: 'NO'
   name: Norway
   type: country
   status: member
+  joined: '1995-02-23'
 - id: PA
   name: Panama
   type: country
@@ -124,6 +140,7 @@ includes:
   name: Peru
   type: country
   status: member
+  joined: '2006-01-07'
 - id: PH
   name: Philippines
   type: country
@@ -136,18 +153,22 @@ includes:
   name: South Africa
   type: country
   status: member
+  joined: '1996-04-30'
 - id: ES
   name: Spain
   type: country
   status: member
+  joined: '1997-01-13'
 - id: SE
   name: Sweden
   type: country
   status: member
+  joined: '1995-02-27'
 - id: CH
   name: Switzerland
   type: country
   status: member
+  joined: '2006-03-27'
 - id: TN
   name: Tunisia
   type: country
@@ -156,6 +177,7 @@ includes:
   name: Uruguay
   type: country
   status: member
+  joined: '2003-02-04'
 - id: JP
   name: Japan
   type: country
@@ -190,6 +212,8 @@ other_names:
   name: International Institute for Democracy and Electoral Assistance
 - id: en
   name: International Institute for Democracy and Electoral Assistance
+- id: en
+  name: International IDEA
 - id: es
   name: Instituto Internacional para la Democracia y Asistencia Electoral
 - id: fr
@@ -198,18 +222,19 @@ other_names:
   name: International IDEA
 - id: zh
   name: 国际民主和选举援助学会
+- id: zh
+  name: 国际爱地芽协会
 provenance:
+- field: includes
+  source: "Treaty Database of the Netherlands - Agreement Establishing the International Institute for Democracy and Electoral Assistance, parties"
+  retrieved_at: "2026-12-11"
+  url: "https://treatydatabase.overheid.nl/en/Treaty/Details/006040_p.html"
 - field: description
   source: Wikidata
   retrieved_at: '2026-06-13'
   url: https://www.wikidata.org/
   license: CC0
 - field: other_names
-  source: Wikidata
-  retrieved_at: '2026-06-13'
-  url: https://www.wikidata.org/
-  license: CC0
-- field: acronyms
   source: Wikidata
   retrieved_at: '2026-06-13'
   url: https://www.wikidata.org/
@@ -227,14 +252,9 @@ provenance:
   source: "International IDEA, The United States joins International IDEA as an Observer (2 December 2022)"
   retrieved_at: '2026-11-24'
   url: https://www.idea.int/news/united-states-joins-international-idea-observer
-acronyms:
-- lang: en
-  value: International IDEA
-- lang: zh
-  value: 國際愛地芽協會
 headquarters:
   coordinates:
     lat: 59.32721203044907
     lng: 18.063361339384926
 notes: The 35 Member States and the one Observer (Japan) come from the Council of Member States section of the International IDEA governance page, retrieved 24 November 2026; the page gives no observer date. The United States, approved as an Observer by the Council on 1 December 2022, is no longer listed there and is not included.
-last_verified: '2026-11-24'
+last_verified: '2026-12-11'

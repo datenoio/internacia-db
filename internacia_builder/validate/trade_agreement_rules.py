@@ -15,6 +15,7 @@ from typing import Any
 
 import jsonschema
 
+from internacia_builder.partial_dates import GRAMMAR_HINT, is_valid_partial_date, parse_partial_date
 from internacia_builder.trade_agreements import (
     INCLUDE_ROLES,
     PARTY_INCLUDE_STATUSES,
@@ -626,4 +627,43 @@ def check_trade_agreement_freshness(
                 "current_value": str(raw),
                 "suggested_action": f"last_verified is {months} months old; re-check the record",
             })
+    return issues
+
+
+def check_partial_dates(
+    records: list[dict[str, Any]], paths: list[str], intblocks: list[dict[str, Any]]
+) -> list[Issue]:
+    """Every registry date must be YYYY, YYYY-MM or YYYY-MM-DD and a real calendar date.
+
+    A linked record copies its intblock's ``founded`` into ``signed``, so the intblock's
+    ``founded`` must not be an interval (``PARTIAL_DATE_FORMAT`` on the record's ``intblock`` field).
+    """
+    issues: list[Issue] = []
+    intblocks_by_id = {str(r.get("id")): r for r in intblocks if r.get("id")}
+    for record, path in zip(records, paths, strict=True):
+        rid = str(record.get("id") or "unknown")
+        candidates: list[tuple[str, Any]] = [
+            (key, record.get(key)) for key in ("signed", "in_force", "provisional_application", "ended")
+        ]
+        for party in record.get("parties") or []:
+            if isinstance(party, dict):
+                pid = party.get("id")
+                candidates += [(f"parties[{pid}].{key}", party.get(key))
+                               for key in ("signed", "in_force", "provisional_application", "left")]
+        for item in record.get("instruments") or []:
+            if isinstance(item, dict):
+                iid = item.get("id")
+                candidates += [(f"instruments[{iid}].{key}", item.get(key)) for key in ("signed", "in_force", "ended")]
+        for field, raw in candidates:
+            if not is_valid_partial_date(raw):
+                issues.append(_issue("PARTIAL_DATE_FORMAT", path, rid, field, raw,
+                                     f"{field} '{raw}' is not a calendar date in the partial-date grammar ({GRAMMAR_HINT})"))
+        linked = record.get("intblock")
+        intblock = intblocks_by_id.get(str(linked)) if linked else None
+        founded = intblock.get("founded") if intblock else None
+        parsed = parse_partial_date(founded, allow_interval=True)
+        if parsed is not None and parsed.precision == "range":
+            issues.append(_issue("PARTIAL_DATE_FORMAT", path, rid, "intblock", linked,
+                                 f"intblock {linked} has the interval founded '{founded}', which a linked "
+                                 "record would copy into signed; give the intblock a single date or unlink it"))
     return issues

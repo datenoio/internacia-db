@@ -37,13 +37,22 @@ def _entry(joined: dict) -> dict:
     return {"joined": dict(joined), "evidence": list(EVIDENCE)}
 
 
-def test_reviewed_manifest_is_consistent():
-    records, metadata = backfill.load_manifest(backfill.DEFAULT_MANIFEST)
+MANIFESTS = sorted((backfill.ROOT / "data" / "schemas").glob("includes_joined_*.yaml"))
+
+
+def test_reviewed_manifests_are_found():
+    assert backfill.DEFAULT_MANIFEST in MANIFESTS and len(MANIFESTS) >= 2
+
+
+@pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda path: path.stem)
+def test_reviewed_manifest_is_consistent(manifest):
+    records, metadata = backfill.load_manifest(manifest)
     assert len(records) == metadata["expected_count"]
 
 
-def test_reviewed_manifest_is_applied():
-    report = backfill.execute_backfill(backfill.ROOT, backfill.DEFAULT_MANIFEST, mode="check")
+@pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda path: path.stem)
+def test_reviewed_manifest_is_applied(manifest):
+    report = backfill.execute_backfill(backfill.ROOT, manifest, mode="check")
     assert (report.pending, report.conflicts) == (0, 0)
 
 

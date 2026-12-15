@@ -177,3 +177,22 @@ source. Character conversion alone is no source for a name with Taiwan vocabular
 魏玛三角 in mainland sources, not 威玛三角). A record may hold several `zh` names, but no `zh-hant`,
 `zh-hans` or other Chinese id. `tests/test_intblock_chinese_names.py` uses OpenCC (`t2s`, a dev-only
 dependency) to reject Traditional characters, other Chinese ids and repeated names.
+
+## Intblock acronyms
+
+`enrich_intblocks.py` adds acronyms from two Wikidata sources. Aliases in the UN languages and
+`de` and `pt` count when they pass the acronym test (`is_acronym`: short, no space, unchanged by
+upper-casing, and not Chinese, Japanese or Korean text with Latin capitals such as `G8工业国集团`).
+`zh` aliases come from the `zh-hans` and `zh-cn` alias lists only; the `zh` list mixes Simplified,
+Traditional and Japanese forms. An alias is skipped under a language when the item's short names
+give the same value only under other languages: NATO's `ru` aliases include `OTAN` and `NATO`, but
+its short names give `OTAN` in `fr`, `es`, `ca` and `pt` and `NATO` in `en`, `nb`, `nn` and `it`. A
+value with no short name, or with one in `mul`, is not affected. The short name (P1813) statements of the item count in any language, because each
+value carries its own language (`IMF`: `XVF` in `tt`, `ММФ` in `sr-cyrl`, `IMA` in `de`). A short
+name must pass the same test and goes under the statement's language with script and region
+subtags dropped (`sr-cyrl` and `sr-latn` to `sr`, `uz-latn` to `uz`). `zh-hans` and `zh-cn` become
+`zh`; `zh`, `zh-hant` and the other Chinese variants are skipped, as are `mul`, `und`, `zxx` and
+`mis` and deprecated statements. An acronym already in the record under the same language is not
+added again. The `enrich` command fetches entity claims for this; Wikidata answers HTTP 429 when
+it rate-limits, and the enricher then waits (the `Retry-After` value, else 5 s doubling, at most
+120 s) and retries up to five times.

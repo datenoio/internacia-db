@@ -10,19 +10,26 @@ from __future__ import annotations
 
 import re
 import time
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import jsonschema
 
+from internacia_builder.partial_dates import (
+    GRAMMAR_HINT,
+    PartialDate,
+    is_valid_partial_date,
+    parse_partial_date,
+    suggested_interval,
+)
 from internacia_builder.validate.completeness import (
     PRIORITY_TO_LEVEL,
     is_null_intblock_field,
 )
 
 WIKIDATA_RE = re.compile(r"^Q\d+$")
-DATE_RE = re.compile(r"^(\d{4})(?:s)?(?:-(\d{2}))?(?:-(\d{2}))?$")
 
 TEMPLATED_DESC_RE = re.compile(
     r"^\s*(international entity focused on|an? international (organization|entity)|"
@@ -578,21 +585,6 @@ def check_intblock_topics(
     return issues
 
 
-def _parse_lifecycle_date(raw: str) -> tuple[int, int, int] | None:
-    """Parse YYYY / YYYYs / YYYY-MM / YYYY-MM-DD into a comparable tuple."""
-    m = DATE_RE.match(raw)
-    if not m:
-        return None
-    year = int(m.group(1))
-    month = int(m.group(2) or 1)
-    day = int(m.group(3) or 1)
-    try:
-        date(year, month, day)
-    except ValueError:
-        return None
-    return (year, month, day)
-
-
 def check_intblock_lifecycle(record: dict[str, Any]) -> list[dict[str, Any]]:
     errors = []
     if "ended" in record:
@@ -619,33 +611,34 @@ def check_intblock_lifecycle(record: dict[str, Any]) -> list[dict[str, Any]]:
     return errors
 
 
+def _future(value: PartialDate, today: date) -> bool:
+    """A date is in the future when even its earliest day is after today."""
+    return value.earliest > today
+
+
 def check_intblock_chronology(record: dict[str, Any]) -> list[dict[str, Any]]:
-    """founded/dissolved must parse, be ordered, and not lie in the future."""
+    """founded/dissolved must be ordered and not lie in the future.
+
+    A value outside the partial-date grammar is reported by ``check_intblock_partial_dates``
+    (``PARTIAL_DATE_FORMAT``) and skipped here. Ordering uses the bounds of each value, so
+    ``founded: 1990-05`` and ``dissolved: 1990`` do not conflict.
+    """
     issues: list[dict[str, Any]] = []
-    today = (date.today().year, date.today().month, date.today().day)
-    parsed: dict[str, tuple[int, int, int]] = {}
+    today = date.today()
+    parsed: dict[str, PartialDate] = {}
     for field in ("founded", "dissolved"):
-        raw = record.get(field)
-        if raw is None or raw == "":
-            continue
-        value = _parse_lifecycle_date(str(raw))
+        value = parse_partial_date(record.get(field), allow_interval=field == "founded")
         if value is None:
-            issues.append({
-                "issue_type": "CHRONOLOGY_ERROR",
-                "field": field,
-                "current_value": str(raw),
-                "suggested_action": f"{field} '{raw}' is not a valid date (YYYY, YYYY-MM, YYYY-MM-DD, or YYYYs)",
-            })
             continue
-        if value > today:
+        if _future(value, today):
             issues.append({
                 "issue_type": "CHRONOLOGY_ERROR",
                 "field": field,
-                "current_value": str(raw),
-                "suggested_action": f"{field} '{raw}' is in the future",
+                "current_value": str(record.get(field)),
+                "suggested_action": f"{field} '{record.get(field)}' is in the future",
             })
         parsed[field] = value
-    if "founded" in parsed and "dissolved" in parsed and parsed["dissolved"] < parsed["founded"]:
+    if "founded" in parsed and "dissolved" in parsed and parsed["dissolved"].latest < parsed["founded"].earliest:
         issues.append({
             "issue_type": "CHRONOLOGY_ERROR",
             "field": "dissolved",
@@ -657,81 +650,38 @@ def check_intblock_chronology(record: dict[str, Any]) -> list[dict[str, Any]]:
     return issues
 
 
-def _parse_precise_date(raw: str) -> tuple[int, int | None, int | None] | None:
-    """Parse YYYY / YYYYs / YYYY-MM / YYYY-MM-DD keeping the stated precision."""
-    m = DATE_RE.match(raw)
-    if not m:
-        return None
-    year = int(m.group(1))
-    month = int(m.group(2)) if m.group(2) else None
-    day = int(m.group(3)) if m.group(3) else None
-    try:
-        # month/day 0 (e.g. '1991-00-00') must fail, so don't coalesce with `or`.
-        date(year, 1 if month is None else month, 1 if day is None else day)
-    except ValueError:
-        return None
-    return (year, month, day)
-
-
-def _compare_precise(
-    a: tuple[int, int | None, int | None],
-    b: tuple[int, int | None, int | None],
-) -> int:
-    """Compare two dates at their coarsest common precision (-1, 0, or 1).
-
-    '2015' vs '2015-11-01' compares equal: a bare year neither precedes nor
-    follows a specific date within that year.
-    """
-    for x, y in zip(a, b, strict=True):
-        if x is None or y is None:
-            return 0
-        if x != y:
-            return -1 if x < y else 1
-    return 0
-
-
 def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]:
-    """includes[].joined/left must parse, not lie in the future, stay ordered,
+    """includes[].joined/left must not lie in the future, stay ordered,
     and not postdate the block's dissolution.
 
-    joined earlier than founded is deliberately not flagged: signature and
-    ratification dates commonly precede an organization's entry into force.
+    Comparisons use the bounds of each value: a bare year neither precedes nor follows a
+    specific date within that year. A value outside the partial-date grammar is reported
+    by ``check_intblock_partial_dates`` and skipped here. joined earlier than founded is
+    deliberately not flagged: signature and ratification dates commonly precede an
+    organization's entry into force.
     """
     issues: list[dict[str, Any]] = []
-    today = (date.today().year, date.today().month, date.today().day)
-    dissolved = None
-    if record.get("dissolved"):
-        dissolved = _parse_precise_date(str(record["dissolved"]))
+    today = date.today()
+    dissolved = parse_partial_date(record.get("dissolved"))
 
     for idx, inc in enumerate(record.get("includes") or []):
         if not isinstance(inc, dict):
             continue
-        parsed: dict[str, tuple[int, int | None, int | None]] = {}
+        parsed: dict[str, PartialDate] = {}
         for field in ("joined", "left"):
-            raw = inc.get(field)
-            if raw is None or raw == "":
-                continue
-            value = _parse_precise_date(str(raw))
+            value = parse_partial_date(inc.get(field))
             if value is None:
-                issues.append({
-                    "issue_type": "INCLUDE_DATE_INCONSISTENCY",
-                    "field": f"includes[{idx}].{field}",
-                    "current_value": str(raw),
-                    "suggested_action": (
-                        f"{field} '{raw}' is not a valid date (YYYY, YYYY-MM, YYYY-MM-DD, or YYYYs)"
-                    ),
-                })
                 continue
-            if _compare_precise(value, today) > 0:
+            if _future(value, today):
                 issues.append({
                     "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                     "field": f"includes[{idx}].{field}",
-                    "current_value": str(raw),
-                    "suggested_action": f"{field} '{raw}' is in the future",
+                    "current_value": str(inc.get(field)),
+                    "suggested_action": f"{field} '{inc.get(field)}' is in the future",
                 })
             parsed[field] = value
 
-        if "joined" in parsed and "left" in parsed and _compare_precise(parsed["left"], parsed["joined"]) < 0:
+        if "joined" in parsed and "left" in parsed and parsed["left"].latest < parsed["joined"].earliest:
             issues.append({
                 "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                 "field": f"includes[{idx}].left",
@@ -740,7 +690,7 @@ def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]
             })
         if dissolved:
             for field in ("joined", "left"):
-                if field in parsed and _compare_precise(parsed[field], dissolved) > 0:
+                if field in parsed and parsed[field].earliest > dissolved.latest:
                     issues.append({
                         "issue_type": "INCLUDE_DATE_INCONSISTENCY",
                         "field": f"includes[{idx}].{field}",
@@ -752,6 +702,109 @@ def check_intblock_include_dates(record: dict[str, Any]) -> list[dict[str, Any]]
                     })
     return issues
 
+
+def _partial_date_issue(field: str, raw: Any, *, interval_ok: bool = False) -> dict[str, Any]:
+    hint = suggested_interval(raw)
+    if hint and interval_ok:
+        action = f"{field} '{raw}' uses the retired decade form; write the interval '{hint}'"
+    else:
+        allowed = GRAMMAR_HINT + (", or an interval such as 1990/1999" if interval_ok else "")
+        action = f"{field} '{raw}' is not a calendar date in the partial-date grammar ({allowed})"
+    return {
+        "issue_type": "PARTIAL_DATE_FORMAT",
+        "field": field,
+        "current_value": str(raw),
+        "suggested_action": action,
+    }
+
+
+def check_intblock_partial_dates(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every intblock date must be YYYY, YYYY-MM or YYYY-MM-DD and a real calendar date;
+    founded may also be an interval. The decade form (1990s) is rejected."""
+    candidates: list[tuple[str, Any, bool]] = [
+        ("founded", record.get("founded"), True),
+        ("dissolved", record.get("dissolved"), False),
+    ]
+    period = record.get("active_period")
+    if isinstance(period, dict):
+        candidates += [("active_period.start", period.get("start"), False),
+                       ("active_period.end", period.get("end"), False)]
+    for idx, inc in enumerate(record.get("includes") or []):
+        if isinstance(inc, dict):
+            candidates += [(f"includes[{idx}].joined", inc.get("joined"), False),
+                           (f"includes[{idx}].left", inc.get("left"), False)]
+            periods = inc.get("prior_periods")
+            for k, period in enumerate(periods if isinstance(periods, list) else []):
+                if isinstance(period, dict):
+                    candidates += [(f"includes[{idx}].prior_periods[{k}].{field}", period.get(field), False)
+                                   for field in ("joined", "left")]
+    return [
+        _partial_date_issue(field, raw, interval_ok=interval_ok)
+        for field, raw, interval_ok in candidates
+        if not is_valid_partial_date(raw, allow_interval=interval_ok)
+    ]
+
+
+
+def _prior_period_issue(field: str, value: Any, action: str) -> dict[str, Any]:
+    return {
+        "issue_type": "PRIOR_PERIOD_ORDER",
+        "field": field,
+        "current_value": None if value is None else str(value),
+        "suggested_action": action,
+    }
+
+
+def check_intblock_prior_periods(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """includes[].prior_periods must be ordered and end before the include's latest period.
+
+    Each prior period needs ``left``; the include itself needs ``joined``. Periods are
+    compared on the bounds of their partial dates, so values that only touch or overlap
+    within their precision pass (a period that ends ``1972`` may be followed by one that
+    starts ``1972-05``). A period without ``joined`` starts no later than its ``left``.
+    Values outside the partial-date grammar are reported by
+    ``check_intblock_partial_dates`` and skipped here.
+    """
+    issues: list[dict[str, Any]] = []
+    for idx, inc in enumerate(record.get("includes") or []):
+        if not isinstance(inc, dict) or inc.get("prior_periods") in (None, []):
+            continue
+        periods = inc["prior_periods"]
+        base = f"includes[{idx}].prior_periods"
+        if not isinstance(periods, list) or not all(isinstance(p, dict) for p in periods):
+            issues.append(_prior_period_issue(
+                base, periods, "prior_periods must be a list of mappings with joined, left and note"))
+            continue
+        latest = parse_partial_date(inc.get("joined"))
+        if inc.get("joined") in (None, ""):
+            issues.append(_prior_period_issue(
+                f"includes[{idx}].joined", None,
+                f"'{inc.get('id')}' has prior_periods but no joined date for its latest period; add joined"))
+        previous: tuple[PartialDate, Any] | None = None
+        for k, period in enumerate(periods):
+            field = f"{base}[{k}]"
+            joined = parse_partial_date(period.get("joined"))
+            left = parse_partial_date(period.get("left"))
+            if period.get("left") in (None, ""):
+                issues.append(_prior_period_issue(
+                    f"{field}.left", None, "a prior period has no left date; it must end with a departure"))
+            if joined and left and joined.earliest > left.latest:
+                issues.append(_prior_period_issue(
+                    f"{field}.joined", period.get("joined"),
+                    f"joined '{period.get('joined')}' is after left '{period.get('left')}'"))
+            start = joined or left
+            if previous and start and previous[0].earliest > start.latest:
+                issues.append(_prior_period_issue(
+                    f"{field}.{'joined' if joined else 'left'}", period.get("joined") or period.get("left"),
+                    f"prior period {k + 1} starts before prior period {k} ends ('{previous[1]}'); "
+                    "list periods oldest first without overlaps"))
+            if left:
+                previous = (left, period.get("left"))
+        if previous and latest and previous[0].earliest > latest.latest:
+            issues.append(_prior_period_issue(
+                f"includes[{idx}].joined", inc.get("joined"),
+                f"joined '{inc.get('joined')}' precedes the end of the last prior period ('{previous[1]}')"))
+    return issues
 
 def check_intblock_founding_members(
     record: dict[str, Any],
@@ -848,7 +901,10 @@ def check_intblock_membership_consistency(
                 "issue_type": "DUPLICATE_INCLUDE_ENTRY",
                 "field": f"includes[{idx}]",
                 "current_value": str(inc.get("id")),
-                "suggested_action": f"'{inc.get('id')}' appears more than once in includes; remove the duplicate entry",
+                "suggested_action": (
+                    f"'{inc.get('id')}' appears more than once in includes; remove the duplicate entry "
+                    "(record an earlier membership period under prior_periods)"
+                ),
             })
         seen.add(key)
 
@@ -913,6 +969,86 @@ def check_intblock_description_quality(record: dict[str, Any]) -> list[dict[str,
             "priority": "MEDIUM",
         })
     return errors
+
+
+# Scripts an acronym in a given language may use besides Latin, which acronyms of every
+# language borrow (NATO under zh). Languages not listed are written in Latin script.
+_CYRILLIC = frozenset({"CYRILLIC"})
+ACRONYM_LANG_SCRIPTS: dict[str, frozenset[str]] = {
+    **dict.fromkeys(("ru", "uk", "be", "bg", "mk", "sr", "ky", "tg", "tt", "ba", "uz", "tk", "az"), _CYRILLIC),
+    # Cyrillic-script languages of Russia and the Caucasus that Wikidata short names use.
+    **dict.fromkeys(("av", "ce", "crh", "cv", "kbd", "krc", "kv", "lez", "mdf", "mhr", "mrj", "myv", "os", "sah", "udm"), _CYRILLIC),
+    "kk": _CYRILLIC | {"ARABIC"},  # Arabic script is used by Kazakhs in China
+    "mn": frozenset({"CYRILLIC", "MONGOLIAN"}),
+    "el": frozenset({"GREEK"}), "hy": frozenset({"ARMENIAN"}), **dict.fromkeys(("ka", "xmf"), frozenset({"GEORGIAN"})),
+    "he": frozenset({"HEBREW"}), "yi": frozenset({"HEBREW"}),
+    **dict.fromkeys(("ar", "fa", "ur", "ps", "ug", "ckb", "sd", "pnb", "mzn"), frozenset({"ARABIC"})),
+    "dv": frozenset({"THAANA"}),
+    **dict.fromkeys(("hi", "mr", "ne"), frozenset({"DEVANAGARI"})),
+    **dict.fromkeys(("bn", "as"), frozenset({"BENGALI"})),
+    "pa": frozenset({"GURMUKHI"}), "gu": frozenset({"GUJARATI"}), "ta": frozenset({"TAMIL"}),
+    "te": frozenset({"TELUGU"}), "kn": frozenset({"KANNADA"}), "ml": frozenset({"MALAYALAM"}),
+    "si": frozenset({"SINHALA"}), "th": frozenset({"THAI"}), "lo": frozenset({"LAO"}),
+    "my": frozenset({"MYANMAR"}), "km": frozenset({"KHMER"}), "am": frozenset({"ETHIOPIC"}),
+    "zh": frozenset({"CJK"}), "ja": frozenset({"CJK", "HIRAGANA", "KATAKANA"}), "ko": frozenset({"HANGUL", "CJK"}),
+}
+_SCRIPT_PREFIXES = tuple(sorted({s for scripts in ACRONYM_LANG_SCRIPTS.values() for s in scripts} | {"LATIN"}))
+_HAN_SCRIPTS = frozenset({"CJK", "HIRAGANA", "KATAKANA"})
+# Chinese and Japanese short forms (北约, 欧安组织) mostly have two to seven characters; full
+# names (北大西洋公约组织) often have more.
+CJK_ACRONYM_MAX_CHARS = 7
+
+
+def _letter_script(ch: str) -> str | None:
+    if not ch.isalpha():
+        return None
+    name = unicodedata.name(ch, "")
+    return next((s for s in _SCRIPT_PREFIXES if name.startswith(s)), "OTHER")
+
+
+def _acronym_looks_like_name(value: str) -> bool:
+    """A full name or nickname rather than an abbreviation, by shape alone."""
+    tokens = value.split()
+    cased = any(c.isupper() or c.islower() for c in value)
+    if len(tokens) > 1:
+        if not cased:  # several words in Arabic, Hebrew, Thai...
+            return True
+        # Short forms keep an abbreviated word: NATO PA, Paris MoU, AP II, Ph. Eur.
+        return not any(
+            sum(c.isupper() for c in t) >= 2 or any(c.isdigit() for c in t) or t.endswith(".") for t in tokens
+        )
+    if sum(_letter_script(c) in _HAN_SCRIPTS for c in value) > CJK_ACRONYM_MAX_CHARS:
+        return True
+    # One long capitalised word: Weltraumvertrag, not EUROCONTROL or EuroGeographics.
+    return cased and len(value) > 12 and sum(c.isupper() for c in value) < 2
+
+
+def check_intblock_acronyms(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """Advisory: acronyms written in a script their ``lang`` does not use, or shaped like a
+    full name (those belong in ``other_names``)."""
+    issues: list[dict[str, Any]] = []
+    for idx, entry in enumerate(record.get("acronyms") or []):
+        if not isinstance(entry, dict):
+            continue
+        lang, value = str(entry.get("lang") or ""), str(entry.get("value") or "")
+        allowed = ACRONYM_LANG_SCRIPTS.get(lang.lower().split("-")[0], frozenset()) | {"LATIN"}
+        foreign = sorted({s for s in map(_letter_script, value) if s} - allowed)
+        if foreign:
+            issues.append({
+                "issue_type": "ACRONYM_SCRIPT_MISMATCH",
+                "field": f"acronyms[{idx}]",
+                "current_value": f"{lang}: {value}",
+                "suggested_action": f"'{value}' is written in {', '.join(s.title() for s in foreign)} script, "
+                                    f"which '{lang}' does not use; correct lang",
+            })
+        if _acronym_looks_like_name(value):
+            issues.append({
+                "issue_type": "ACRONYM_LOOKS_LIKE_NAME",
+                "field": f"acronyms[{idx}]",
+                "current_value": f"{lang}: {value}",
+                "suggested_action": f"'{value}' looks like a name, not an abbreviation; move it to other_names",
+            })
+    return issues
 
 
 def check_intblock_includes_contract(

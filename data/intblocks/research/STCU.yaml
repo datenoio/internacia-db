@@ -45,6 +45,8 @@ includes:
   name: Canada
   type: country
   status: former_member
+  left: '2013-11-06'
+  note: Founding Party; withdrew from the STCU Agreement on 6 November 2013.
 - id: EU
   name: European Union
   type: organization
@@ -57,6 +59,12 @@ includes:
   name: Moldova
   type: country
   status: cooperating
+- id: SE
+  name: Sweden
+  type: country
+  status: former_member
+  left: '1998-11-26'
+  note: Founding Party; replaced by the European Union, which acceded to the Agreement on 26 November 1998.
 - id: UA
   name: Ukraine
   type: country
@@ -94,8 +102,12 @@ other_names:
 notes: Founding Parties were Ukraine, Canada, Sweden, and the United States. Canada withdrew 6 November
   2013; Sweden was replaced by the EU on 26 November 1998. Recipient/host states are not treaty
   Parties.
-last_verified: '2026-09-09'
+last_verified: '2026-12-12'
 provenance:
+- field: includes
+  source: "Science and Technology Center in Ukraine, About Us (Canada withdrew on 6 November 2013; the EU replaced Sweden on 26 November 1998)"
+  retrieved_at: '2026-12-12'
+  url: "https://www.stcu.int/weare/missionstatement/aboutus/"
 - field: includes
   source: Science and Technology Center in Ukraine
   retrieved_at: '2026-09-09'

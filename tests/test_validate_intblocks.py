@@ -8,6 +8,7 @@ import validate_intblocks as vi
 import yaml
 
 from internacia_builder import build as builder
+from internacia_builder.partial_dates import derived_columns
 from internacia_builder.paths import project_root
 from internacia_builder.validate import completeness as vc
 from internacia_builder.validate import cross_rules, intblock_rules, registry
@@ -73,7 +74,8 @@ def test_intblocks_schema_export_parity():
     """Every Arrow export field must be declared in the JSON Schema."""
     schema = json.loads((ROOT / "data" / "schemas" / "intblocks.schema.json").read_text(encoding="utf-8"))
     declared = set(schema["properties"])
-    export_fields = set(builder.get_intblocks_schema().names)
+    # Partial-date bounds columns are derived in the export, not authored in the source.
+    export_fields = set(builder.get_intblocks_schema().names) - set(derived_columns("intblocks"))
     missing = export_fields - declared
     assert not missing, f"exported intblock fields not declared in JSON Schema: {sorted(missing)}"
 

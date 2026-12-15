@@ -48,94 +48,117 @@ includes:
   name: "Albania"
   type: country
   status: member
+  joined: '2019-03-06'
 - id: AR
   name: "Argentina"
   type: country
   status: member
+  joined: '2017-09-28'
 - id: AZ
   name: "Azerbaijan"
   type: country
   status: member
+  joined: '2024-04-30'
 - id: BA
   name: "Bosnia and Herzegovina"
   type: country
   status: member
+  joined: '2024-02-20'
 - id: DZ
   name: "Algeria"
   type: country
   status: member
+  joined: '2016-12-05'
 - id: EG
   name: "Egypt, Arab Rep."
   type: country
   status: member
+  joined: '2018-05-03'
 - id: EU
   name: "European Union"
   type: organization
   status: member
+  joined: '2016-12-01'
 - id: GE
   name: "Georgia"
   type: country
   status: member
+  joined: '2019-11-09'
 - id: IL
   name: "Israel"
   type: country
   status: member
+  joined: '2017-11-22'
 - id: IQ
   name: "Iraq"
   type: country
   status: member
+  joined: '2026-08-08'
 - id: IR
   name: "Iran, Islamic Rep."
   type: country
   status: member
+  joined: '2018-10-24'
 - id: JO
   name: "Jordan"
   type: country
   status: member
+  joined: '2017-04-19'
 - id: LB
   name: "Lebanon"
   type: country
   status: member
+  joined: '2017-07-07'
 - id: LY
   name: "Libya"
   type: country
   status: member
+  joined: '2017-04-06'
 - id: MA
   name: "Morocco"
   type: country
   status: member
+  joined: '2016-12-23'
 - id: ME
   name: "Montenegro"
   type: country
   status: member
+  joined: '2017-07-21'
 - id: PK
   name: "Pakistan"
   type: country
   status: member
+  joined: '2026-05-14'
 - id: PS
   name: "West Bank and Gaza"
   type: country
   status: member
+  joined: '2017-04-09'
 - id: SA
   name: "Saudi Arabia"
   type: country
   status: member
+  joined: '2023-03-17'
 - id: TN
   name: "Tunisia"
   type: country
   status: member
+  joined: '2016-09-23'
 - id: TR
   name: "Türkiye"
   type: country
   status: member
+  joined: '2017-06-21'
 - id: UY
   name: "Uruguay"
   type: country
   status: member
+  joined: '2017-12-28'
 - id: UZ
   name: "Uzbekistan"
   type: country
   status: member
+  joined: '2021-08-31'
 description: >-
   Intergovernmental organization of olive oil and table olive producing and consuming countries.
   It sets trade standards and testing methods for olive oils, publishes market statistics and
@@ -172,8 +195,12 @@ notes: >-
   is IOOC, the acronym of its former name International Olive Oil Council, because IOC is the
   International Olympic Committee and COI is also taken. No `joined` dates are given because the
   organization works under successive agreements.
-last_verified: '2026-11-22'
+last_verified: '2026-12-10'
 provenance:
+- field: includes
+  source: "United Nations Treaty Collection, status of treaties deposited with the Secretary-General"
+  retrieved_at: "2026-12-10"
+  url: "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XIX-49&chapter=19&clang=_en"
 - field: includes
   source: "International Olive Council, Who we are (Members)"
   retrieved_at: '2026-11-22'

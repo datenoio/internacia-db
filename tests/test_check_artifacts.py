@@ -13,6 +13,7 @@ from typer.testing import CliRunner
 from internacia_builder import build as builder
 from internacia_builder.clean import clean_data
 from internacia_builder.contract import write_checksums, write_contract
+from internacia_builder.entity_names import build_entity_name_rows
 from internacia_builder.manifest import get_dataset_version
 from internacia_builder.paths import datasets_dir
 
@@ -66,7 +67,8 @@ def artifact_fixture(tmp_path_factory):
     source = {
         "countries": [{"code": "AA", "name": "Name with\na newline", "iso3code": "AAA"}],
         "intblocks": [{"id": "ORG", "name": "Organization", "notes": "curation only", "includes": [
-            {"id": "AA", "name": "Name", "type": "country", "status": "member"},
+            {"id": "AA", "name": "Name", "type": "country", "status": "member", "joined": "2000",
+             "prior_periods": [{"joined": "1990", "left": "1995-06", "note": "Left and came back."}]},
         ]}],
         "blocktypes": [{"id": "political", "name": "Political"}],
     }
@@ -100,10 +102,16 @@ def artifact_fixture(tmp_path_factory):
         builder.save_parquet(lite, out / f"{name}-lite.parquet")
         builder.save_json_array(source[name], out / f"{name}.json.zst")
     builder.save_memberships_csv(source["memberships"], out / "memberships.csv.zst")
+    prior = builder.build_membership_prior_period_rows(source["intblocks"])
+    prior_schema = cga.get_membership_prior_periods_schema()
+    builder.save_parquet(prior, out / "membership_prior_periods.parquet", prior_schema)
+    builder.save_memberships_csv(prior, out / "membership_prior_periods.csv.zst", prior_schema)
     for name in ("countries_aliases", "intblocks_aliases"):
         builder.save_aliases([], out, basename=name)
     builder.save_border_status([], out)
     builder.save_trade_agreements([], [], out)
+    entity_names = build_entity_name_rows(source["countries"], source["intblocks"], [], [], [])
+    builder.save_parquet(entity_names, out / "entity_names.parquet", cga.get_entity_names_schema())
     builder.create_duckdb_database(
         source["countries"], source["intblocks"], source["blocktypes"], out / "internacia.duckdb",
         cga.SCHEMAS["countries"](), cga.SCHEMAS["intblocks"](), cga.SCHEMAS["blocktypes"](), source["memberships"],
@@ -111,6 +119,8 @@ def artifact_fixture(tmp_path_factory):
             ("intblocks_aliases", [], cga.get_aliases_schema()),
             ("countries_aliases", [], cga.get_country_aliases_schema()),
             ("attribute_intblock_migrations", [], cga.get_attribute_migration_schema()),
+            ("membership_prior_periods", prior, prior_schema),
+            ("entity_names", entity_names, cga.get_entity_names_schema()),
         ],
     )
     for name, rows in source.items():
@@ -137,6 +147,9 @@ def test_complete_content_guard_accepts_declared_projections_and_multiline_csv(a
     ("lite", "countries-lite.parquet: content"),
     ("missing_file", "Missing, unreadable"),
     ("view", "current_memberships view: content"),
+    ("prior_period", "membership_prior_periods.duckdb: content"),
+    ("history_view", "membership_history view: content"),
+    ("entity_name", "entity_names.duckdb: content"),
 ])
 def test_content_guard_rejects_independent_corruption(artifact_fixture, tmp_path, mutation, expected):
     root = tmp_path / "copy"
@@ -148,6 +161,12 @@ def test_content_guard_rejects_independent_corruption(artifact_fixture, tmp_path
         "edge": "UPDATE memberships SET status = 'INVALID'",
         "meta_row": "DELETE FROM _meta WHERE dataset = 'blocktypes'",
         "view": "CREATE OR REPLACE VIEW current_memberships AS SELECT * FROM memberships WHERE false",
+        "prior_period": "UPDATE membership_prior_periods SET \"left\" = '1996'",
+        "history_view": (
+            "CREATE OR REPLACE VIEW membership_history AS "
+            "SELECT *, CAST(1 AS BIGINT) AS period, true AS is_latest FROM membership_periods"
+        ),
+        "entity_name": "UPDATE entity_names SET name = 'corrupt'",
     }
     if mutation in queries:
         with duckdb.connect(str(out / "internacia.duckdb")) as con:

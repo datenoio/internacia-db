@@ -421,7 +421,7 @@ memberships |>
 
 ```r
 memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   select(country_code, status) |>
   arrange(country_code) |>
   collect()
@@ -533,7 +533,7 @@ the id now lives in the trade agreements registry, not in `intblocks`.
 
 ```r
 eu_codes <- memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   select(country_code) |>
   collect()
 
@@ -556,7 +556,7 @@ nato <- memberships |>
   collect()
 
 eu <- memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   select(country_code) |>
   collect()
 
@@ -647,7 +647,7 @@ nato <- memberships |>
   collect()
 
 eu <- memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   select(country_code) |>
   collect()
 
@@ -670,7 +670,7 @@ aggregate with the same roster):
 
 ```r
 eu <- memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   select(country_code) |>
   collect()
 
@@ -701,7 +701,7 @@ nato <- memberships |>
   pull(country_code)
 
 eu <- memberships |>
-  filter(intblock_id == "EU") |>
+  filter(intblock_id == "EU", coalesce(status, "member") != "former_member") |>
   collect() |>
   pull(country_code)
 

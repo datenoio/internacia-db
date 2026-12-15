@@ -85,6 +85,11 @@ window. New or changed intblocks must carry `last_verified`, and roster changes 
 The never-verified and overdue counts are in `dataquality/last_verified_kpi.json`, the CI job
 summary, and `scripts/last_verified_report.py`.
 
+`scripts/country_coverage_report.py` reads the built DuckDB file and reports, per country, its
+memberships, the share with a `joined` date and the agreements it is a direct party to. Its
+summary is in the CI job summary; the baseline and targets are in
+[data-quality-roadmap.md](data-quality-roadmap.md).
+
 ## Governance
 
 - OpenSpec (`openspec/`) for schema and breaking export changes. After a change
