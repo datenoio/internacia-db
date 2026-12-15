@@ -81,7 +81,7 @@ The change was drafted on a pre-3.0.0 snapshot (backup branch `manus/crosswalk-w
 - [x] 5A.2 Extend v3.0.0's shared `check_intblock_scope_category` to six values plus the `wbgroup` rule; keep the coverage ratchet at `max_missing_formal: 0` and remove the `MSF`/`CANTO` exception
 - [x] 5A.3 Add `reason: retired` (no `target`) to alias validation and export, and record `TELESUR` as retired since 3.1.0 (decision D5)
 - [x] 5A.4 Rebuild exports (1275 intblocks, 59,496 membership rows) and refresh documented counts and query expectations
-- [ ] 5A.5 Release as 3.1.0 under the open-enum policy (D4) after maintainer review
+- [x] 5A.5 Release as 3.1.0 under the open-enum policy (D4) after maintainer review. Released in v3.1.0 on 2026-10-22.
 
 ## 6. Follow-up boundary
 

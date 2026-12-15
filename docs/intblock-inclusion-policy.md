@@ -50,7 +50,7 @@ partial-scope agreements) is a separate record; an accession or withdrawal is pa
 An early harvest arrangement under an agreement that has a record is one of its
 instruments; a record whose only signed instrument is an early harvest arrangement
 describes that arrangement until the full agreement is signed
-([OpenSpec change](../openspec/changes/add-trade-agreement-instruments/design.md)). Bilateral schedules inside a plurilateral agreement are part of it
+([OpenSpec change](../openspec/changes/archive/2026-12-15-add-trade-agreement-instruments/design.md)). Bilateral schedules inside a plurilateral agreement are part of it
 (`USCR` merged into `CAFTADR`). UK continuity copies of EU agreements are separate legal
 instruments and get their own registry records. Constitutive instruments of an IGO
 already recorded (`EU`, `CCASG`) are not registry records of their own unless they are

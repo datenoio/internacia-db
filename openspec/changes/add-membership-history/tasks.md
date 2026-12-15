@@ -1,6 +1,6 @@
 ## 1. Preconditions
 
-- [ ] 1.1 Wait for `add-point-in-time-memberships` to merge; if it is archived first, rewrite the `memberships_as_of` delta in `specs/dataset-release/spec.md` as a MODIFIED copy of the archived requirement (implementation is stacked on its branch until then)
+- [x] 1.1 Wait for `add-point-in-time-memberships` to merge; if it is archived first, rewrite the `memberships_as_of` delta in `specs/dataset-release/spec.md` as a MODIFIED copy of the archived requirement (implementation is stacked on its branch until then) It merged in PR 289 on 2026-12-14 and is not archived yet.
 - [ ] 1.2 Re-measure the re-admission counts on the then-current build and update `proposal.md`
 
 ## 2. Schema and validation

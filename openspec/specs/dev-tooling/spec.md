@@ -160,3 +160,41 @@ The test suite SHALL verify that all committed export formats agree on row count
 - **WHEN** the manifest consistency test runs
 - **THEN** each manifest `row_count` equals the number of exported rows for that dataset
 
+### Requirement: Country coverage report
+
+The repository SHALL provide `scripts/country_coverage_report.py`, which reads the built DuckDB file and reports for each ISO 3166-1 country its current intblock memberships, its memberships in blocs of at most 25 country members, the number of memberships with a `joined` date, and the agreements it is a direct party to: trade agreements, bilateral trade agreements, `trade_relations`, `framework` and `investment` records, and how many trade and investment records have `verification: official`. The report SHALL also give dataset metrics: the share of memberships with `joined` overall, in blocs of more than 120 members and in blocs of up to 60 members, the number of blocs with no dated membership, the shares of `investment` and `fta` records with `verification: official`, the share of `fta` records with `signed`, the number of countries party to 15 or more `trade_relations` records, and the share of trade agreement records other than `investment` and `trade_relations` with a `wikidata_id`. With `--markdown` the script SHALL print these metrics and the UN member states with the lowest values, and pull request CI SHALL append that summary to the job summary. The report SHALL be advisory: no value SHALL fail the script or a CI step.
+
+#### Scenario: Report on a build
+
+- **WHEN** `python scripts/country_coverage_report.py` runs after a build
+- **THEN** it prints JSON with the dataset metrics and one row for each ISO 3166-1 country, and exits 0
+
+#### Scenario: Summary in CI
+
+- **WHEN** pull request CI runs the full validation job
+- **THEN** the job summary contains the Markdown country coverage summary
+
+#### Scenario: No build
+
+- **WHEN** the script runs and the DuckDB file does not exist
+- **THEN** it names the missing file and the build command on standard error and exits 2
+
+#### Scenario: Low coverage does not fail CI
+
+- **WHEN** a pull request lowers a coverage value
+- **THEN** the summary shows the new value and the step still exits 0
+
+### Requirement: Validator warnings gate CI
+
+Pull request CI SHALL run `validate_countries.py` and `validate_intblocks.py` with `--fail-on-warning`, so any validator warning fails the run. Warnings from dated rules, which compare a recorded date with the current date (`last_verified` age, provenance age, border status age), SHALL be reported and counted but SHALL NOT fail `--fail-on-warning`.
+
+#### Scenario: New warning fails CI
+
+- **WHEN** a pull request introduces a record that raises a validator warning from a rule that is not dated
+- **THEN** the validation step in CI fails
+
+#### Scenario: Ageing dates do not fail CI
+
+- **WHEN** a recorded `last_verified` or provenance date passes its configured maximum age while the data is unchanged
+- **THEN** the validator reports the staleness warning and still exits 0 under `--fail-on-warning`
+

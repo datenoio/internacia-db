@@ -6,14 +6,14 @@
 ## 1. Schema and validation
 
 - [x] 1.1 Add `investment` to `agreement_type` in `data/schemas/trade_agreements.schema.json`, describe it, and change the `services` description to "services only"
-- [ ] 1.2 Add the optional integer field `unctad_iia_id`, its uniqueness rule, and extend the `verification: catalogue` description to the UNCTAD IIA Navigator (deferred to the UNCTAD walk, task 7.4: no record has an UNCTAD id yet)
+- [x] 1.2 Add the optional integer field `unctad_iia_id`, its uniqueness rule, and extend the `verification: catalogue` description to the UNCTAD IIA Navigator (deferred to the UNCTAD walk, task 7.4; done there by `add-unctad-bit-walk`)
 - [x] 1.3 Validator rule `TRADE_AGREEMENT_ID_SUFFIX`: an unlinked `investment` record's id ends in `-BIT` or `-BIT-YYYY`, and an id with that suffix has `agreement_type: investment`
 - [x] 1.4 Tests for the new rule in `tests/test_trade_agreements.py`
-- [ ] 1.5 After `add-trade-agreements-registry` is archived into `openspec/specs/trade-agreements/spec.md`, fold the `investment` value into the "Trade agreement source records" requirement with a MODIFIED delta
+- [x] 1.5 After `add-trade-agreements-registry` is archived into `openspec/specs/trade-agreements/spec.md`, fold the `investment` value into the "Trade agreement source records" requirement with a MODIFIED delta. The archived requirement already lists `investment`.
 
 ## 2. Build and export
 
-- [ ] 2.1 Export `unctad_iia_id` in `trade_agreements` (Parquet, JSONL, DuckDB) and add it to `contract.json` and `datapackage.json` (with task 1.2)
+- [x] 2.1 Export `unctad_iia_id` in `trade_agreements` (Parquet, JSONL, DuckDB) and add it to `contract.json` and `datapackage.json` (with task 1.2) Done by `add-unctad-bit-walk`.
 - [x] 2.2 `contract.json` lists `investment` in the open `agreement_type` enum; the data dictionary needed no change
 
 ## 3. Bloc and plurilateral records
@@ -58,7 +58,7 @@
 
 ## 7. Follow-up changes (not in this change)
 
-- [ ] 7.1 US BITs from `trade.gov/bilateral-investment-treaties` (41 treaties)
+- [x] 7.1 US BITs from `trade.gov/bilateral-investment-treaties` (41 treaties). All 41 are `official` records; `add-unctad-bit-walk` gave them `unctad_iia_id`.
 - [ ] 7.2 Australian investment treaties from the DFAT Australian Treaties Database
-- [ ] 7.3 EU and EFTA investment protection agreements
-- [ ] 7.4 UNCTAD IIA Navigator catalogue walk, once an export can be obtained without bypassing the site's bot challenge
+- [ ] 7.3 EU and EFTA investment protection agreements. The EU part is done (`EUSG-BIT`, `EUVN-BIT`, `EUMM-BIT`, all `official`); EFTA is not checked.
+- [x] 7.4 UNCTAD IIA Navigator catalogue walk, once an export can be obtained without bypassing the site's bot challenge. Done by `add-unctad-bit-walk` from Wayback Machine captures (3,367 records).
