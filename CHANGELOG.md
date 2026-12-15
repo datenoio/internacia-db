@@ -7,6 +7,696 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-15
+
+### Added
+
+- `entity_names` table (`entity_names.parquet` and a table in `internacia.duckdb`): one row per
+  name of every country, intblock and trade agreement, with `entity_kind`, `entity_id`, `name`,
+  `lang`, `name_type` and `source_field`. It flattens `name`, `official_name`, `other_names`,
+  `common_names`, `native_names`, `demonyms` and `acronyms`, and adds retired ids from the alias
+  files as `former_id` rows (`renamed` and `merged` only), so entity linking needs one query.
+  `lang` is the value's own language code in BCP 47 case, or `und` when the source has none.
+  Listed in `contract.json` (open enums `entity_kind`, `name_type`, `source_field`) and
+  `datapackage.json`; checked by `check_generated_artifacts.py`. Recipe: "Look up an entity by
+  any name" in `docs/query-examples.md`.
+- `CNEG`, the China–Egypt Framework Agreement on Economic Partnership for Shared Development
+  (`framework`), signed in Beijing on 2024-12-04 and in force on signature (Article 7), from
+  the text MOFCOM publishes; MOFCOM's 2025 country guide for Egypt also dates it to December
+  2024. It is one of the China–Africa framework agreements that the 2026-11-23 walk could
+  not name.
+- Six China trade relations agreements that the PRC Ministry of Foreign Affairs treaty database
+  walk had held, now that a partner government's own source gives their status
+  (`scripts/oneoff/apply_china_held_trade_relations.py`), `verification: official`: Japan 1974
+  (`CNJP-TRA`, in force in the National Diet Library's Japanese Law Index, UNTS I-14708), Republic
+  of Korea 1992 (`CNKR-TRA`, in force in the Korean treaty database, UNTS I-30363), Viet Nam 1991
+  (`CNVN-TRA`, in force in the Vietnamese treaty database), New Zealand 1973 (`CNNZ-TRA`, in force
+  in New Zealand Treaties Online as last captured in 2023, UNTS I-15831), Argentina 1977
+  (`ARCN-TRA`, in force in Argentina's treaty library) and Bangladesh 1977 (`BDCN-TRA`, terminated
+  on 1 January 1980 by the 1980 long-term trade agreement). The agreements still held, among them China-Iran 1991 (approved
+  by the Majlis in 1993, entry into force not found) and Montenegro 2006 (in force, date not
+  found), are listed with the sources checked in `docs/intblock-sources.md`.
+- 68 China trade relations agreements from the PRC Ministry of Foreign Affairs treaty database
+  (`scripts/oneoff/apply_china_mfa_trade_relations.py`), `verification: official`, with the
+  Chinese title, the database page and the scanned text. 53 are in force: 48 that a Ministry of
+  Commerce country guide names, the 1985 EEC-China agreement (`EUCN-TRA-1985`, from EUR-Lex),
+  Indonesia 1990, and three concluded since 2000. 15 earlier agreements are superseded or
+  terminated on the date that a later agreement's text gives (`CNNP-TRA-1968` and
+  `CNNP-TRA-1974` before `CNNP-TRA-1981`, `EUCN-TRA` before `EUCN-TRA-1985`). Agreements without
+  an entry-into-force date or a confirmed status, among them China-Iran 1973 and 1991, are listed
+  as held in `docs/intblock-sources.md`.
+- `scripts/country_coverage_report.py` reads the built DuckDB file and reports, per country, its
+  current intblock memberships, those in blocs of at most 25 members, the share with a `joined`
+  date, and the agreements it is a direct party to (trade, bilateral, `trade_relations`,
+  `framework`, `investment`, and how many are `verification: official`). `--markdown` prints a
+  summary with dataset metrics, which pull request CI adds to the job summary. The report is
+  advisory and fails no check.
+- `docs/data-quality-roadmap.md`: a per-country baseline of bloc and trade agreement coverage and
+  a staged plan with target metrics.
+- `joined` dates on 8,019 roster entries, read from 2026-12-10 to 2026-12-14:
+  - `UNGA` and `ICJ`: the Date of Admission on the UN Member States page (every Member is a
+    member of the General Assembly and a party to the Statute of the Court);
+  - `NPT`, `BWC` and `OUTERTREATY`: the earliest deposit of an instrument of ratification,
+    accession or succession with any of the three depositary governments, from the UNODA
+    Treaties Database (the DPRK keeps its `former_member` entry on `NPT`);
+  - `WIPO`: the date the WIPO Convention entered into force for each Member (WIPO Lex);
+  - `IMF`: the effective date of membership from the IMF's list of members' date of entry
+    (for Poland and Indonesia, the date of readmission);
+  - `ICAO`: the deposit of the instrument of ratification of, or notification of adherence to,
+    the Chicago Convention, from ICAO's list of parties;
+  - `OPCW`: the date the Chemical Weapons Convention entered into force for the state, from the
+    OPCW Member State pages;
+  - `ISA_SEABED` and `ITLOS`: the deposit dates for the Convention on the Law of the Sea from the
+    UN Treaty Collection, the same as on `UNCLOS` (every State Party is a member of the Authority
+    and bound by the Statute of the Tribunal);
+  - `WHO`: the acceptance of the Constitution, or its definitive signature, from the UN Treaty
+    Collection (the United States, Argentina and Yemen are held without a date; Saint Vincent and
+    the Grenadines and Niue keep the WHO Basic Documents dates, one day off the UNTC table);
+  - `UNWTO`: the admission year from the UN Tourism Member States page;
+  - `CITES`, `RAMSAR` and `CMS`: the deposit of the instrument; `PCA`: the earlier entry into
+    force of the 1899 and 1907 Conventions; `UNESCO`, `WMO`, `IRENA`, `ITSO` and `IOM`: the entry
+    into force for the state; all from the party tables of the Treaty Database of the
+    Netherlands. A few members those tables lack or date from an earlier membership stay
+    without a date;
+  - `WCO`: the date of membership from the WCO's list of Members; `HCCN`: the date the
+    membership took effect, from the HCCH status table of the Statute;
+  - `IOPCFUNDS` and `EUTELSAT`: the entry into force for the state; `BERNECONVENTION`, `OPENSKY`
+    and `IWC`: the deposit of the instrument; all from the Treaty Database of the Netherlands
+    (Montenegro on `EUTELSAT` has no row there and stays without a date);
+  - `ATS`, `PELINDABA`, `SEABEDTREATY` and `OPANAL` (the Treaty of Tlatelolco): the earliest deposit
+    of an instrument of ratification, accession or succession, from the UNODA Treaties Database
+    (the Sahrawi Republic on `PELINDABA` is not listed there and stays without a date);
+  - `ECHR`, `EUROCONTROL`, `UNIDROIT`, `IADB`, `EMBL`, `IEA`, `OTIF`, `ESA`, `EFI` and `ICMP`: the
+    entry into force for the state, from the Treaty Database of the Netherlands (the Czech Republic
+    and Italy on `EMBL`, Greece and Luxembourg on `ESA` and Norway on `IEA` stay without a date);
+  - `PACE`: the date of membership of the Council of Europe (`COE`); `EIB` and `CJEU`: the date of
+    membership of the European Union (`EU`);
+  - `ACTHPR` and `AFREC`: the deposit of the instrument of ratification of the Protocol establishing
+    the African Court on Human and Peoples' Rights and of the Convention of the African Energy
+    Commission with the African Union Commission, or the treaty's entry into force for the states
+    that deposited earlier, from the African Union status lists;
+  - `RESCUEAGREEMENT` and `LIABILITYCONVENTION`: the deposit of the instrument of ratification or
+    accession, from the Treaty Database of the Netherlands (Georgia, Panama and Slovakia on the
+    Rescue Agreement, and Bahrain, Colombia, Lithuania and Portugal on the Liability Convention,
+    have no row there and stay without a date);
+  - `ESM`, `ACS`, `CEB`, `CIEC`, `IHO`, `OIV`, `EPPO`, `EBRD`, `IDEA`, `IDLO`, `IIR` and `ICSG`:
+    the deposit of the instrument of ratification, acceptance or accession; `IALA`: the entry into
+    force of its Convention for the state (22 August 2024 for the first parties); all from the
+    Treaty Database of the Netherlands. Its tables lag behind several organizations' lists, so
+    many members stay without a date: 42 on `EBRD`, 19 on `IHO`, 17 on `EPPO`, 23 on `IIR`, 14
+    on `IDLO`, 13 on `IDEA`, 6 on `ICSG`, 5 on `OIV` and 3 on `CEB`;
+  - `PAP`: the deposit of the instrument of ratification of the 2001 Protocol on the Pan-African
+    Parliament, or its entry into force (14 December 2003) for the states that deposited earlier,
+    from the African Union status list (the Democratic Republic of the Congo, Eritrea, Guinea and
+    Somalia have not ratified it and stay without a date);
+  - `COPUOS`: the year the state first appears on UNOOSA's table of the Committee's membership
+    (year only; the Czech Republic, which took Czechoslovakia's seat, stays without one);
+  - `PFP`: the date the state signed the Partnership for Peace Framework Document, from NATO's
+    list of signatories, also on the former members Finland and Sweden (Malta, which suspended its
+    participation from 1996 to 2008, stays without a date);
+  - `AIIB`: the date of membership on the Bank's list of members (its five prospective members
+    and Benin stay without a date);
+  - `OSCE`: the "Participating since" year on the OSCE's page of each participating State
+    (Serbia, given 1973 although the Federal Republic of Yugoslavia was suspended from 1992 to
+    2000, stays without a year);
+  - from the party tables of the Treaty Database of the Netherlands: `IPPC` (172, the territories
+    on the record and the states the table lacks stay without a date), `OIML` (55 Member States),
+    `AFDF` (25 State Participants) and, as the date the agreement entered into force for the
+    member, `EULACFOUNDATION` (50 members that have ratified), `RECAAP` (19 parties) and `ACWL`
+    (the 31 members the record gave no accession month, original Members from 15 July 2001);
+  - `NWFZ`: the deposit of the instrument of ratification of, or accession to, the treaty of the
+    state's zone, from the UNODA Treaties Database (Pelindaba signatories that have not ratified,
+    the Sahrawi Republic and Mongolia stay without a date);
+  - `ISBD`: the date, month or year of joining given on the member's page of the IsDB site (27
+    of 57 members; the other pages give none);
+  - `NSG`: the year of adherence on the NSG's list of Participating Governments (5 March 1993 for
+    Czechia and Slovakia);
+  - `SELA`: the membership date on SELA's Member States page, also on Jamaica, which the record
+    has as a former member;
+  - `SKAO`: the date the Convention entered into force for the state, from the Treaty Database of
+    the Netherlands;
+  - `SCAR`: the start of the current, unbroken membership, associate or full, from SCAR's table of
+    Members;
+  - `WOAH`, `ICCROM` and `FAO`: the date the 1924 International Agreement, the ICCROM Statutes
+    or the FAO Constitution entered into force for the member, from the scope tables of the Swiss
+    Classified Compilation (Fedlex); for China, Poland and Hungary, which left FAO and returned,
+    the date of return;
+  - `ECT`: the date the Energy Charter Treaty entered into force for the Contracting Party, from
+    the Swiss scope table of 2 October 2025 (of 18 September 2006 for the former Contracting
+    Parties);
+  - `IACA`: the deposit of the instrument of ratification or accession with Austria, from the
+    Austrian Federal Law Gazette;
+  - `ARTEMISACCORDS`: the date of signature, from NASA's list of the signatories by date;
+  - `EITI`: the date the EITI Board admitted the implementing country (its latest admission),
+    from the country pages;
+  - `BIPM`: the latest accession to the Metre Convention, or for Associates the date they became
+    Associates of the CGPM, from the BIPM's country pages;
+  - `EHEA`, `COST` and `AALCO`: the year of entry into the Bologna Process, of COST membership
+    and of joining the AALCO, from the EHEA and COST member pages and the AALCO's list of members;
+  - `OECDAIPRINCIPLES`: the date of adoption, 22 May 2019, for the countries that were OECD
+    Members then (Members adhere by adoption), from the OECD Legal Instruments database;
+  - `IOR-ARC`: the year of membership of each Member State, from the IORA Member States page;
+  - `IUCN`: the year the state became an IUCN State Member, from the IUCN Members Directory (89
+    of the 198 countries on the roster; the others have no State Member).
+
+  The reviewed values are in `data/schemas/includes_joined_depositaries.yaml` (written by
+  `scripts/oneoff/apply_depositary_dates.py`).
+
+- Roster entries from the Treaty Database of the Netherlands: Guinea-Bissau on `CITES`
+  (accession 1990), Somalia on `PCA` (2026), Madagascar and the Syrian Arab Republic on `IRENA`
+  (2026). Argentina's withdrawal from IRENA, in effect on 31 December 2026, is noted on its entry.
+- Roster entries: the Solomon Islands on `IOPCFUNDS` (1992 Fund Convention in force on 27 November
+  2026), Türkiye on `IWC` (adherence of 30 December 2025), Indonesia and Qatar on `HCCN` (members
+  since 11 August and 17 September 2026), Moldova on `OTIF` (accession in effect on 1 September
+  2024).
+- Roster entries on `IALA`: Azerbaijan, Brunei, Cameroon, Ecuador, Estonia, Kuwait, Libya and
+  Vanuatu, parties to the Convention on the International Organization for Marine Aids to
+  Navigation since January to June 2026 (`membership_count` 50).
+- Roster entries on `ACWL`: Fiji and Tonga, which acceded on 31 August and 21 October 2026
+  (`membership_count` 61).
+- `ECT` roster from the Swiss scope table of 2 October 2025 and the withdrawals published in the
+  Swiss Official Compilation: Afghanistan, Austria, Belgium, Bulgaria, Finland, Ireland, Jordan,
+  Montenegro and Yemen added as Contracting Parties; Italy, France, Germany, Poland, Luxembourg,
+  Slovenia, Portugal, Spain, the United Kingdom, the Netherlands, Denmark and Lithuania are former
+  members, with `left` the date their withdrawal took effect (2016 to 8 August 2026).
+- `ARTEMISACCORDS` roster: Türkiye, Djibouti, Albania, Croatia, Côte d'Ivoire, San Marino,
+  Uzbekistan and Vietnam, which signed from 31 August to 28 October 2026 (78 signatories).
+- `EITI`: Burkina Faso, which withdrew on 3 December 2026, is a former member.
+- Roster entry on `NWFZ`: Timor-Leste, which acceded to the Treaty of Bangkok on 25 October 2025
+  (`membership_count` 118).
+- `left` dates for former members that had none: `G5SAHEL` (Mali 2022-05-15, Burkina Faso
+  and Niger 2023-11-29), `WARSAWPACT` (Albania 1968-09-13), `MNNA` (Afghanistan 2022-09-23),
+  `IBEC` (Czech Republic, Poland, Romania; Slovakia added as a former member), `ISTC`
+  (Russia, 2015-07), `G-77` (Mexico, 1994), `JINR` (Czech Republic, 2023-01-01) and `STCU` (Canada,
+  2013-11-06; Sweden added as a former member, 1998-11-26).
+- Report-only quality rule `acronym form` in `analyze-quality`: `ACRONYM_SCRIPT_MISMATCH`
+  flags an intblock acronym written in a script its `lang` does not use, and
+  `ACRONYM_LOOKS_LIKE_NAME` flags one shaped like a full name. It does not run in the
+  validators (OpenSpec change `add-acronym-form-advisory`).
+- `LDC` (UN least developed countries) records every country that has left the category. Seven
+  `former_member` entries are added, each with its inclusion year and graduation date: Botswana
+  (1994-12-19), Cabo Verde (2007-12-20), Maldives (2011-01-01), Samoa (2014-01-01), Equatorial
+  Guinea (2017-06-04), Vanuatu (2020-12-04) and Sao Tome and Principe (2024-12-13). They join
+  Bhutan and Lao PDR. Dates and General Assembly resolutions come from the UN DESA country
+  profiles, checked on 2026-12-11. The 43 current members are unchanged.
+- Membership history across re-admissions (OpenSpec `add-membership-history`). An include may
+  list `prior_periods`, the membership periods before its latest one (`joined`, `left`,
+  `note`); the include's own `joined`, `left` and `status` stay the latest period.
+- `membership_prior_periods` table (Parquet, DuckDB, `membership_prior_periods.csv.zst`): one
+  row per earlier period, with `period` (1 for the earliest) and the partial-date bounds.
+- `membership_history` view: one row per membership period, the `membership_periods` columns
+  plus `period` and `is_latest`. Prior periods are `former_member` rows ending at `left`.
+- Validator rule `PRIOR_PERIOD_ORDER` (error): prior periods need `left`, must be oldest first
+  without overlaps, and must end before the include's `joined`, which is then required.
+- `prior_periods` for 33 re-admitted members whose notes described a re-admission, checked on
+  2026-12-14: `ILO` (20 states), `IAEA` (`HN`, `KH`, `NI`), `OPEC` (`EC`, `GA`), `UNASUR`
+  (`AR`, `BR`, `CO`), `CSTO`/`UZ`, `EITI`/`SB`, `NASCO`/`IS`, `SPRFMO`/`BZ` and `UNIDO`/`GB`.
+  `memberships_as_of` now returns these states for dates inside their first period and
+  nothing for the gap.
+- `prior_periods` from the end notes of UN Treaty Collection status pages (158 treaties
+  linked from records, read on 2026-12-14): `UNIDO`/`AU` (1985 to 1988), `SINGLECONVENTION`/`BO`
+  (1976 to 2012), `UNCCD`/`CA` (1995 to 2014), `PARISAGREEMENT`/`US` (2016 to 2020),
+  `ICCPROP1`/`TT` (1980 to 1998) and, where the new instrument was deposited before the
+  denunciation took effect, `ICCPROP1`/`GY` and `UNCAC`/`BT` (the first period ends at the new
+  deposit).
+- Point-in-time membership queries (OpenSpec `add-point-in-time-memberships`). The
+  `memberships_as_of(d, include_uncertain := false)` table macro returns the membership
+  edges in effect on a date. Each row has `as_of_certainty`: `stated`, `inferred` (a
+  founding member dated by the organization's `founded`), `partial` or `unknown`. By default
+  only `stated` and `inferred` rows are returned; for example, it gives 16 NATO members on
+  1990-01-01.
+- `membership_periods` view: each membership edge with its effective start and end bounds and
+  where they come from. Use it instead of the macro when `internacia.duckdb` is attached under
+  another name.
+- DATE bounds for partial dates: `<field>_earliest`, `<field>_latest` and `<field>_precision`
+  (`day`, `month`, `year`, `range`) for `memberships.joined`/`left`,
+  `intblocks.founded`/`dissolved`, `trade_agreements.signed`/`in_force`/
+  `provisional_application`/`ended` and `trade_agreement_parties.joined`/`left`. They come
+  after the existing columns, in Parquet, DuckDB and `memberships.csv`. The string columns
+  are unchanged.
+- Scalar macros `partial_date_earliest(s)`, `partial_date_latest(s)` and
+  `partial_date_precision(s)` for any other date column.
+- `contract.json` lists the macros under `macros[]`. The logical type grammar is now
+  `internacia-logical-types/2`, which adds `date`; existing type strings and `schema_hash`
+  values of tables without dates are unchanged.
+- Validation rule `PARTIAL_DATE_FORMAT` (error): every source date must be a real calendar
+  date written as `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, in intblocks, trade agreements and
+  `border_status`.
+- `EU`: the United Kingdom as a `former_member`, from `1973-01-01` (the 1972 accession treaty
+  entered into force) to `2020-02-01` (the Withdrawal Agreement entered into force; the UK was
+  a member until 31 January 2020). Dates are from EUR-Lex.
+- `COMMONWEALTH`: Zimbabwe as a `former_member`, from `1980-04-18` to `2003-12-07`, when it
+  withdrew with immediate effect after the Abuja CHOGM.
+- `joined` dates on 3,562 roster entries of 21 treaties deposited with the UN Secretary-General,
+  read on 2026-12-10 from the participant tables of the UN Treaty Collection status pages:
+  `VIENNACONVENTION`, `MONTREALPROTOCOL`, `BASEL`, `UNFCCC`, `KYOTOPROTOCOL`, `PARISAGREEMENT`,
+  `CBD`, `CARTAGENAPROTOCOL`, `NAGOYAPROTOCOL`, `UNCCD`, `PIC`, `POPS`, `UNCLOS`, `CWC`,
+  `APMINEBANCONVENTION`, `ATT`, `CCM`, `BBNJ`, `REGISTRATIONCONVENTION`, `IFAD` and `IMO`. The
+  date is the deposit of the instrument of ratification, acceptance, approval, accession, formal
+  confirmation or succession. The reviewed values are in `data/schemas/includes_joined_untc.yaml`
+  (written by `scripts/oneoff/apply_untc_status_dates.py`).
+- `joined` dates on 372 more entries from the same source: `TPNW`, `COMMONFUND` (including its eight
+  regional organization members), `ITTO`, `OIS`, `IGC` and `IOOC`. For the commodity agreements that
+  can be applied provisionally (`ITTO`, `OIS`, `IGC`, `IOOC`), the date is the earlier of the
+  notification of provisional application and the definitive instrument. Senegal on `IGC` has no
+  row in the table and stays without a date.
+- `joined` dates on 222 more entries, read on 2026-12-11 from the same source: `AFDB` (the Khartoum
+  Agreement for the regional members, the Agreement as amended for the non-regional members),
+  `ADB`, `CDB`, `SOUTHCENTRE` and `AIBD`. Members with no row in the tables stay without a date:
+  Eritrea and the United Arab Emirates on `AFDB`, the 20 members of `ADB` admitted from 1991 on
+  and Taipei,China, Anguilla on `CDB`, and the 14 states that the South Centre lists as Members
+  although they only signed its Agreement. On `ADB`, the recorded years of Israel and Niue became
+  full dates.
+- `joined` dates on the 28 parties to the Agreement on the establishment of the International
+  Vaccine Institute (`IVI`, IX-3), read on 2026-12-11. The 16 states that only signed it, and the
+  World Health Organization, stay without a date.
+- Parties that the status tables list and the records lacked: 22 on `BBNJ` (new ratifications in
+  2026), 7 on `CBD`, 5 on `PARISAGREEMENT`, 4 on `KYOTOPROTOCOL`, 2 on `NAGOYAPROTOCOL`, and 1 each
+  on `MONTREALPROTOCOL`, `CARTAGENAPROTOCOL` and `PIC`. They include the Cook Islands, Niue,
+  Guinea-Bissau, the State of Palestine and the Holy See, and the European Union on
+  `KYOTOPROTOCOL` and `CBD`.
+- Former parties with `joined` and `left`: Canada on `KYOTOPROTOCOL` (withdrawal in effect on
+  2012-12-15) and Australia on `IFAD` (2007-07-31).
+- `validate_countries.py` and `validate_intblocks.py` fail on a mapping key that a YAML source
+  file repeats, at any depth, in countries, intblocks and trade agreements
+  (`DUPLICATE_YAML_KEY`, CRITICAL in `analyze-quality`). YAML keeps only the last value, so the
+  first was lost without an error. A `git merge` can produce such a file without a conflict
+  marker, for example when two branches each add a `links:` block. The new
+  `internacia_builder.yaml_io.load_with_duplicate_keys` loads like `safe_load` and also returns
+  the repeated keys with their line numbers.
+
+### Changed
+
+- The build writes into a fresh `.staging-*` folder inside the output directory and moves
+  the files into place only when it succeeds. `SHA256SUMS` and the manifests now list only
+  the files of that build, not files left from an earlier build, other formats or the
+  operating system (`.DS_Store`). A failed build leaves the previous output in place.
+- The build loads `data/countries/` with the validator's pattern (`*.yaml`, not recursive),
+  so it cannot export a country file the validator never checked.
+- Archived nine completed OpenSpec changes: `add-desta-catalogue-links`,
+  `add-dta-catalogue-links`, `add-edit-catalogue-links`, `add-gptad-catalogue-links`,
+  `add-investment-and-trade-relations-types`, `add-suspended-trade-agreement-status`,
+  `add-trade-agreement-provisional-application`, `add-trade-relations-walk` and
+  `add-unctad-bit-walk`.
+- The 19 China–Africa framework agreements on economic partnership for shared development
+  signed around the FOCAC Beijing Summit (`BICN`, `CDCN`, `CFCN`, `CICN`, `CNDJ`, `CNET`,
+  `CNGQ`, `CNGW`, `CNKM`, `CNLR`, `CNLY`, `CNMG`, `CNMR`, `CNSL`, `CNSS`, `CNST`, `CNTD`,
+  `CNUG`, `CNZW`) now carry the exact date of signature from their texts (Zimbabwe
+  2024-09-03, Ethiopia 2024-09-05, the others 2024-09-06), the official Chinese title and
+  links to the Chinese and partner-language texts. 18 are `in_force` from signature, as
+  Article 7 (Article 9 for Djibouti) provides; `CNZW` stays `signed` because its text makes
+  entry into force subject to domestic laws and procedures. The notes of the early harvest
+  records `CGCN`, `CNSC` and `CNGA` now date their framework agreements to 2024-09-06.
+- `AOCN` (China–Angola framework agreement) is dated 2025-06-11, signed in Changsha, from a
+  press note of the Angolan Ministry of External Relations; it stays `signed`. `CNZA` adds the
+  South African title, Framework Agreement on Economic Partnership for Shared Prosperity, and
+  its acronym CAEPA.
+- `AUCN-TRA`, `CHCN-TRA` and `CNUS-TRA` gain their Chinese title and the treaty database's page
+  and text.
+- Wikidata enrichment (`scripts/enrich_intblocks.py`) takes an alias written without
+  letter case (Chinese, Arabic) as an acronym only up to four characters; longer ones
+  are names.
+- LDC-only preference schemes in `data/trade_agreements/` now date the end of LDC treatment for
+  countries that left the UN least developed countries category, from each grantor's own legal
+  acts, checked on 2026-12-11. New or corrected `left` dates, each cited in a party `note` and in
+  `provenance`:
+  - `CA-GSP-LDCT`: Cabo Verde, Samoa, Vanuatu and Tuvalu 2025-01-01 (SOR/2023-208).
+  - `CH-GSP-LDC`: Equatorial Guinea, Samoa and Vanuatu 2026-04-01 (AS 2025 93 and 251).
+  - `CL-LDC`: Samoa 2017-06-29 (was 2020-10-06), Equatorial Guinea and Vanuatu 2024-04-23.
+  - `EAEU-GSP-LDC`: Equatorial Guinea and Vanuatu 2021-10-12, Bhutan and Sao Tome and Principe
+    2026-05-14 (EEC Council decisions 17/2021 and 24/2025).
+  - `EU-GSP-EBA`: Samoa 2019-01-01, Equatorial Guinea 2021-01-01, Vanuatu 2025-01-01, and Cabo
+    Verde 2012-01-01 (was 2014-01-01).
+  - `IN-DFTP`: Maldives and Samoa 2016-05-19 (was 2017-06-22). Bhutan, Equatorial Guinea, Sao
+    Tome and Principe and Vanuatu are removed: Notification No. 96/2008-Customs never listed them.
+  - `IS-GSP`: Vanuatu, Bhutan, Sao Tome and Principe and Lao PDR at their UN graduation dates,
+    because Act No. 76/2018 ties Iceland's scheme to the UN list. Senegal, South Sudan and
+    Timor-Leste are added, and the Republic of the Congo is corrected to DR Congo.
+  - `KR-LDC`: Cabo Verde 2009-01-01 (was 2012-01-01), Equatorial Guinea 2019-07-01 (was
+    2020-07-08) and Vanuatu 2020-12-05.
+  - `ME-LDC`: Maldives and Samoa 2017-02-14 (was 2017-02-06), Equatorial Guinea and Vanuatu
+    2024-01-01, Bhutan 2025-01-01, Sao Tome and Principe 2026-01-01.
+  - `NO-GSP-ZERO`: Equatorial Guinea and Vanuatu 2025-10-01, and Samoa 2019-01-01 (was
+    2022-02-15). Wrong `left` dates are removed for Sao Tome and Principe and Angola, which are
+    still in the LDC list.
+  - `NZ-GSP-LDC`: Cabo Verde, Equatorial Guinea, Maldives, Samoa and Vanuatu 2023-10-01 (SL
+    2023/140), and South Sudan is added (also to `NZ-GSP`).
+  - `RU-GSP-2010-LDC`: Maldives and Samoa 2015-07-16, and South Sudan is added (also to
+    `RU-GSP-2010`).
+  - `TR-GSP-LDC`: Vanuatu no later than 2026-01-01.
+  - `TW-LDC`: Samoa 2014-07-25, Equatorial Guinea 2017-07-28 (was 2019-01-01), Vanuatu
+    2020-12-04, Bhutan 2023-12-13 and Sao Tome and Principe 2024-12-13. A wrong `left` date is
+    removed for South Sudan, which has been listed since 2014-07-25.
+- Graduates whose LDC treatment continues get a party `note` that says so, with the transition
+  end where the grantor's act states one. This covers `AU-GSP-LDC`, `CN-LDC`, `KG-LDC`,
+  `TJ-LDC`, `US-GSP-LDC`, and the open graduates of the schemes listed above. Wrong `left`
+  dates are also removed for Lao PDR and Tuvalu in `CH-GSP-LDC`, which have been listed in
+  every version since 2007, and South Sudan is added there from 2026-04-01.
+- `memberships_as_of` reads `membership_history`, so a date inside an earlier period returns
+  that period and a date inside the gap returns nothing. Two columns follow
+  `as_of_certainty`: `period` and `is_latest`. For edges without prior periods the rows are
+  unchanged. On an attached database, query `membership_history` instead of
+  `membership_periods`.
+- `OPEC`/`ID` follows the latest-period rule: `joined` is now `2016-01` (reactivation), with
+  1962 to January 2009 as a prior period.
+- Six edges that kept the first membership period now follow the latest-period rule, with the
+  first period under `prior_periods`: `COMMONWEALTH`/`ZA` (1931 to 1961, back on 1994-06-01),
+  `PK` (1947 to January 1972, back on 1989-10-01), `GM` (1965 to 2013, back on 2018-02-08)
+  and `MV` (1982 to 2016, back on 2020-02-01), `COE`/`GR` (1949 to 1970-12-31, back on
+  1974-11-28) and `PIF`/`KI` (1977 to 2022-07-09, back in February 2023).
+- Wikidata enrichment (`scripts/enrich_intblocks.py`) also takes intblock acronyms from the
+  item's short name (P1813) statements, which carry one language per value (`IMF`: `XVF` in
+  `tt`, `ММФ` in `sr-cyrl`). A value that passes the acronym test is added under its
+  statement's language, with script and region subtags dropped (`sr-cyrl` to `sr`). Deprecated
+  statements, Chinese other than `zh-hans`/`zh-cn`, and values without a single language
+  (`mul`) are skipped, and an acronym already listed under the same language is not repeated.
+  The enricher now fetches entity claims for this and backs off and retries when Wikidata
+  answers HTTP 429 (openspec: `add-p1813-acronym-enrichment`).
+- The decade form of `founded` (`1990s`) is no longer accepted. A founding known only to a
+  decade is written as an ISO 8601 interval, which only `founded` accepts: `PIGS` is now
+  `1990/1999` and `NINEEYES` `1950/1959`.
+- `founded` and `dissolved` ordering, and `includes[].joined`/`left` ordering, are checked
+  on the bounds of each date: `founded: 1990-05` with `dissolved: 1990` no longer reports a
+  `CHRONOLOGY_ERROR`.
+- Docs: `internacia` 0.7.1 is the current PyPI release. Its `country_lookup` tool (LLM and
+  MCP) now resolves retired alpha-3 codes such as `KSV`, which 0.7.0 rejected or missed. The
+  SDK status in `docs/llm-scenarios.md`, `llms.txt`, `AGENTS.md`, the agent query guides and
+  the other docs now names 0.7.1, and the snippets are verified with `internacia==0.7.1`.
+- Docs: `internacia` 0.7.0, now on PyPI, reads data contracts 3.x to 5.x, so the SDK status
+  in `docs/llm-scenarios.md`, `llms.txt`, `AGENTS.md`, the agent query guides and the other
+  docs no longer warns that the SDK cannot read current data, and its snippets drop
+  `check_contract=False`. They point to `client.countries.normalize` for messy country names
+  and codes, and to the internacia plugin in internacia-python (MCP server `internacia-mcp`
+  and an Agent Skills skill) for AI agents.
+- Dated seven tier-1 membership edges that had no `joined` date, checked on 2026-12-11:
+  - `AFUNION`: Kenya `1963-12-13`, from the AU Handbook 2023. The AU member-states list
+    gives a date before Kenya's independence.
+  - `AFUNION`: Angola `1976-02`. The AU list and Handbook give 11 February 1975, before
+    Angola's independence; OAU Council resolution CM/Res. 454 (XXVI) of February–March 1976
+    calls Angola a Member State.
+  - `CIS`: Azerbaijan and Moldova `1991-12-21`, when they signed the Alma-Ata Protocol. The
+    CIS Executive Committee lists both among the eleven founding states; their later
+    ratifications are in the include notes.
+  - `OAS`: Kenya as a Permanent Observer from `2024-06-05`, the date of the Permanent
+    Council's decision.
+  - `PIF`: the Northern Mariana Islands as a Forum Observer from `2011-09`, invited by the
+    42nd Forum.
+  - `PIF`: Timor-Leste as a Forum Observer from `2002`, welcomed as a Special Observer that
+    year.
+- `SAARC`: Mauritius stays undated. Its note now says it became an observer between the
+  April 2007 and August 2008 summits.
+- Wikidata enrichment (`scripts/enrich_intblocks.py`) imports fewer wrong acronyms from aliases.
+  An alias is skipped under a language when the item's short names (P1813) give that value only
+  under other languages, so NATO's `ru` aliases `OTAN` and `NATO` are no longer filed under `ru`.
+  `zh` acronyms come only from the `zh-hans` and `zh-cn` alias lists, not from the mixed-script
+  `zh` list. Chinese, Japanese or Korean text with Latin capitals (`G8工业国集团`, `UKUSA協定`) no
+  longer counts as an acronym. This stops the monthly enrichment from re-adding seven entries
+  that the acronym cleanup removed (OpenSpec change `tighten-alias-acronym-import`).
+- `ITTO`: the United States is a `former_member` (`joined` 2007-04-27, `left` 2026-10-21, the day its
+  withdrawal took effect); `membership_count` 75.
+- `PARISAGREEMENT`: the United States is a `former_member` (`joined` 2021-01-20, `left`
+  2026-01-27, the day its withdrawal took effect).
+- `SOUTHCENTRE`: Ecuador is a `former_member` (`joined` 2011-09-15, `left` 2026-07-27, the day its
+  withdrawal took effect); `membership_count` 54, as on the South Centre's list of Member Countries.
+- `membership_count` of the records with roster corrections follows the current parties:
+  `BBNJ` 125, `PARISAGREEMENT` 194, `CBD` 196, `KYOTOPROTOCOL` 192, `MONTREALPROTOCOL` 198,
+  `CARTAGENAPROTOCOL` 174, `NAGOYAPROTOCOL` 144, `PIC` 169.
+
+### Removed
+
+- Unused intblock validator helpers (`validate_schema`, `check_duplicate_ids`,
+  `validate_blocktypes`, `validate_filename_ids`, `validate_directory_alignment`,
+  `validate_partof_refs`, `validate_lifecycle`, `validate_scope_category`,
+  `validate_scope_category_semantics`, `validate_aliases`, `load_json`, `load_yaml`) from
+  `internacia_builder.validate.intblocks`. The build never called them, and they had
+  drifted from the rules it runs. Their tests now go through the registry rules the
+  validator runs.
+
+### Fixed
+
+- A `data/blocktypes/blocktypes.yaml` that is empty or not a list stops validation and the
+  build. Before, the build wrote empty blocktype exports and the unknown-blocktype check
+  was switched off.
+- The `last_verified` gate reports an error when `git` cannot list the records changed
+  since the comparison base, instead of treating the failure as "no changes". When there
+  is no comparison base, the validator says on stderr that it skipped the gate.
+- A `SOURCE_DATE_EPOCH` that is set but is not a whole number of seconds stops the build.
+  Before, the build used the current time and was silently not reproducible.
+- Country `other_names` in Chinese (`id: zh`) are Simplified. 105 of them had Traditional
+  characters (`DE` 德國, `BY` 白俄羅斯, `CG` 剛果共和國), and 9 more used Taiwan
+  transliterations (`BI` 蒲隆地, `PW` 帛琉). So a Simplified query such as 德国 matched
+  nothing. 112 records now carry the Wikidata `zh-hans` label (德国, 白俄罗斯, 刚果共和国,
+  布隆迪, 帕劳). `KR`, `KP` and `TW` take the short name that matches their `en` entry
+  (韩国, 朝鲜, 台湾), so `KR` changes from 大韩民国 to 韩国. Each vocabulary change matches the UN M49 Chinese name or its short form,
+  checked on 2026-12-11. `TW`, `HK` and `MO` keep their Traditional names in `native_names`.
+  `tests/test_country_chinese_names.py` uses OpenCC, a new dev-only dependency, to reject
+  Traditional characters (openspec: `normalize-country-chinese-names`).
+- `CO` (Colombia), `NI` (Nicaragua) and `PT` (Portugal) have `other_names` in the six UN
+  official languages, like every other ISO 3166-1 country. Before, they had none, so
+  `client.countries.normalize` could not find them by an Arabic, Chinese, French, Russian or
+  Spanish name. The names are the Wikidata labels (`zh-hans` for Chinese), checked against the
+  UN M49 names on 2026-12-11. The December 2025 import read the labels through `wikidata_id`,
+  which these three records did not have yet. `tests/test_country_other_names.py` now fails when
+  an ISO 3166-1 country lacks a name in any of the six languages.
+- `AN` (Netherlands Antilles), `JG` (Channel Islands), `XA` (Abkhazia), `XK` (Kosovo), `XN`
+  (Artsakh), `XS` (South Ossetia) and `XT` (Transnistria) have `other_names` in the six UN
+  official languages. Before, these records outside ISO 3166-1 had none, so
+  `client.countries.normalize` could not find them by a name in Arabic, Chinese, French,
+  Russian or Spanish. The names are Wikidata labels (`zh-hans` for Chinese). Where a label
+  is formal and the English name is short, the alias in the same register is used instead
+  (for example Russian `Косово`, not `Республика Косово`). They were checked on 2026-12-11
+  against CLDR (`XK`), the World Bank (`JG`, `XK`), the UNBIS Thesaurus (`AN`) and the six
+  language versions of UN documents A/RES/80/264 (`XA`, `XS`) and A/61/785 (`XT`). No UN
+  source names `XN`. The provenance notes list the differences that remain. `tests/test_country_other_names.py`
+  now covers every country record, not only ISO 3166-1 ones.
+- `AIIB` gave 16 January 2016, the day the Bank opened, as the `joined` date of 33 founding
+  members, including those that ratified later (Brazil in 2020, Spain in 2017), and Canada the
+  date its membership was approved. They now carry the Bank's own dates of membership: 25 December
+  2015 for the founding members that had ratified by then.
+- The space treaty rosters follow UNOOSA's status table as at 1 January 2026
+  (A/AC.105/C.2/2026/CRP.9/Rev.1). `LIABILITYCONVENTION` lacked 20 parties, among them Italy,
+  Spain, Norway, the Republic of Korea and Kazakhstan (`membership_count` 100). `RESCUEAGREEMENT`
+  lacked Georgia, Croatia, the DPRK, Libya, Nicaragua, Panama, Saudi Arabia and Saint Vincent and
+  the Grenadines, and Oman and Paraguay, whose accessions of 2022 and 2024 the Treaty Database of
+  the Netherlands records; it listed Algeria, Bahrain, Bangladesh, Brunei, Dominica, Estonia,
+  Grenada and the Solomon Islands, which neither source shows as parties (`membership_count` 102).
+- `AFREC` listed Uganda, which has only signed the Convention, instead of Tanzania, whose
+  instrument was deposited on 5 April 2006 (African Union status list of 14 January 2019).
+- `IWC`: Canada's and Japan's withdrawals took effect on 30 June 1982 and 30 June 2019, not on
+  1982-07-23 and on the date of Japan's notification (2018-12-26). `OPENSKY`: the United States and
+  the Russian Federation have `left` dates (2020-11-22 and 2021-12-18). `ECHR`: the Russian
+  Federation ceased to be a party to the Convention on 2022-09-16, not on 2022-03-16, the date of
+  its expulsion from the Council of Europe.
+- `UN`: Thailand's admission date is 1946-12-15, the date of General Assembly resolution 101 (I)
+  given on the UN Member States page and in the UN Library list, not 1946-12-16.
+- `UNC`: Germany is a member from 2024-08-02, not a former member.
+- `UNC`: the Republic of Korea is the host nation and is now a `participant`, so the roster
+  matches the command's 18 member states.
+- `ICCPROP1` (First Optional Protocol to the ICCPR): `membership_count` is now 116, the number of current
+  parties in the UN Treaty Collection status table (IV-5). Belarus, Jamaica and Trinidad and Tobago, which
+  denounced the Protocol, stay as former members with a left date.
+- Intblock `acronyms` hold abbreviations only, under the right language; 401 records changed:
+  - 517 full names and nicknames moved to `other_names` in the same language, 108 of
+    which were already there (NATO 北大西洋公约组织, `Warsaw Pact`, `Paris Club`,
+    `Convention on Wetlands`, RAMSAR `Ramsar`, QSD `Quad`, the Nordic Council names); 372 of them are Chinese or
+    Japanese. Chinese ones follow the Simplified rule (`normalize-intblock-chinese-names`):
+    18 Traditional names take a Simplified form found in Wikidata (`zh-hans`, `zh-cn`) or
+    as a zh.wikipedia title, and 111 with no Simplified source are dropped;
+  - 95 record ids copied into `acronyms` (`REFUGEECONVENTION`, `UN1958AGREEMENT`)
+    removed, with the `acronyms` provenance entry of records left without acronyms;
+  - 115 aliases of Wikidata's "nonprofit organization" item (`NGO`, `NPO`, `OSBL`,
+    `НКО`, 非營利機構) removed from `UNDP`, `UNFPA`, `UNRWA`, `UNWOMEN` and `WFP`;
+  - 14 values naming another entity removed, such as IMF 全球經濟展望 (World Economic
+    Outlook), ENMOD 特定常规武器公约 (the CCW) and NDB `БРИКС`;
+  - 48 foreign acronyms under the wrong language removed where the record keeps them
+    under the right one (`IMF` `FMI` under `en`, `NATO` `OTAN` under `en` and `ru`);
+  - 172 language tags corrected from the script or from Wikidata labels, aliases and
+    short names (P1813), such as NATO 나토 (`ko`), the SAARC forms in Indian scripts
+    and the national acronyms tagged `en` or `ru` on `IMF` (`XVF` to `tt`, `ММФ` to
+    `sr`), `PACE`, `OSCE`, `IBRD`, `AFUNION` and `NAM`.
+- Intblock `other_names` in Chinese use `id: zh` and are Simplified. 282 of 870 entries had
+  Traditional characters (`CIVETS` 靈貓六國, `G33` G33聯盟, `ALADI` 拉丁美洲一體化協會), so a
+  Simplified query such as 拉丁美洲一体化协会 matched nothing. 280 records now carry the Wikidata
+  `zh-hans` or `zh-cn` label, the zh.wikipedia `zh-cn` title, or a mainland or UN name where the
+  old name used Taiwan vocabulary (`WIEMARTRIANGLE` 魏玛三角, `MTCR` 导弹及其技术控制制度, `AF`
+  适应基金). The 11 `zh-hans`, `zh-hant`, `zh-Hant` and `zh-cn` entries become `zh` or are dropped
+  as repeats. Wrong names are replaced: 非營利組織 on `UNDP`, `UNFPA`, `UNRWA`, `UNWOMEN` and `WFP`,
+  and 赫雷罗人 on `UNEP` and `UNHABITAT`. `scripts/enrich_intblocks.py` now fills `zh` from the
+  `zh-hans` label (else `zh-cn`), never the mixed-script `zh` label.
+  `tests/test_intblock_chinese_names.py` uses OpenCC, a dev-only dependency, to reject
+  Traditional characters (openspec: `normalize-intblock-chinese-names`).
+- `KR-LDC`: Bhutan has `left: '2026-12-13'`. Korean Presidential Decree No. 35365 (28 February 2025)
+  restored its LDC preference only until 12 December 2026, the end of its transition after it left the
+  UN LDC category.
+- `KYOTOPROTOCOL`: the 188 parties that had no `joined` date now carry the date their instrument of
+  ratification, acceptance, approval or accession was deposited with the UN Secretary-General, read
+  on 2026-12-14 from the UN Treaty Collection participant table (XXVII-7-a). Every party in the
+  roster is now dated.
+- Roster errors in LDC-only preference schemes in `data/trade_agreements/` that are not about
+  UN LDC graduates, corrected from each grantor's own legal acts, checked on 2026-12-11. Each
+  change is cited in a party `note` and in `provenance`:
+  - `IN-DFTP`: Angola, Djibouti, Kiribati, Mauritania, Nepal, Solomon Islands, South Sudan and
+    Tuvalu are removed, because no notification ever inserted them in the Schedule to
+    Notification No. 96/2008-Customs. Each remaining beneficiary's `in_force` is now the date
+    of the notification that inserted it, from 2008-08-13 (Cambodia, Tanzania) to 2023-12-29
+    (DR Congo), instead of 2008-08-13 for all.
+  - `CH-GSP-LDC`: Côte d'Ivoire leaves on 2026-04-01, when the debt-relief column of Annex 1
+    to the Ordinance on tariff preferences was abolished (AS 2025 93 and 251).
+  - `NO-GSP-ZERO`: Kenya and Tajikistan leave on 2023-01-01, when they moved to the
+    lower-middle-income list (FOR-2022-12-19-2288).
+  - `KR-LDC`: Nigeria is removed. Korea's annexes for 2009 to 2014 list Niger, not Nigeria, so
+    Niger is a beneficiary from 2000-01-01 without a gap.
+  - `EAEU-GSP-LDC`: Syria is added from 2020-03-11 (EEC Council Decision No. 122 of 2019).
+  - `TR-GSP-LDC`: beneficiary dates now come from Türkiye's own GSP lists (the annual annexes
+    to the Import Regime Decision from 2009 to 2026 and the decisions of 2017, 2018 and 2019
+    that replaced them during the year). The open roster equals list C (least developed
+    countries) on every list date checked, except Myanmar in 2009-2013, when a footnote
+    suspended its concessions. Mongolia is added from 2019-05-10, with an earlier
+    stint from 2018-08-10 to 2019-01-01. Cambodia, Kiribati, Comoros and Timor-Leste have no
+    gap or late start; the PTA Database versions omitted them. Myanmar and South Sudan start on
+    2014-01-01 (was 2018-06-29). Cabo Verde left on 2013-01-01 and Maldives on 2014-01-01 (both
+    were 2018-06-29), Samoa on 2019-01-01 (was 2019-09-16) and Vanuatu on 2025-01-01 (was
+    2026-01-01).
+  - `KR-LDC`: Senegal is a beneficiary from 2002-01-01 (Presidential Decree No. 17469) and
+    Timor-Leste from 2007-01-01 (Decree No. 19810), not 2012-01-01.
+  - `MA-LDC`: the Democratic Republic of the Congo replaces the Republic of the Congo, per the
+    33-country list of Article 6 of Finance Law No. 55-00 for 2001 as notified in WTO G/C/6.
+  - `KG-LDC`: `ended` is 2015-08-12, when Law No. 173 of 2014 repealed the Law on the Customs
+    Tariff No. 81 of 2006 (was 2016-10-10). `in_force` is 2006-04-22, when Law No. 81 entered
+    into force (was 2006-03-29, the date it was adopted).
+- `TR-GSP` and `TR-GSP-SIA`: beneficiary dates now come from the same Turkish lists (lists A,
+  B and C of the GSP annex, 2009-2026), so the open parent roster equals the countries in the
+  lists on every list date checked. 127 `TR-GSP` beneficiaries change: most former
+  beneficiaries left on 2014-01-01 or 2015-2019, not 2018-06-29 or 2019-09-16. Nauru, Tonga
+  and Samoa left on 2023-01-01 and Vanuatu on 2025-01-01. Kenya, Botswana, Cameroon, Côte
+  d'Ivoire, Fiji, Ghana, Namibia and Eswatini were out in 2014 and back from 2015-01-01;
+  Venezuela is out in 2010. Azerbaijan and Iran left on 2014-02-22 under a footnote, and
+  Belarus (suspended in every list from 2009) on 2009-01-01. Armenia, Bosnia and Herzegovina,
+  Hong Kong, Kosovo, Montenegro, North Macedonia and Serbia are in no list from 2009, so they
+  get `left` 2009-01-01 as a no-later-than date. In `TR-GSP-SIA`, Azerbaijan is added; the
+  special incentive list is absent from 2017-09-16 to 2018-12-31 and empty from 2019-05-10, so
+  Bolivia, Cabo Verde and Mongolia left on 2019-05-10 and the sub-scheme has no current
+  beneficiaries.
+- `LDC` (UN least developed countries) matches the UN DESA list of 2026-12-11: 43 current
+  members. Bhutan (graduated 2023-12-13) and Lao PDR (graduated 2026-11-24) are now
+  `former_member` with `left` dates, and Timor-Leste (included 2003) is added. Bangladesh and
+  Nepal stay members because A/RES/81/8 moved their graduation to 2029-11-24. Provenance cites
+  the UN DESA country profiles and the UN-OHRLLS graduation notice, and the website link points
+  to the new `policy.desa.un.org` page.
+- `PARISAGREEMENT`/`US` is a `former_member`: its second withdrawal took effect on
+  2026-01-27 (`joined` 2021-01-20). `ICCPROP1`/`TT` is a `former_member`: its second
+  denunciation took effect on 2000-06-27 (`joined` 1998-08-26, the re-accession).
+- `NASCO`/`IS` `joined` is `2024-01-23`, the date Iceland re-acceded to the Convention, not
+  `2023-03`.
+- `ISESCO` `active_period.start` was `1979-05-00`, which is not a calendar date; it is now
+  `1979-05`.
+- The EU recipes in the SQL, Polars, R and Observable query examples now exclude
+  `former_member` rows, so they keep returning the 27 current members.
+- `BBNJ` listed the Democratic Republic of the Congo (`CD`) as a party. The party is the Congo
+  (`CG`, ratification of 2025-08-05).
+- `ITTO` listed the European Union under `EUU`, the id of the World Bank's EU aggregate, instead of
+  `EU`.
+- Three treaty rosters now match their UN Treaty Collection status pages, checked on 2026-12-14:
+  - `VCCROP` (Optional Protocol to the Vienna Convention on Consular Relations concerning the
+    Compulsory Settlement of Disputes, UNTC III-8): 18 signature-only participants were recorded
+    as `member` (AR, BA, BJ, CD, CF, CG, CI, CL, CM, CO, GH, IE, KW, LB, LR, ME, RS, UY) and are
+    removed. Twenty `joined` dates held the signature date and now hold the ratification date.
+    `membership_count` is 52, down from 71.
+  - `STATELESS1954` (UNTC V-3): Nauru (`NR`) acceded on 2026-11-18 and is added.
+  - `KYOTOPROTOCOL` (UNTC XXVII-7-a): the Cook Islands (`CK`, ratified 2001-08-27), Niue (`NU`,
+    ratified 1999-05-06) and Guinea-Bissau (`GW`, acceded 2005-11-18) are added.
+    `membership_count` is 192 (191 states and the European Union, which the roster lists), up from 188.
+- Thirteen treaty parties that the UN Treaty Collection status pages show as withdrawn were still
+  recorded as `member` or were missing. They are now `former_member` with `left` set to the date
+  the withdrawal or denunciation took effect, a note with the notification and effect dates, and
+  provenance to the UNTC end notes, checked on 2026-12-14:
+  - `VCDROP`/US (notified 12 October 2018) and `VCCROP`/US (notified 7 March 2005). Neither
+    protocol has a withdrawal clause and the depositary gives no date of effect, so `left` is the
+    date of receipt. `VCCROP`/US `joined` is corrected from the 1963 signature to the 1969
+    ratification.
+  - `ICCPROP1`: BY (effective 2023-02-08) and JM (effective 1998-01-23, three months after the
+    1997 notice under article 12(1)).
+  - `STATELESS1954`/MG (1966-04-02), `TOURING`/SG (2001-02-03), `LUSAKA`/UG (2021-09-10) and
+    `AARHUS`/BY (2022-10-24).
+  - `FOODASSIST`/PS: the withdrawal took effect at the end of 2018, so `left` is 2019-01-01.
+  - `NATIONALITYMARRIED`: GB (1982-12-24), NL (1993-01-16) and LU (2008-07-12).
+  - `KYOTOPROTOCOL`/CA: added as `former_member`, ratified 2002-12-17, withdrawal effective
+    2012-12-15.
+- `membership_count` now gives the current number of country parties for `VCDROP`, `TOURING`,
+  `FOODASSIST`, `NATIONALITYMARRIED`, `LUSAKA` and `AARHUS`, matching the UNTC party counts.
+- `WHO`: the United States entry gets `joined` 1948-06-21 and a note on its withdrawal. The US
+  notified withdrawal on 22 January 2025 with a stated effective date of 22 January 2026 and says it
+  completed it then. WHO and the UN depositary still count it among 194 Member States, pending a
+  decision by WHO's governing bodies, so its status stays `member`. Checked on 2026-12-12.
+- `WHO`: the Argentina entry gets `joined` 1948-10-22 and a note on its withdrawal notice, stated to
+  take effect on 17 March 2026. WHA79.7 resolved that no further action was desirable, as WHA3.84
+  did for the 1949-1950 notices, and WHO still lists Argentina as a Member State, so its status
+  stays `member`. Checked on 2026-12-12.
+- `UNESCO`: the United States entry gets `joined` 2023-07-10 (re-acceptance, UK depositary status
+  list) and a note on the withdrawal announced on 22 July 2025, which takes effect on 31 December
+  2026. Its status stays `member` until then. Checked on 2026-12-12.
+- `WHO`: all 194 Member States now have `joined`, the date each became a party to the Constitution
+  according to WHO's Basic Documents (49th edition, Annex 1). The UN depositary table agrees for
+  191 of them. Yemen is dated 20 November 1953, not the 1968 Democratic Yemen acceptance the
+  depositary shows. The six current members whose predecessors sent the 1949-1950 withdrawal
+  notices (`RU`, `UA`, `BY`, `BG`, `RO`, `AL`) get a note: WHO treated them as inactive Members,
+  not as withdrawn. Checked on 2026-12-14.
+- `XA` (Abkhazia) `wikidata_id` is now Q31354462, the Republic of Abkhazia (state with limited
+  recognition), instead of Q23334, the historical-geographic region. Population comes from the
+  state item's preferred P1082 value, 244000 for 2025 (was 243564 for 2016 from the region
+  item). Area stays 8665 km², the same on both items. The `other_names` values are unchanged:
+  they match A/RES/80/264 and the state item's sitelinks and aliases, and their provenance now
+  cites Q31354462. The `wikidata_id` of `XK` (Q1246), `XN` (Q244165), `XS` (Q23427) and `XT`
+  (Q907112) was checked on 2026-12-12 and already names the state item.
+
+### Data changes since the previous release
+
+- Countries: 256 → 256 records; 125 changed
+- Intblocks: 1775 → 1775 records; 653 changed
+- Blocktypes: 83 → 83 records
+- Trade agreements: 5309 → 5384 records; added `AECN-TRA`, `ALCN-TRA`, `AMCN-TRA`, `AOCN-TRA`, `ARCN-TRA`, `BACN-TRA`, `BDCN-TRA`, `BDCN-TRA-1989`, `BICN-TRA-1972`, `BJCN-TRA`, `BRCN-TRA`, `BWCN-TRA`, `BYCN-TRA`, `CACN-TRA`, `CFCN-TRA-2000`, `CGCN-TRA-1978`, `CICN-TRA`, `CLCN-TRA`, `CNCO-TRA`, `CNEG` and 55 more; 51 changed
+- Membership edges: 74237 → 74339; 130 added, 28 removed, 12081 changed
+- Schema (minor): table entity_names added
+- Schema (minor): table membership_history added
+- Schema (minor): table membership_periods added
+- Schema (minor): table membership_prior_periods added
+- Schema (minor): column current_memberships.joined_earliest added
+- Schema (minor): column current_memberships.joined_latest added
+- Schema (minor): column current_memberships.joined_precision added
+- Schema (minor): column current_memberships.left_earliest added
+- Schema (minor): column current_memberships.left_latest added
+- Schema (minor): column current_memberships.left_precision added
+- Schema (minor): column intblocks.dissolved_earliest added
+- Schema (minor): column intblocks.dissolved_latest added
+- Schema (minor): column intblocks.dissolved_precision added
+- Schema (minor): column intblocks.founded_earliest added
+- Schema (minor): column intblocks.founded_latest added
+- Schema (minor): column intblocks.founded_precision added
+- Schema (minor): column memberships.joined_earliest added
+- Schema (minor): column memberships.joined_latest added
+- Schema (minor): column memberships.joined_precision added
+- Schema (minor): column memberships.left_earliest added
+- Schema (minor): column memberships.left_latest added
+- Schema (minor): column memberships.left_precision added
+- Schema (minor): column trade_agreement_parties.joined_earliest added
+- Schema (minor): column trade_agreement_parties.joined_latest added
+- Schema (minor): column trade_agreement_parties.joined_precision added
+- Schema (minor): column trade_agreement_parties.left_earliest added
+- Schema (minor): column trade_agreement_parties.left_latest added
+- Schema (minor): column trade_agreement_parties.left_precision added
+- Schema (minor): column trade_agreements.ended_earliest added
+- Schema (minor): column trade_agreements.ended_latest added
+- Schema (minor): column trade_agreements.ended_precision added
+- Schema (minor): column trade_agreements.in_force_earliest added
+- Schema (minor): column trade_agreements.in_force_latest added
+- Schema (minor): column trade_agreements.in_force_precision added
+- Schema (minor): column trade_agreements.provisional_application_earliest added
+- Schema (minor): column trade_agreements.provisional_application_latest added
+- Schema (minor): column trade_agreements.provisional_application_precision added
+- Schema (minor): column trade_agreements.signed_earliest added
+- Schema (minor): column trade_agreements.signed_latest added
+- Schema (minor): column trade_agreements.signed_precision added
+
 ## [5.3.0] - 2026-11-28
 
 ### Added
