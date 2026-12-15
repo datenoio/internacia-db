@@ -4,7 +4,7 @@ Countries, intblocks and trade agreements keep their names in several nested sha
 (``other_names`` as ``{id, name}`` or ``{lang, name}``, ``acronyms`` as ``{lang, value}``,
 ``native_names`` as a map, ``common_names`` as a list). This module flattens them, plus the
 retired ids of the alias files, into one long table for entity linking.
-See ``openspec/changes/add-entity-names-table``.
+See ``openspec/changes/archive/2026-12-15-add-entity-names-table``.
 """
 
 from __future__ import annotations

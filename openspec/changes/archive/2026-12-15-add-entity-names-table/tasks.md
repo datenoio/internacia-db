@@ -16,7 +16,7 @@
 - [x] 2.3 Add the table to `contract.TABLES` (primary key, foreign key from `entity_id` with a note per `entity_kind`) and the open enums `entity_kind`, `name_type` and `source_field` to `_enums`; regenerate the committed `data/datasets/contract.json`
 - [x] 2.4 Extend `tests/test_contract.py` for the table entry and its enums
 - [x] 2.5 Cover both formats in `scripts/check_generated_artifacts.py`: Parquet and DuckDB rows each equal a fresh derivation from the sources
-- [ ] 2.6 Bump the contract to 5.4 (MINOR) through the release train (at release time)
+- [x] 2.6 Bump the contract to 5.4 (MINOR) through the release train (at release time). Released in v5.4.0 on 2026-12-15.
 
 ## 3. Documentation
 
