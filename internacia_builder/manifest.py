@@ -52,8 +52,14 @@ _BUILD_COMMIT: str | None = None
 
 def get_build_timestamp() -> datetime:
     """Reproducible build time: ``SOURCE_DATE_EPOCH`` if set, else the commit time of
-    ``HEAD``, else now (outside a git checkout)."""
-    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    ``HEAD``, else now (outside a git checkout).
+
+    A ``SOURCE_DATE_EPOCH`` that is set but not whole seconds raises ValueError: falling
+    back to the clock would make the build silently non-reproducible.
+    """
+    epoch = (os.environ.get("SOURCE_DATE_EPOCH") or "").strip()
+    if epoch and not epoch.isdigit():
+        raise ValueError(f"SOURCE_DATE_EPOCH must be a whole number of seconds, got {epoch!r}")
     if not epoch:
         try:
             epoch = subprocess.run(

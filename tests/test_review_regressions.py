@@ -1,19 +1,23 @@
 """Consumer regressions for reviewed data corrections and shared scope rules."""
 import json
 import re
+from types import SimpleNamespace
 
 import duckdb
 import pytest
 
 from internacia_builder.paths import datasets_dir, project_root
+from internacia_builder.validate import registry
 from internacia_builder.validate.intblock_rules import check_intblock_scope_category, check_scope_coverage
-from internacia_builder.validate.intblocks import validate_scope_category
 
 
 def test_scope_warning_is_shared_and_missing_count_is_ratcheted():
     record = {"id": "ORG", "status": "formal"}
     issue = check_intblock_scope_category(record)[0]
-    assert validate_scope_category([("org.yaml", record)]) == [f"org.yaml: {issue['suggested_action']}"]
+    rule = next(rule for rule in registry.INTBLOCK_RULES if rule.name == "scope category")
+    gate_issue = rule.check(SimpleNamespace(igo_legal_status_allowlist=frozenset()), record, "org.yaml")[0]
+    assert gate_issue == issue and rule.severity == "error"
+    assert rule.message({**gate_issue, "file_path": "org.yaml"}) == f"org.yaml: {issue['suggested_action']}"
     assert check_scope_coverage([record], {"scope_category": {"max_missing_formal": 0}})
     assert not check_scope_coverage([record], {"scope_category": {"max_missing_formal": 1}})
     assert check_scope_coverage([record], {"scope_category": {"max_missing_formal": 2, "pending_taxonomy": {"MSF": "NGO", "CANTO": "NGO"}}})

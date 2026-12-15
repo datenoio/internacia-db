@@ -9,7 +9,6 @@ issue dicts to CLI error/warning messages and drives the validation run.
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,7 @@ import typer
 
 from internacia_builder import freshness
 from internacia_builder.paths import project_root
-from internacia_builder.validate import cross_rules, intblock_rules, registry
+from internacia_builder.validate import registry
 from internacia_builder.validate.completeness import (
     validate_completeness,
     validate_includes_status,
@@ -33,113 +32,6 @@ from internacia_builder.validate.registry import (  # noqa: F401  (re-exported A
 )
 
 app = typer.Typer(help="Validate internacia-db intblock data")
-
-WIKIDATA = re.compile(r"^Q[1-9][0-9]*$")
-
-
-def load_json(path: Path) -> dict[str, Any]:
-    with path.open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def load_yaml(path: Path) -> Any:
-    return registry.load_yaml(path)
-
-
-def validate_schema(record: dict[str, Any], schema: dict[str, Any], rel_path: str) -> list[str]:
-    return [
-        f"{rel_path}: {issue['field']}: {issue['message']}"
-        for issue in intblock_rules.check_intblock_schema(record, schema)
-    ]
-
-
-def check_duplicate_ids(
-    records: list[tuple[str, dict[str, Any]]],
-) -> list[str]:
-    rel_paths = [rel for rel, _ in records]
-    recs = [rec for _, rec in records]
-    return [
-        f"duplicate id '{issue['current_value']}' in {issue['file_path']} and {issue['other_path']}"
-        for issue in intblock_rules.check_intblock_duplicates(recs, rel_paths)
-    ]
-
-
-def validate_blocktypes(records: list[tuple[str, dict[str, Any]]], taxonomy: set[str]) -> list[str]:
-    """Every blocktype value must exist in the blocktypes taxonomy."""
-    errors: list[str] = []
-    for rel, rec in records:
-        for issue in intblock_rules.check_intblock_blocktypes(rec, taxonomy):
-            errors.append(f"{rel}: unknown blocktype '{issue['current_value']}'")
-    return errors
-
-
-def validate_filename_ids(records: list[tuple[str, dict[str, Any]]]) -> list[str]:
-    """The YAML filename stem must match the record id exactly, including case."""
-    errors: list[str] = []
-    for rel, rec in records:
-        for issue in intblock_rules.check_intblock_filename(rec, rel):
-            errors.append(f"{rel}: {issue['suggested_action']}")
-    return errors
-
-
-def validate_directory_alignment(records: list[tuple[str, dict[str, Any]]]) -> list[str]:
-    """The parent category directory name must appear in the record's blocktype list."""
-    errors: list[str] = []
-    for rel, rec in records:
-        for issue in intblock_rules.check_intblock_directory_alignment(rec, rel):
-            errors.append(f"{rel}: {issue['suggested_action']}")
-    return errors
-
-
-def validate_partof_refs(
-    records: list[tuple[str, dict[str, Any]]],
-) -> list[str]:
-    """partof references should resolve to existing intblock ids (warn-only)."""
-    rel_paths = [rel for rel, _ in records]
-    recs = [rec for _, rec in records]
-    return [
-        f"{issue['file_path']}: partof '{issue['current_value']}' does not match any intblock id"
-        for issue in cross_rules.validate_partof_refs(recs, rel_paths)
-    ]
-
-
-def validate_lifecycle(
-    records: list[tuple[str, dict[str, Any]]],
-) -> list[str]:
-    """Historical entities must use the standard dissolved field, not ad-hoc keys,
-    and lifecycle status must be consistent with the dissolved date."""
-    warnings: list[str] = []
-    for rel, rec in records:
-        for issue in intblock_rules.check_intblock_lifecycle(rec):
-            warnings.append(f"{rel}: {issue['suggested_action']}")
-    return warnings
-
-
-def validate_scope_category(
-    records: list[tuple[str, dict[str, Any]]],
-) -> list[str]:
-    """Reject unknown categories, formal records without one, and non-formal IGOs."""
-    return [f"{rel}: {issue['suggested_action']}" for rel, rec in records
-            for issue in intblock_rules.check_intblock_scope_category(rec)
-            if issue["issue_type"] != "SCOPE_CATEGORY_SEMANTIC_MISMATCH"]
-
-
-def validate_scope_category_semantics(
-    records: list[tuple[str, dict[str, Any]]],
-) -> list[str]:
-    """Reject blocktype/scope combinations with a known semantic contradiction."""
-    return [f"{rel}: {issue['suggested_action']}" for rel, rec in records
-            for issue in intblock_rules.check_intblock_scope_category(rec)
-            if issue["issue_type"] == "SCOPE_CATEGORY_SEMANTIC_MISMATCH"]
-
-
-def validate_aliases(
-    aliases: list[dict[str, Any]],
-    known_ids: set[str],
-) -> list[str]:
-    """Alias integrity: every target must resolve to an existing intblock id, and
-    an alias that collides with a current id must be marked ``disambiguated``."""
-    return [issue["suggested_action"] for issue in cross_rules.validate_aliases(aliases, known_ids)]
 
 
 def validate_description_quality(
@@ -234,8 +126,18 @@ def run_validation(
         )
         base_ref = freshness.comparison_base(root)
         if base_ref:
-            errors.extend(
-                freshness.check_changed_records(records, freshness.changed_base_records(root, base_ref), base_ref)
+            try:
+                changed = freshness.changed_base_records(root, base_ref)
+            except RuntimeError as exc:
+                errors.append(f"last_verified gate: cannot list records changed since {base_ref}: {exc}")
+            else:
+                errors.extend(freshness.check_changed_records(records, changed, base_ref))
+        else:
+            # Not an error: a shallow or detached checkout (a tag build) has no base to compare.
+            typer.echo(
+                "Note: last_verified gate skipped: no comparison base "
+                "(set INTERNACIA_BASE_REF, or fetch origin/main).",
+                err=True,
             )
         errors.extend(
             release_identifier_errors(

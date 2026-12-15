@@ -2,6 +2,8 @@
 import subprocess
 from datetime import date
 
+import pytest
+
 from internacia_builder.freshness import (
     changed_base_records,
     check_changed_records,
@@ -130,6 +132,12 @@ def test_a_moved_file_is_compared_with_its_old_path(tmp_path):
             "id": "NAFO", "blocktype": ["intorg", "fisheries"], "includes": [{"id": "CA"}],
         },
     }
+
+
+def test_a_failed_diff_is_an_error_not_an_empty_change_list(tmp_path):
+    """Outside a git checkout the diff fails; that must not pass the gate as "no changes"."""
+    with pytest.raises(RuntimeError, match="git diff"):
+        changed_base_records(tmp_path, "origin/main")
 
 
 def test_tier1_list_is_loaded():

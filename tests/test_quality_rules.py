@@ -1,16 +1,24 @@
 """Unit tests for the expanded data-quality rules (expand-data-quality-rules)."""
 
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
 from internacia_builder.quality_report import get_priority_level
-from internacia_builder.validate import country_rules, cross_rules, intblock_rules
-from internacia_builder.validate.intblocks import validate_scope_category
+from internacia_builder.validate import country_rules, cross_rules, intblock_rules, registry
+
+SCOPE_RULE = next(rule for rule in registry.INTBLOCK_RULES if rule.name == "scope category")
 
 
 def _types(issues):
     return [i["issue_type"] for i in issues]
+
+
+def _scope_gate_issues(record):
+    """Issues of the validator's scope-category rule, which fails the build gate."""
+    assert SCOPE_RULE.severity == "error"
+    return SCOPE_RULE.check(SimpleNamespace(igo_legal_status_allowlist=frozenset()), record, "X.yaml")
 
 
 # --- Border resolution -----------------------------------------------------
@@ -96,7 +104,7 @@ def test_non_formal_record_cannot_be_an_igo(status):
     })
     assert _types(issues) == ["SCOPE_CATEGORY_STATUS_CONFLICT"]
     assert get_priority_level(issues[0]["issue_type"], issues[0]) == "IMPORTANT"
-    assert len(validate_scope_category([("QSD.yaml", {"status": status, "scope_category": "igo"})])) == 1
+    assert _types(_scope_gate_issues({"status": status, "scope_category": "igo"})) == ["SCOPE_CATEGORY_STATUS_CONFLICT"]
 
 
 @pytest.mark.parametrize(("status", "category"), [
@@ -131,7 +139,7 @@ def test_formal_scope_gate_is_consistent_between_cli_and_quality():
     missing = {"id": "NEW", "status": "formal", "blocktype": ["political"]}
     shared_issue = intblock_rules.check_intblock_scope_category(missing)[0]
     assert shared_issue["issue_type"] == "MISSING_SCOPE_CATEGORY"
-    assert len(validate_scope_category([("NEW.yaml", missing)])) == 1
+    assert _types(_scope_gate_issues(missing)) == ["MISSING_SCOPE_CATEGORY"]
     assert get_priority_level(shared_issue["issue_type"], shared_issue) == "IMPORTANT"
 
 

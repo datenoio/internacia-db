@@ -44,6 +44,11 @@ Issue = dict[str, Any]
 COUNTRIES = "countries"
 INTBLOCKS = "intblocks"
 
+# Source file patterns. The build loads with the same patterns, so it never exports a file
+# the validators did not see (data/countries is flat; data/intblocks has category folders).
+COUNTRY_FILES = "*.yaml"
+INTBLOCK_FILES = "**/*.yaml"
+
 
 def load_yaml(path: Path) -> Any:
     with path.open(encoding="utf-8") as f:
@@ -233,17 +238,21 @@ def load_context(
     trade_agreements_dir = root / "data" / "trade_agreements"
     blocktype_catalog: dict[str, dict[str, Any]] = {}
     if blocktypes_path.exists():
-        blocktype_catalog = {
-            str(b.get("id", "")): b for b in (load_yaml(blocktypes_path) or []) if isinstance(b, dict)
-        }
+        entries = load_yaml(blocktypes_path)
+        # An empty taxonomy disables the blocktype rule, so a malformed file must not pass as one.
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(
+                f"{blocktypes_path}: expected a non-empty list of blocktypes, got {type(entries).__name__}"
+            )
+        blocktype_catalog = {str(b.get("id", "")): b for b in entries if isinstance(b, dict)}
     taxonomy: set[str] = set(blocktype_catalog)
     countries_dir = countries_dir or root / "data" / "countries"
     intblocks_dir = intblocks_dir or root / "data" / "intblocks"
     return RuleContext(
         root=root,
-        countries=(Dataset.load(countries_dir, root, "*.yaml") if COUNTRIES in datasets
+        countries=(Dataset.load(countries_dir, root, COUNTRY_FILES) if COUNTRIES in datasets
                    else Dataset(countries_dir)),
-        intblocks=(Dataset.load(intblocks_dir, root, "**/*.yaml") if INTBLOCKS in datasets
+        intblocks=(Dataset.load(intblocks_dir, root, INTBLOCK_FILES) if INTBLOCKS in datasets
                    else Dataset(intblocks_dir)),
         country_schema=json.loads((schemas / "countries.schema.json").read_text(encoding="utf-8")),
         intblock_schema=json.loads((schemas / "intblocks.schema.json").read_text(encoding="utf-8")),

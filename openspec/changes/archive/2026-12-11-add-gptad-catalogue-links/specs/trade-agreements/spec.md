@@ -27,7 +27,11 @@ A trade agreement record MAY set `gptad_id`, the agreement id of the World Bank 
 
 ### Requirement: Parties and intblock link
 
-A record SHALL have either `parties` or `intblock`, not both. Each party SHALL have `id` and `type` (`country` or `intblock`), SHALL resolve to an existing country `code` or intblock `id`, and SHALL appear once. A record SHALL NOT link an intblock with fewer than three party entries. The build SHALL derive the parties of a linked record from that intblock's `includes` entries whose status makes them parties (`member`, `founding_member`, `former_member`, `participant`, the associate statuses, and `contributor` and `recipient` on preference schemes), and SHALL take the record's name and Wikidata id from the intblock, its links from the intblock followed by the record's own `links` (a URL listed once), and its dates unless the record sets them. A signed or in-force record that lists three or more current parties and has no `intblock` SHALL be reported by the quality report as an intblock candidate.
+A record SHALL have either `parties` or `intblock`, not both. Each party SHALL have `id` and `type` (`country` or `intblock`), SHALL resolve to an existing country `code` or intblock `id`, and SHALL appear once. A record SHALL NOT link an intblock with fewer than three party entries.
+
+The build SHALL derive the parties of a linked record from the intblock's `includes` entries whose status makes them parties. These statuses are `member`, `founding_member`, `former_member`, `participant` and the associate statuses, and `contributor` and `recipient` on preference schemes. The build SHALL take the record's name and Wikidata id from the intblock, its links from the intblock followed by the record's own `links` (a URL listed once), and its dates unless the record sets them.
+
+A signed or in-force record that lists three or more current parties and has no `intblock` SHALL be reported by the quality report as an intblock candidate. Records with `agreement_type: preference_scheme` are not reported: a non-reciprocal scheme is a set of grantor–beneficiary links, not a country group.
 
 #### Scenario: Both parties and intblock
 
@@ -49,6 +53,11 @@ A record SHALL have either `parties` or `intblock`, not both. Each party SHALL h
 - **WHEN** a record in force lists three country parties and no `intblock`
 - **THEN** the quality report lists it as `TRADE_AGREEMENT_INTBLOCK_CANDIDATE`, and the validator does not fail
 
+#### Scenario: Preference scheme without an intblock
+
+- **WHEN** the record `JP-GSP` is in force, has `agreement_type: preference_scheme` and lists one grantor and 130 beneficiaries
+- **THEN** the quality report does not list it as `TRADE_AGREEMENT_INTBLOCK_CANDIDATE`
+
 #### Scenario: Linked record overrides a date
 
 - **WHEN** the record `EAEU` links the `EAEU` intblock, whose `founded` is the entry into force, and sets `signed: '2014-05-29'`
@@ -61,12 +70,17 @@ A record SHALL have either `parties` or `intblock`, not both. Each party SHALL h
 
 ### Requirement: Catalogue-level records
 
-Records taken only from a catalogue (WTO RTA-IS, ADB ARIC or GPTAD) SHALL set `verification: catalogue` and SHALL cite the catalogue row in `provenance`. Records linked to an intblock, and records moved from intblocks, SHALL set `verification: official`. The quality report SHALL count records by verification level. A record created from GPTAD SHALL NOT take its status from GPTAD alone, because GPTAD statuses date from around 2010: the status, and any `ended` date and successor, SHALL cite another source in `provenance`.
+Records taken only from a catalogue (WTO RTA-IS, the WTO Preferential Trade Arrangements Database, ADB ARIC or GPTAD) SHALL set `verification: catalogue` and SHALL cite the catalogue row in `provenance`. When the catalogue dates its roster, as the PTA Database does with "As of" versions, the provenance `source` SHALL include that date. Records linked to an intblock, and records moved from intblocks, SHALL set `verification: official`. The quality report SHALL count records by verification level. A record created from GPTAD SHALL NOT take its status from GPTAD alone, because GPTAD statuses date from around 2010: the status, and any `ended` date and successor, SHALL cite another source in `provenance`.
 
 #### Scenario: ARIC row imported
 
 - **WHEN** an ARIC row with `aric_id: 2` is imported without an official source
 - **THEN** the record has `verification: catalogue` and a provenance entry citing `https://aric.adb.org/fta.php?id=2&ssid=3`
+
+#### Scenario: PTA Database row imported
+
+- **WHEN** the EU GSP row, whose latest version is dated 2017-06-29, is imported as `EU-GSP`
+- **THEN** the record has `verification: catalogue`, `wto_pta_ids: [36]`, and a provenance entry citing `https://ptadb.wto.org/ptaList.aspx` whose `source` names the version date 2017-06-29
 
 #### Scenario: Linked record must be official
 
